@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrossFit® Last Chance Qualifier · Benjamin Saint-Sever</title>
+<meta name="description" content="Case study: the 2025 CrossFit® Last Chance Qualifier in the Hustle Up app, score entry, remote judging and leaderboard.">
+<meta name="theme-color" content="#3bbf73">
+<!-- Canonical & languages -->
+<link rel="canonical" href="https://bensaintsever.github.io/Portfolio/crossfit-lcq-en.html">
+<link rel="alternate" hreflang="fr" href="https://bensaintsever.github.io/Portfolio/crossfit-lcq.html">
+<link rel="alternate" hreflang="en" href="https://bensaintsever.github.io/Portfolio/crossfit-lcq-en.html">
+<link rel="alternate" hreflang="x-default" href="https://bensaintsever.github.io/Portfolio/crossfit-lcq.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="CrossFit® Last Chance Qualifier · Benjamin Saint-Sever">
+<meta property="og:description" content="Case study: the 2025 CrossFit® Last Chance Qualifier in the Hustle Up app, score entry, remote judging and leaderboard.">
+<meta property="og:image" content="https://bensaintsever.github.io/Portfolio/assets/images/og-cover.png">
+<meta property="og:url" content="https://bensaintsever.github.io/Portfolio/crossfit-lcq-en.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bensaintsever.github.io/Portfolio/assets/images/og-cover.png">
+
+
+<link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="ptr-head-guard.js"></script>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- NAV (global, identique sur toutes les pages) -->
+<nav class="nav">
+  <div class="nav-left">
+    <a href="index-en.html" class="nav-logo">Benjamin Saint-Sever</a>
+    <span class="nav-location">TOULOUSE</span>
+  </div>
+  <div class="nav-links">
+    <a href="index-en.html#work">Work</a>
+    <a href="index-en.html#method">Method</a>
+    <a href="index-en.html#about">About</a>
+    <a href="index-en.html#contact" class="nav-cta">Contact</a>
+    <div class="nav-lang">
+      <a href="crossfit-lcq.html" onclick="localStorage.setItem('portfolio_lang', 'fr');">FR</a>
+      <span class="sep">/</span>
+      <a href="crossfit-lcq-en.html" class="is-active" onclick="localStorage.setItem('portfolio_lang', 'en');">EN</a>
+    </div>
+  </div>
+  <button class="nav-hamburger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-mobile" id="nav-mobile">
+  <a href="index-en.html#work">Work</a>
+  <a href="index-en.html#method">Method</a>
+  <a href="index-en.html#about">About</a>
+  <a href="index-en.html#contact" class="nav-cta">Contact</a>
+  <div class="nav-lang">
+    <a href="crossfit-lcq.html" onclick="localStorage.setItem('portfolio_lang', 'fr');">FR</a>
+    <span class="sep">/</span>
+    <a href="crossfit-lcq-en.html" class="is-active" onclick="localStorage.setItem('portfolio_lang', 'en');">EN</a>
+  </div>
+</div>
+
+<main>
+<!-- PROJECT INTRO -->
+<section class="study" style="padding-top:140px;">
+  <a href="hustle-up-en.html" class="study__back"><span class="c-green">‹</span> Back to Hustle Up</a>
+  <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;CASE STUDY 05 · HUSTLE UP × CROSSFIT®</div>
+  <h1 data-reveal style="margin:0 0 18px; font-size:clamp(34px,6vw,72px); font-weight:600; letter-spacing:-.03em; line-height:1;">CrossFit® Last Chance Qualifier</h1>
+  <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">A qualifying competition for the CrossFit Games, judged remotely, inside the Hustle Up app.</p>
+</section>
+
+<section id="lcq" class="study">
+  <div data-reveal class="study__image" style="aspect-ratio:auto; display:flex; justify-content:center; padding:48px 16px; background:radial-gradient(120% 90% at 50% 0%, #2a3a12 0%, #0d0f0a 70%);">
+    <img src="assets/images/crossfit-lcq/acces-evenements.webp" alt="Hustle Up home screen: access cards for the Last Chance Qualifier and the Golden Ticket, with countdowns" style="width:100%; max-width:375px; height:auto; border-radius:28px; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); object-fit:contain;">
+    <span class="study__image-label">ACCESS TO BOTH EVENTS</span>
+  </div>
+  <p data-reveal class="study__caption">The app home screen during the competition: the Last Chance Qualifier and the Golden Ticket, each with its own countdown.</p>
+
+  <div class="tldr">
+    <span class="tldr__label">TL;DR</span>
+    <p class="tldr__text">In June 2025, the last chance to qualify for the CrossFit Games was played out in the Hustle Up app. Athletes posted their score and their video there, and judges validated every performance. The core of the work: a score entry that handles every scoring format, and a leaderboard nobody misreads.</p>
+  </div>
+
+  <div data-reveal class="study__meta">
+    <div class="study__meta-item"><label>Role</label><span>Co-design: judging, score entry, leaderboard</span></div>
+    <div class="study__meta-item"><label>Team</label><span>Two designers, the CEO, web and mobile engineers</span></div>
+    <div class="study__meta-item"><label>For</label><span>CrossFit®, especially the judges' needs</span></div>
+    <div class="study__meta-item"><label>Period</label><span>Spring 2025, event in June</span></div>
+  </div>
+
+  <div data-reveal class="study__block">
+    <div class="mono-label--sm" style="margin-bottom:14px;">THE CONTEXT</div>
+    <p>The Last Chance Qualifier is an online pre-competition: the last chance for athletes who are already well ranked to earn their place at the CrossFit Games. Eligible athletes registered, did the workouts on their side, then posted their score with a video. Judges reviewed every video before a score counted.</p>
+    <p>In parallel, a second event open to the whole community, the Hustle Up Mayhem Golden Ticket, offered a trip to watch the CrossFit Games. An FAQ covered both. I co-designed the project with the other designer at Hustle Up: he focused more on registration, I focused on judging, score entry and the leaderboard, and our work overlapped. The CEO owned the need.</p>
+  </div>
+
+  <div data-reveal class="study__block">
+    <div class="mono-label--sm" style="margin-bottom:14px;">REGISTRATION AND THE WAIVER</div>
+    <p>Before competing, athletes had to prove they were allowed to. Registration, led mostly by the other designer with some overlap in our work, runs in four steps shown at the top of the screen: validation, details, waiver, payment. Validation checks eligibility: the athlete enters the address where they received their invitation, even if it differs from their Hustle Up account, then the code they received. The details step collects what the leaderboard and the judges use later, including category and country.</p>
+    <p>The waiver is the release every athlete had to accept before paying: acknowledging the terms, waiving the right of withdrawal, and agreeing that their details would be shared with CrossFit® to organise their participation. Each commitment has its own checkbox, with a preview of the document above, rather than one box that covers everything.</p>
+  </div>
+
+  <div data-reveal style="margin:8px 0 44px;">
+    <div class="gallery">
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/inscription-validation.webp" alt="Eligibility check with invitation address and code" loading="lazy">
+        <p class="gallery__caption">1 · Validation</p>
+        <p class="gallery__desc">The invitation address and the code prove eligibility.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/inscription-registration.webp" alt="Athlete details check" loading="lazy">
+        <p class="gallery__caption">2 · Details</p>
+        <p class="gallery__desc">The data the leaderboard and the judges need.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/inscription-waiver.webp" alt="Waiver with document preview and commitment checkboxes" loading="lazy">
+        <p class="gallery__caption">3 · Waiver</p>
+        <p class="gallery__desc">One commitment per checkbox, the document in preview, before payment.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/inscription-paiement.webp" alt="Registration payment through Stripe" loading="lazy">
+        <p class="gallery__caption">4 · Payment</p>
+        <p class="gallery__desc">Paying the entry fee through Stripe, at the end of the flow.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-reveal class="study__block">
+    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
+    <p>A remotely judged competition only holds if everyone reads the same leaderboard the same way. Two things made that hard.</p>
+    <p>First, the CrossFit® leaderboard doesn't count performances, it counts places. On each workout, first place scores one point, second place two points, and so on; overall, the athlete with the fewest points leads. A leaderboard that put times or reps forward would be accurate, and still unreadable to anyone who knows the rule.</p>
+    <p>Then, score entry. A "for time" workout ends either before the time cap, and the athlete enters their time, or at the cap, and they enter the number of reps completed instead. Add intermediate tie-break times, and other formats that count rounds and reps. The same screens had to handle all of these cases without the athlete, alone with their phone after the effort, typing into the wrong field.</p>
+  </div>
+
+  <div data-reveal class="study__block">
+    <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
+    <p>Before drawing anything, I went through the Open workout formats, from 24.1 to 25.3, to list the real scoring cases: time, time plus reps at the cap, rounds plus reps, tie-break times. Score entry then adapts to the case. While the time entered stays under the cap, only the time counts; as soon as it reaches the cap, the time locks to the limit and a reps field appears, next to the total possible.</p>
+  </div>
+
+  <div data-reveal style="margin:8px 0 44px;">
+    <div class="gallery">
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/saisie-sous-cap.webp" alt="Score entry for a workout finished under the time cap" loading="lazy">
+        <p class="gallery__caption">Under the time cap</p>
+        <p class="gallery__desc">Tie-break times, then the final time. Nothing else to enter.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/saisie-au-cap.webp" alt="Score entry at the time cap" loading="lazy">
+        <p class="gallery__caption">At the time cap</p>
+        <p class="gallery__desc">The time locks to the limit, completed reps appear against the total possible.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-reveal class="study__block">
+    <p>On the judge's side, each performance arrives as a card: the workout, the declared score, the video and a review action. The judge watches the video, flags errors such as a no rep, corrects the score, comments or disqualifies. On the athlete's and the public's side, the same card says what happened: score validated, edited by a judge, or disqualified, with the judge's comment when there is one. The leaderboard shows places and points, per workout and overall, with name search and filters by category and country.</p>
+  </div>
+
+  <div data-reveal style="margin:8px 0 44px;">
+    <div class="gallery">
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/juge-revue.webp" alt="A judge reviewing a score" loading="lazy">
+        <p class="gallery__caption">The judge's review</p>
+        <p class="gallery__desc">Validate, correct, comment or disqualify, after the video.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/athlete-juge.webp" alt="An athlete's scores after judging" loading="lazy">
+        <p class="gallery__caption">The verdict, athlete side</p>
+        <p class="gallery__desc">Score edited by a judge, or disqualified, with the comment.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/crossfit-lcq/leaderboard.webp" alt="Overall leaderboard" loading="lazy">
+        <p class="gallery__caption">The leaderboard</p>
+        <p class="gallery__desc">Places and points: fewest points leads.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-reveal class="arbitrage">
+    <div class="mono-label--sm" style="margin-bottom:18px;">THE CALL I MADE</div>
+    <h3 class="arbitrage__title">A score doesn't exist for anyone until it is validated</h3>
+    <p>Showing what the athlete typed straight away would have made the leaderboard lively, but wrong: a time entered too fast, a misread time cap, a disputed rep, and the ranking moves for nothing in front of everyone. We did the opposite. Nothing appears until the athlete has validated their score. Then the judges confirm it, after watching the video and noting any errors.</p>
+    <p>The public only sees validated scores or disqualifications decided by a judge, and the leaderboard stays labelled as provisional until the end of the event.</p>
+  </div>
+
+  <div data-reveal class="study__block">
+    <div class="mono-label--sm" style="margin-bottom:14px;">THE RESULT</div>
+    <p>The event ran in the app: judges reviewed performances there, and the top athletes of the Last Chance Qualifier posted theirs there, as they were required to. A second version of the judge, athlete and public screens was designed in June 2025.</p>
+  </div>
+
+  <a href="ibat-en.html#isybuy" class="study-next">
+    <span class="study-next__label">NEXT PROJECT · 06</span>
+    <span style="display:flex; align-items:center; gap:14px;"><span class="study-next__title">ISYBUY &amp; IBAT · SaaS procurement platform</span><span class="study-next__arrow" style="color:var(--c-orange);">→</span></span>
+  </a>
+</section>
+
+<!-- CONTACT CTA (end of study) -->
+<section class="study study-cta">
+  <div data-reveal class="mono-label" style="margin-bottom:22px;">CONTACT</div>
+  <h2 data-reveal class="study-cta__title">A role, a project?<br>Let's talk<span class="dot">.</span></h2>
+  <a id="mail" href="https://www.linkedin.com/in/benjaminsaintsever/" data-reveal class="contact__mail"><span id="mailtext">email me</span> <span style="color:var(--c-accent-light);">→</span></a>
+  <div data-reveal class="study-cta__actions">
+    <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer.pdf" data-cv download class="btn-cv">Download CV</a>
+    <a href="https://www.linkedin.com/in/benjaminsaintsever/" class="study-cta__social">LinkedIn</a>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="main.js" defer></script>
+<script src="transition.js" defer></script>
+<script src="study-extras.js" defer></script>
+</body>
+</html>

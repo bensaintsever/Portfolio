@@ -23,6 +23,8 @@ main.js                            Comportements de l'accueil (hero cinétique, 
 study-extras.js                    Pages d'études : barre de progression, scroll-spy, email
 transition.js                      Transitions de page (carton coloré par destination)
 ptr-head-guard.js                  Anti-FOUC pour les transitions
+lab.html                           Prototype : l'accueil avec les scènes 3D (non indexé)
+3d/                                Scènes 3D (interface éclatée, sled push) et Three.js allégé
 assets/images/                     Visuels des études (WebP)
 assets/cv/                         CV FR et EN (HTML source + PDF)
 content/                           Sources Markdown des études de cas
@@ -40,5 +42,6 @@ Un serveur local est nécessaire (plutôt qu'ouvrir les fichiers directement) po
 ## Notes techniques
 
 - Animations via GSAP + ScrollTrigger (CDN), avec repli propre : le contenu reste visible si le CDN est bloqué, et `prefers-reduced-motion` est respecté.
+- Scènes 3D en Three.js, modélisées par code et chargées après le contenu. `3d/three.min.js` est un sous-ensemble compilé une fois (commande dans `3d/src/three-entry.mjs`) ; le site reste sans build. Sur petit écran, sans WebGL ou si les animations sont réduites, le hero affiche une image fixe.
 - Images en WebP, chargées en `loading="lazy"`, ratios réservés en CSS pour éviter les sauts de mise en page.
 - L'adresse email est assemblée en JavaScript (anti-spam), avec un lien LinkedIn en repli sans JS.

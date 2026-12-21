@@ -8,7 +8,7 @@
   <style>
     /* Fonts embedded via Google Fonts; Chrome fetches them at print time.
        Fallbacks keep the layout intact if offline. */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
     :root {
       --ink: #15151a;
@@ -20,7 +20,7 @@
       --accent: #2b3cf0;
       --accent-light: #7e8cff;
       --bg-soft: #f6f6f9;
-      --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
       --mono: 'Space Mono', ui-monospace, monospace;
     }
 
@@ -85,7 +85,7 @@
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0;
       text-transform: uppercase;
       color: var(--accent);
       margin-top: 5px;
@@ -104,7 +104,7 @@
       display: inline-block;
       font-family: var(--mono);
       font-size: 8.5px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0;
       text-transform: uppercase;
       color: var(--dim);
       margin-right: 6px;
@@ -178,7 +178,7 @@
       font-family: var(--mono);
       font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0;
       text-transform: uppercase;
       color: var(--accent);
       padding-bottom: 6px;
@@ -218,8 +218,8 @@
     }
     .job ul { list-style: none; }
     .job li {
-      position: relative;
       padding-left: 13px;
+      text-indent: -13px;
       font-size: 10.2px;
       line-height: 1.4;
       color: var(--ink-soft);
@@ -227,9 +227,10 @@
     }
     .job li::before {
       content: "";
-      position: absolute;
-      left: 1px;
-      top: 6.5px;
+      display: inline-block;
+      vertical-align: 1.5px;
+      margin-left: 1px;
+      margin-right: 8px;
       width: 4px;
       height: 4px;
       border-radius: 50%;
@@ -272,7 +273,7 @@
       font-family: var(--mono);
       font-size: 8.5px;
       color: var(--dim);
-      letter-spacing: 0.06em;
+      letter-spacing: 0;
     }
 
     .interests { font-size: 9.8px; color: var(--ink-soft); line-height: 1.6; }

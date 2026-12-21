@@ -150,7 +150,7 @@ export async function mount(root, { still = false } = {}) {
   const labels = [];
   for (let k = 0; k <= LAPS; k++) {
     const line = flat(0.09, 1.9); line.translate(k * LENGTH + 0.62, 0.005, 0); bars.push(line);
-    const g = marks.plane(k ? String(k * LENGTH).replace('.', ',') + ' m' : root.dataset.sledStart || 'START', 0.36, { weight: 700 });
+    const g = marks.plane(k ? (k * LENGTH).toLocaleString(document.documentElement.lang || 'fr') + ' m' : root.dataset.sledStart || 'START', 0.36, { weight: 700 });
     g.rotateX(-Math.PI / 2); g.translate(k * LENGTH + 0.8 + g.userData.w / 2, 0.006, -0.52); labels.push(g);
   }
   const lines = new Mesh(merge(bars), new MeshStandardMaterial({ color: '#7e8cff', emissive: '#2b3cf0', emissiveIntensity: 0.9, roughness: 0.7 })); lines.receiveShadow = true;

@@ -23,8 +23,7 @@ main.js                            Comportements de l'accueil (hero cinétique, 
 study-extras.js                    Pages d'études : barre de progression, scroll-spy, email
 transition.js                      Transitions de page (carton coloré par destination)
 ptr-head-guard.js                  Anti-FOUC pour les transitions
-lab.html                           Prototype : l'accueil avec les scènes 3D (non indexé)
-3d/                                Scènes 3D (interface éclatée, sled push et son athlète) et Three.js allégé
+3d/                                Scènes 3D de l'accueil (interface éclatée, sled push et son athlète) et Three.js allégé
 assets/images/                     Visuels des études (WebP)
 assets/cv/                         CV FR et EN (HTML source + PDF)
 content/                           Sources Markdown des études de cas

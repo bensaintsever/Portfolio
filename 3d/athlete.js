@@ -3,15 +3,15 @@
    Une figurine stylisée, sans traits de visage : boucles brunes,
    lunettes rondes, t-shirt vert et short orange. Le corps est posé
    par cinématique inverse : on place mains et pieds, coudes et
-   genoux suivent. Repère local : regarde vers +x, sol en y = 0.
+   genoux suivent. Prise de sled push : épaules calées contre les
+   montants, bras pliés, avant-bras le long des tubes. Repère local : regarde vers +x, sol en y = 0.
    ============================================================ */
 import {
-  Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, CylinderGeometry, LatheGeometry, DoubleSide, Vector2, Vector3, Quaternion
+  Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, CylinderGeometry, LatheGeometry, DoubleSide, Float32BufferAttribute, Vector2, Vector3
 } from './three.min.js';
 import { clamp, lerp, smooth, slab, merge } from './kit.js';
 
 const THIGH = 0.43, SHIN = 0.42, UPPER = 0.3, FORE = 0.27, SPINE = 0.5;
-const UP = new Vector3(0, 1, 0);
 
 /* Segment effilé à bouts ronds, de l'articulation (y = 0) vers le haut */
 function limb(len, r0, r1, bulge = 0) {
@@ -20,6 +20,39 @@ function limb(len, r0, r1, bulge = 0) {
   for (let i = 1; i < 6; i++) { const t = i / 6; p.push(new Vector2(lerp(r0, r1, t) + Math.sin(t * Math.PI) * bulge, t * len)); }
   for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 12; p.push(new Vector2(Math.max(0, Math.cos(a) * r1), len + Math.sin(a) * r1)); }
   return new LatheGeometry(p, 20);
+}
+/* Volume musclé : un profil tourné, puis des reliefs [y, angle, étendue y, étendue angle, amplitude].
+   Angle 0 = avant (+x). Les creux sont aussi légèrement assombris. */
+function sculpt(profile, reliefs, seg = 44) {
+  const geo = new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), seg), p = geo.attributes.position, col = new Float32Array(p.count * 3), rows = profile.length;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z) || 1e-6, ang = Math.atan2(z, x);
+    let d = 0;
+    for (const [y0, a0, sy, sa, amp] of reliefs) { const da = Math.atan2(Math.sin(ang - a0), Math.cos(ang - a0)); d += amp * Math.exp(-(((y - y0) / sy) ** 2) - (da / sa) ** 2); }
+    const k = Math.max(0, r + d * clamp(r / 0.03)) / r; p.setX(i, x * k); p.setZ(i, z * k);
+    col.fill(clamp(0.9 + d * 11, 0.72, 1), i * 3, i * 3 + 3);
+  }
+  geo.setAttribute('color', new Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const n = geo.attributes.normal; // raccord invisible entre la première et la dernière colonne
+  for (let j = 0; j < rows; j++) { const e = seg * rows + j, v = new Vector3(n.getX(j) + n.getX(e), n.getY(j) + n.getY(e), n.getZ(j) + n.getZ(e)).normalize(); n.setXYZ(j, v.x, v.y, v.z); n.setXYZ(e, v.x, v.y, v.z); }
+  return geo;
+}
+/* Profil de membre à bouts ronds */
+function shaft(len, r0, r1) {
+  const p = [];
+  for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI / 10; p.push([Math.cos(a) * r0 + 1e-4, Math.sin(a) * r0]); }
+  for (let i = 1; i < 22; i++) p.push([lerp(r0, r1, i / 22), i / 22 * len]);
+  for (let i = 0; i <= 5; i++) { const a = i * Math.PI / 10; p.push([Math.cos(a) * r1 + 1e-4, len + Math.sin(a) * r1]); }
+  return p;
+}
+/* Resserre un profil grossier en courbe régulière, pour que les reliefs aient de la matière */
+function refine(pts, n = 5) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < n; k++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], t = k / n;
+    out.push([0, 1].map(m => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t ** 3)));
+  }
+  out.push(pts[pts.length - 1]); return out;
 }
 /* Manche ou jambe de short : tube évasé, ourlet épais */
 function sleeve(len, r0, r1) {
@@ -30,7 +63,7 @@ const random = seed => () => { seed = (seed * 16807) % 2147483647; return seed /
 export function createAthlete() {
   const root = new Group();
   const mat = (color, roughness, extra) => new MeshStandardMaterial({ color, roughness, envMapIntensity: 0.55, ...extra });
-  const skin = mat('#d99f7e', 0.62), shirt = mat('#2f9e69', 0.85, { side: DoubleSide }), short = mat('#f07d1e', 0.8, { side: DoubleSide }), hair = mat('#2a1c15', 0.7),
+  const skin = mat('#d99f7e', 0.56), body = mat('#e2a685', 0.5, { vertexColors: true }), shirt = mat('#2f9e69', 0.8, { side: DoubleSide }), jersey = mat('#33aa71', 0.78, { side: DoubleSide, vertexColors: true }), short = mat('#f07d1e', 0.8, { side: DoubleSide }), hair = mat('#2a1c15', 0.7),
     dark = mat('#14161d', 0.5), sole = mat('#e9e9e6', 0.7), frame = mat('#1a120e', 0.25);
   const add = (parent, geo, material) => { const m = new Mesh(geo, material); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const part = () => { const g = new Group(); root.add(g); return g; };
@@ -38,10 +71,15 @@ export function createAthlete() {
   /* tronc */
   const torso = part(), pelvis = part();
   const lathe = pts => new LatheGeometry(pts.map(([x, y]) => new Vector2(x, y)), 32);
-  const tee = lathe([[0.176, -0.055], [0.184, -0.058], [0.186, -0.045], [0.174, 0.08], [0.172, 0.22], [0.2, 0.36], [0.196, 0.43], [0.15, 0.485], [0.075, 0.515], [0.062, 0.505]]);
-  tee.scale(0.72, 1, 1); add(torso, tee, shirt);
-  const hips = lathe([[0.001, -0.1], [0.11, -0.1], [0.16, -0.04], [0.164, 0.05], [0.001, 0.06]]); hips.scale(0.7, 1, 1); add(pelvis, hips, short);
-  const neck = limb(0.1, 0.052, 0.05); neck.translate(0, 0.47, 0); add(torso, neck, skin);
+  /* t-shirt près du corps : pectoraux, dorsaux, omoplates, sillons */
+  const tee = sculpt(refine([[0.172, -0.028], [0.181, -0.034], [0.182, -0.018], [0.17, 0.06], [0.17, 0.16], [0.194, 0.28], [0.214, 0.375], [0.206, 0.437], [0.15, 0.485], [0.08, 0.512], [0.062, 0.505]]), [
+    [0.385, 0.66, 0.062, 0.5, 0.017], [0.385, -0.66, 0.062, 0.5, 0.017], [0.37, 0, 0.08, 0.13, -0.008], [0.3, 0.6, 0.016, 0.45, -0.005], [0.3, -0.6, 0.016, 0.45, -0.005],
+    [0.13, 0, 0.1, 0.09, -0.006], [0.19, 0.3, 0.026, 0.22, 0.006], [0.19, -0.3, 0.026, 0.22, 0.006], [0.115, 0.3, 0.026, 0.22, 0.006], [0.115, -0.3, 0.026, 0.22, 0.006],
+    [0.28, 1.75, 0.1, 0.45, 0.012], [0.28, -1.75, 0.1, 0.45, 0.012], [0.37, 2.5, 0.07, 0.4, 0.018], [0.37, -2.5, 0.07, 0.4, 0.018], [0.25, Math.PI, 0.2, 0.16, -0.014]
+  ], 64);
+  tee.scale(0.72, 1, 1); add(torso, tee, jersey);
+  const hips = lathe([[0.001, -0.1], [0.12, -0.115], [0.164, -0.065], [0.166, -0.01], [0.13, 0.04], [0.001, 0.05]]); hips.scale(0.72, 1, 1); add(pelvis, hips, short);
+  const neck = limb(0.1, 0.06, 0.053); neck.translate(0, 0.47, 0); add(torso, neck, skin);
 
   /* tête */
   const head = part();
@@ -79,18 +117,28 @@ export function createAthlete() {
   /* membres */
   const arms = [-1, 1].map(side => {
     const upper = part(), fore = part();
-    add(upper, limb(UPPER, 0.052, 0.04, 0.006), skin); add(upper, sleeve(0.17, 0.068, 0.07), shirt);
-    add(fore, limb(FORE, 0.041, 0.028, 0.006), skin);
-    const palm = new SphereGeometry(0.045, 16, 12); palm.scale(0.95, 1.1, 0.8); palm.translate(0, FORE + 0.02, 0);
-    const thumb = new SphereGeometry(0.018, 10, 8); thumb.scale(1, 1.7, 1); thumb.translate(0.03, FORE + 0.012, -side * 0.02);
-    add(fore, merge([palm, thumb]), skin);
-    if (side === -1) { const w = new CylinderGeometry(0.036, 0.036, 0.03, 20); w.translate(0, FORE - 0.035, 0); add(fore, w, dark); }
-    return { side, upper, fore };
+    add(upper, sculpt(shaft(UPPER, 0.054, 0.04), [[0.16, Math.PI, 0.075, 0.7, 0.012], [0.16, 1.55, 0.06, 0.18, -0.005], [0.16, -1.55, 0.06, 0.18, -0.005]]), body);
+    add(upper, sculpt(refine([[0.004, -0.07], [0.056, -0.05], [0.077, 0], [0.079, 0.045], [0.071, 0.09], [0.069, 0.125], [0.062, 0.131], [0.05, 0.12]], 4), [[0.04, side * 1.57, 0.05, 1, 0.008], [0.1, side * 1.57, 0.02, 0.8, -0.004]]), jersey);
+    const biceps = new Group(); biceps.position.set(0.016, 0.172, 0); upper.add(biceps);
+    const belly = new SphereGeometry(1, 26, 20); belly.scale(0.035, 0.082, 0.036); add(biceps, belly, skin);
+    add(fore, sculpt(shaft(FORE, 0.041, 0.027), [[0.075, 1.2, 0.055, 0.7, 0.012], [0.07, -1.2, 0.055, 0.7, 0.01], [0.09, Math.PI, 0.06, 0.5, 0.005], [0.1, 0, 0.07, 0.2, -0.004]]), body);
+    /* main fermée : quatre doigts et un pouce enroulés, comme sur le montant */
+    const hand = new Group(); fore.add(hand);
+    const fist = [0, 1, 2, 3].map(i => { const t = new TorusGeometry(0.045, 0.0135 - i * 0.0006, 9, 20, Math.PI * 1.45); t.rotateX(Math.PI / 2); t.rotateY(side * 0.5 + (side > 0 ? Math.PI * 0.95 : Math.PI * 1.5)); t.translate(0, 0.036 - i * 0.0235, 0); return t; });
+    const palm = new SphereGeometry(0.05, 18, 14); palm.scale(0.5, 1.12, 0.82); palm.translate(-0.05, -0.004, 0);
+    const wrist = new SphereGeometry(0.03, 14, 10); wrist.scale(0.95, 1.4, 1); wrist.translate(-0.058, -0.04, 0);
+    const core = new SphereGeometry(0.042, 16, 12); core.scale(1, 1.3, 1);
+    const thumb = new SphereGeometry(0.017, 12, 10); thumb.scale(1.9, 0.95, 1); thumb.rotateY(side * 0.5); thumb.translate(-0.008, 0.054, -side * 0.047);
+    add(hand, merge([...fist, palm, wrist, core, thumb]), skin);
+    if (side === -1) { const w = new CylinderGeometry(0.035, 0.036, 0.03, 20); w.translate(0, FORE - 0.035, 0); add(fore, w, dark); }
+    return { side, upper, fore, hand, biceps };
   });
   const legs = [-1, 1].map(side => {
     const thigh = part(), shin = part(), foot = part();
-    add(thigh, limb(THIGH, 0.082, 0.056, 0.008), skin); add(thigh, sleeve(0.27, 0.102, 0.112), short);
-    add(shin, limb(SHIN, 0.055, 0.036, 0.012), skin);
+    
+    add(thigh, sculpt(shaft(THIGH, 0.086, 0.054), [[0.24, 0, 0.12, 0.8, 0.012], [0.345, 0.85, 0.05, 0.42, 0.015], [0.33, -0.85, 0.055, 0.42, 0.013], [0.31, 0.42, 0.08, 0.14, -0.006], [0.31, -0.42, 0.08, 0.14, -0.006], [0.27, Math.PI, 0.1, 0.8, 0.013], [0.28, 1.65, 0.1, 0.16, -0.006], [0.28, -1.65, 0.1, 0.16, -0.006], [0.43, 0, 0.03, 0.6, 0.006]]), body);
+    add(thigh, sleeve(0.235, 0.104, 0.113), short);
+    add(shin, sculpt(shaft(SHIN, 0.052, 0.034), [[0.13, 2.65, 0.07, 0.55, 0.021], [0.115, -2.65, 0.065, 0.55, 0.023], [0.15, Math.PI, 0.08, 0.13, -0.008], [0.225, Math.PI, 0.03, 0.9, -0.004], [0.13, 0.7, 0.09, 0.35, 0.005], [0.14, 1.5, 0.09, 0.18, -0.005], [0.14, -1.5, 0.09, 0.18, -0.005]]), body);
     const sock = new CylinderGeometry(0.042, 0.044, 0.09, 18); sock.translate(0, SHIN - 0.035, 0); add(shin, sock, dark);
     const shoe = slab(0.27, 0.096, 0.046, 0.075, 0.03, 10); shoe.translate(0.062, -0.062, 0);
     const heel = new SphereGeometry(0.05, 16, 12); heel.scale(1.15, 0.95, 0.9); heel.translate(-0.012, -0.004, 0);
@@ -100,50 +148,61 @@ export function createAthlete() {
   });
 
   /* --- Pose --- */
-  const q = new Quaternion(), dir = new Vector3(), mid = new Vector3(), pole = new Vector3();
-  const aim = (g, a, b) => { g.position.copy(a); g.quaternion.copy(q.setFromUnitVectors(UP, dir.subVectors(b, a).normalize())); };
-  function reach(first, second, a, b, l1, l2, px, py, pz) { // deux segments, une articulation orientée vers « pole »
+  const X = new Vector3(), Y = new Vector3(), Z = new Vector3(), dir = new Vector3(), mid = new Vector3(), pole = new Vector3(), front = new Vector3(), palmTo = new Vector3();
+  /* pose un segment de a vers b ; « ref » donne l'avant du muscle, pour qu'il ne vrille jamais */
+  const aim = (g, a, b, ref) => {
+    Y.subVectors(b, a).normalize(); X.copy(ref).addScaledVector(Y, -ref.dot(Y)).normalize(); Z.crossVectors(X, Y);
+    g.position.copy(a); g.matrix.makeBasis(X, Y, Z); g.quaternion.setFromRotationMatrix(g.matrix);
+  };
+  function reach(first, second, a, b, l1, l2, refA, refB) { // deux segments, l'articulation part vers « pole »
     dir.subVectors(b, a); const d = clamp(dir.length(), 0.05, (l1 + l2) * 0.998); dir.normalize(); b.copy(a).addScaledVector(dir, d);
     const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-    pole.set(px, py, pz); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     mid.copy(a).addScaledVector(dir, x).addScaledVector(pole, h);
-    aim(first, a, mid); aim(second, mid, b);
+    aim(first, a, mid, refA); aim(second, mid, b, refB);
   }
-  const hip = new Vector3(), chest = new Vector3(), axis = new Vector3(), a = new Vector3(), b = new Vector3(), STEP = 0.72, FRONT = 0.2;
+  const hip = new Vector3(), chest = new Vector3(), axis = new Vector3(), a = new Vector3(), b = new Vector3(), fwd = new Vector3(1, 0, 0);
+  const STEP = 0.56, FRONT = 0.29, SHOULDER = SPINE - 0.085, BALL = 0.12, SOLE = 0.098;
 
-  /* effort 0..1 : au repos / en poussée. walked : distance parcourue.
-     joy 0..1 : poussée -> victoire. hop : hauteur de saut. grip : poignée du traîneau, en repère local. */
-  root.pose = ({ effort, walked, time, joy = 0, hop = 0, grip }) => {
-    const phase = walked / (STEP * 2), bob = Math.abs(Math.sin(phase * Math.PI * 2)) * 0.022 * effort, breath = Math.sin(time * 2.2) * 0.006;
-    hip.set(lerp(lerp(-0.02, -0.1, effort), 0, joy), lerp(lerp(0.83, 0.735, effort) + bob, 0.885, joy) + hop + breath * 0.5, 0);
-    const lean = lerp(lerp(0.5, 0.92, effort) + Math.sin(phase * Math.PI * 4) * 0.02 * effort, -0.07, joy) + breath;
-    const roll = Math.sin(phase * Math.PI * 2) * 0.05 * effort * (1 - joy);
-    axis.set(Math.sin(lean), Math.cos(lean), roll).normalize(); chest.copy(hip).addScaledVector(axis, SPINE);
-    pelvis.position.copy(hip); pelvis.rotation.set(0, 0, -lean * 0.55); aim(torso, hip, chest); // le t-shirt suit la colonne
-    head.position.copy(chest).addScaledVector(axis, 0.055); head.rotation.set(roll, 0, -lean * lerp(0.42, 1, joy) + joy * 0.1);
-
+  /* effort 0..1 : au repos / en poussée. walked : distance parcourue. joy 0..1 : poussée -> victoire.
+     hop : hauteur de saut. flex 0..1 : contraction des biceps. glance -1..1 : regard vers un bras.
+     grip : montant du traîneau, en repère local. */
+  root.pose = ({ effort, walked, time, joy = 0, hop = 0, flex = 0, glance = 0, grip }) => {
+    const phase = walked / (STEP * 2), breath = Math.sin(time * 2.2) * 0.006;
+    /* l'épaule reste calée contre le montant : le bassin s'en déduit */
+    const push = lerp(0.78, 0.97, effort) + Math.sin(phase * Math.PI * 4) * 0.018 * effort + breath, lean = lerp(push, -0.06, joy);
+    const roll = Math.sin(phase * Math.PI * 2) * 0.035 * effort * (1 - joy);
+    axis.set(Math.sin(lean), Math.cos(lean), roll).normalize();
+    hip.set(lerp(grip.x - 0.115 - Math.sin(push) * SHOULDER, 0, joy), lerp(grip.y - Math.cos(push) * SHOULDER, 0.885, joy) + hop, 0);
+    chest.copy(hip).addScaledVector(axis, SPINE);
+    pelvis.position.copy(hip); pelvis.rotation.set(0, 0, -lean * 0.6); aim(torso, hip, chest, fwd);
+    head.position.copy(chest).addScaledVector(axis, 0.055); head.rotation.set(roll, -glance * 0.6 * joy, -lean * lerp(0.4, 1, joy));
     grin.scale.setScalar(Math.max(0.001, joy)); grin.visible = joy > 0.3;
 
-    for (const { side, upper, fore } of arms) {
-      a.copy(hip).addScaledVector(axis, SPINE - 0.085); a.z += side * 0.185;
-      const wave = Math.sin(time * 7 + side) * 0.025 * joy;
-      b.set(grip.x, grip.y, side * grip.z);
-      const vx = 0.06 + wave, vy = chest.y + 0.42, vz = side * (0.4 + wave);
-      const lift = Math.sin(joy * Math.PI) * 0.12; // la main contourne le montant en se levant
-      b.set(lerp(b.x, vx, joy) - lift, lerp(b.y, vy, joy), lerp(b.z, vz, joy) + side * lift);
-      reach(upper, fore, a, b, UPPER, FORE, lerp(-0.2, -0.5, joy), lerp(-0.7, -0.1, joy), side * lerp(0.75, 0.9, joy));
+    for (const { side, upper, fore, hand, biceps } of arms) {
+      a.copy(hip).addScaledVector(axis, SHOULDER); a.z += side * 0.205;
+      /* poussée : poignet contre le montant, coude bas. Victoire : double biceps. */
+      const curl = 0.1 + flex * 0.045, out = Math.sin(joy * Math.PI) * 0.1;
+      b.set(lerp(grip.x - 0.06, a.x + 0.05, joy) - out, lerp(grip.y - 0.045, a.y + 0.055 + Math.sqrt(FORE * FORE - curl * curl), joy), side * lerp(grip.z, 0.205 + UPPER - curl, joy) + side * out);
+      pole.set(lerp(0.12, 0, joy), lerp(-1, -0.25, joy), side * lerp(0.1, 1, joy));
+      front.set(1 - joy, joy, 0.001); palmTo.set(1 - joy * 0.75, 0, -side * joy);
+      reach(upper, fore, a, b, UPPER, FORE, front, palmTo);
+      hand.position.set(lerp(0.06, 0.03, joy), FORE + 0.045, 0); hand.rotation.set(joy * Math.PI / 2, 0, -joy * (0.25 + flex * 0.2));
+      const swell = lerp(0.12 + effort * 0.18, 0.55 + flex * 0.45, joy); biceps.scale.set(1 + swell * 0.85, 1 - swell * 0.2, 1 + swell * 0.25); biceps.position.x = 0.016 + swell * 0.012;
     }
     legs.forEach(({ side, thigh, shin, foot }, i) => {
       let f = (phase + i * 0.5) % 1; if (f < 0) f += 1;
-      let x, y = 0, pitch;
-      if (f < 0.5) { const t = f * 2; x = FRONT - t * STEP; pitch = smooth(0.35, 1, t) * 0.85; } // appui : le pied reste fixe au sol
-      else { const t = (f - 0.5) * 2, s = t * t * (3 - 2 * t); x = FRONT - STEP + s * STEP; y = Math.sin(t * Math.PI) * 0.15; pitch = lerp(0.85, -0.1, s) * (1 - smooth(0.85, 1, t)); }
-      const restX = i ? 0.16 : -0.24, restP = i ? 0 : 0.35;
-      x = lerp(lerp(restX, x, effort), side * 0.02, joy); y = lerp(y * effort, 0, joy) + hop; pitch = lerp(lerp(restP, pitch, effort), clamp(hop * 3, 0, 0.7), joy);
-      a.copy(hip); a.y -= 0.03; a.z += side * 0.092;
-      b.set(x, 0.1 + y + Math.sin(Math.max(0, pitch)) * 0.1, side * lerp(0.105, 0.13, joy));
-      reach(thigh, shin, a, b, THIGH, SHIN, 1, 0.25, side * 0.12);
-      foot.position.copy(b); foot.rotation.set(0, 0, -pitch);
+      let x, y = 0, pitch; // pas courts, sur l'avant du pied, loin derrière le bassin
+      if (f < 0.5) { const t = f * 2; x = FRONT - t * STEP; pitch = lerp(0.3, 0.95, smooth(0.1, 1, t)); }
+      else { const t = (f - 0.5) * 2, s = t * t * (3 - 2 * t); x = FRONT - STEP + s * STEP; y = Math.sin(t * Math.PI) * 0.13; pitch = lerp(0.95, 0.3, s); }
+      x = lerp(lerp(i ? 0.24 : -0.16, x, effort), side * 0.02, joy); y = lerp(y * effort, 0, joy) + hop;
+      pitch = lerp(lerp(i ? 0.12 : 0.6, pitch, effort), clamp(hop * 3, 0, 0.7), joy);
+      a.copy(hip); a.y -= 0.03; a.z += side * 0.092; // l'appui se fait sur la pointe : la cheville tourne autour
+      const c = Math.cos(pitch), n = Math.sin(pitch);
+      b.set(x + BALL - (BALL * c - SOLE * n), y + BALL * n + SOLE * c, side * lerp(0.105, 0.15, joy));
+      pole.set(1, 0.25, side * 0.12); front.set(1, 0.25, side * 0.1);
+      reach(thigh, shin, a, b, THIGH, SHIN, front, front);
+      foot.position.copy(b); foot.rotation.set(0, -side * 0.2 * joy, -pitch);
     });
   };
   return root;

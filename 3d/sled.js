@@ -2,7 +2,7 @@
    Sled push (À propos)
    Un athlète pousse un traîneau chargé de quatre disques, un par
    projet, sur 4 x 12,5 m. Glisser vers la droite, ou maintenir le
-   bouton. À 50 m : arche, saut de joie, confettis et temps.
+   bouton. À 50 m : arche, double biceps, confettis et temps.
    ============================================================ */
 import {
   Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, Object3D, DoubleSide, ExtrudeGeometry, Shape, BoxGeometry,
@@ -44,7 +44,7 @@ function buildSled(atlas) {
   // châssis
   const deck = slab(0.86, 0.72, 0.06, 0.045, 0.012); deck.translate(0, 0.115, 0); frame.push(deck);
   for (const x of [-0.34, 0, 0.34]) box(0.07, 0.05, 0.74, x, 0.095, 0);
-  for (const z of [-0.36, 0.36]) {
+  for (const z of [-0.31, 0.31]) {
     box(0.9, 0.06, 0.06, 0, 0.13, z);
     // embases et jambes de force des montants
     const foot = slab(0.13, 0.13, 0.02, 0.1, 0.012); foot.translate(-0.4, 0.15, z); frame.push(foot);
@@ -58,7 +58,7 @@ function buildSled(atlas) {
 
   // montants, poignées, axe
   const bars = [], grips = [];
-  for (const z of [-0.36, 0.36]) {
+  for (const z of [-0.31, 0.31]) {
     const p = new CylinderGeometry(0.027, 0.027, 1.05, 20); p.translate(-0.4, 0.7, z); bars.push(p);
     const cap = new CylinderGeometry(0.03, 0.03, 0.02, 20); cap.translate(-0.4, 1.23, z); bars.push(cap);
     const pts = [[0.028, 0], [0.041, 0.006], [0.041, 0.03]];
@@ -131,7 +131,7 @@ export async function mount(root, { still = false } = {}) {
   const atlas = new TextAtlas(1024, 900), marks = new TextAtlas(1024, 260);
   const { sled, plates } = buildSled(atlas);
   atlas.texture.needsUpdate = true; atlas.texture.anisotropy = 8; scene.add(sled);
-  const athlete = createAthlete(), BACK = -1.16, grip = { x: -0.4 - BACK - 0.045, y: 1.0, z: 0.36 }; scene.add(athlete);
+  const athlete = createAthlete(), BACK = -1.16, grip = { x: -0.4 - BACK, y: 1.02, z: 0.31 }; scene.add(athlete);
 
   /* --- Piste --- */
   const tex = turf(); tex.anisotropy = 8; tex.repeat.set(40, 24);
@@ -175,11 +175,6 @@ export async function mount(root, { still = false } = {}) {
     const z = i % 2 ? 1.7 : -1.7; c.delay = Math.random() * 0.25 + (i % 3) * 0.28;
     c.p.set(TOTAL + 1.05, 2.0, z); c.v.set(-1.2 - Math.random() * 2.2, 1.4 + Math.random() * 1.9, -z * (0.4 + Math.random() * 1.1));
   }); confetti.visible = !calm; };
-
-  /* --- Néons de la salle --- */
-  const neon = new InstancedMesh(new BoxGeometry(1.7, 0.035, 0.07), new MeshBasicMaterial({ color: '#dfe3ff', toneMapped: false }), 90);
-  for (let i = 0; i < 90; i++) { obj.position.set(-14 + Math.floor(i / 3) * 2.9, 1.98 + (i % 3) * 0.42, -6.2 - (i % 3) * 3.2); obj.updateMatrix(); neon.setMatrixAt(i, obj.matrix); }
-  neon.frustumCulled = false; scene.add(neon);
 
   /* --- Miettes de gazon --- */
   const N = 70, crumbs = new InstancedMesh(new BoxGeometry(0.014, 0.014, 0.014), new MeshStandardMaterial({ color: '#3a3d4d', roughness: 1 }), N);
@@ -236,19 +231,22 @@ export async function mount(root, { still = false } = {}) {
     key.position.set(dist - 1.7, 3.8, 2.3); key.target.position.set(dist, 0.3, 0); fill.position.set(dist + 4, 1.4, 4); fill.target.position.set(dist, 0.9, 0);
     floor.position.x = lanes.position.x = dist; tex.offset.x = (dist * 40 / 60) % 1;
 
-    /* athlète : il pousse, puis lâche tout et saute de joie */
+    /* athlète : il pousse, puis lâche tout, saute et montre ses biceps */
     const joy = since < 0 ? 0 : smooth(0.12, 0.75, since), t = since - 1.0;
-    const hop = calm || t < 0 || t > 1.8 ? 0 : Math.abs(Math.sin(t / 0.6 * Math.PI)) * [0.3, 0.24, 0.12][Math.min(2, Math.floor(t / 0.6))];
+    const hop = calm || t < 0 || t > 0.5 ? 0 : Math.sin(t / 0.5 * Math.PI) * 0.2;
+    const flex = calm ? 1 : t < 0.5 ? 0 : 0.5 - 0.5 * Math.cos((t - 0.5) * 4.2), glance = calm ? 0 : smooth(1.2, 1.6, t) * Math.sin(Math.max(0, t - 1.2) * 1.05); // contraction, puis coup d'œil à chaque bras
     const aside = since < 0 ? 0 : smooth(0.3, 1.0, since); // il contourne le montant pour venir à côté
     athlete.position.set(dist + BACK + 0.2 * aside, 0, 0.68 * aside); athlete.rotation.y = -0.3 * joy;
-    athlete.pose({ effort, walked: dist, time, joy, hop, grip });
+    athlete.pose({ effort, walked: dist, time, joy, hop, flex, glance, grip });
 
     /* cadrage : de trois quarts avant ; à l'arrivée, la caméra passe devant et regarde à travers l'arche */
     const narrow = vw / vh < 1.5, end = since < 0 ? 0 : calm ? 1 : smooth(0, 1.25, since);
     camera.fov = lerp(narrow ? 41 : 27, narrow ? 56 : 31, end) + (calm ? 0 : vel * 0.35); camera.updateProjectionMatrix();
     const cx = dist - (narrow ? 0.5 : 0.95);
-    camera.position.set(lerp(cx + 1.75, dist + (narrow ? 6.4 : 5.2), end), lerp(1.45, 1.25, end), lerp(4.7, narrow ? 1.3 : 2.3, end));
-    camera.lookAt(lerp(cx, dist + (narrow ? 1.52 : 0.42), end), lerp(narrow ? 0.62 : 0.8, narrow ? 1.62 : 1.42, end), lerp(0, narrow ? 0.2 : 0.84, end));
+    const close = calm ? 0 : smooth(2.1, 3.7, since); // une fois l'arche passée, on se rapproche des biceps
+    camera.position.set(lerp(lerp(cx + 0.35, dist + (narrow ? 6.4 : 5.2), end), dist + (narrow ? 2.9 : 2.35), close), lerp(lerp(1.45, 1.25, end), 1.2, close), lerp(lerp(4.7, narrow ? 1.3 : 2.3, end), narrow ? 1.1 : 1.5, close));
+    camera.lookAt(lerp(lerp(cx, dist + (narrow ? 1.52 : 0.42), end), dist - 0.96, close), lerp(lerp(narrow ? 0.62 : 0.8, narrow ? 1.62 : 1.42, end), narrow ? 1.12 : 1.0, close), lerp(lerp(0, narrow ? 0.2 : 0.84, end), narrow ? 0.5 : 0.72, close));
+    key.position.set(dist + lerp(-1.7, 1.5, end), lerp(3.8, 3.4, end), lerp(2.3, 3.4, end)); fill.intensity = lerp(0.75, 0.55, end); // lumière de trois quarts, qui dessine les muscles
 
     if (confetti.visible) {
       paper.forEach((c, k) => {

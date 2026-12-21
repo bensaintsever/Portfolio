@@ -330,6 +330,7 @@ export async function mount(hero, { still = false } = {}) {
   function resize() {
     vw = hero.clientWidth; vh = hero.clientHeight;
     left = content ? content.getBoundingClientRect().left - hero.getBoundingClientRect().left : 0;
+    hero.style.setProperty('--x3d-left', left + 'px');
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh;
   }
   new ResizeObserver(resize).observe(hero); resize();

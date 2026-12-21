@@ -119,20 +119,24 @@
       <img data-x3d-poster src="3d/interface-eclatee.webp" width="920" height="1009" alt="Une interface séparée en quatre couches : couleurs globales, tokens sémantiques, composants, écran.">
     </picture>
     <canvas class="x3d-canvas" data-x3d-canvas aria-hidden="true"></canvas>
-    <ol class="x3d-legend">
+    <div class="x3d-intro">
+      <h2 class="x3d-intro__title">Design system Hustle Up</h2>
+      <a class="x3d-intro__link" href="hustle-up.html#ds">Lire l'étude <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="x3d-legend">
       <li class="x3d-legend__row" data-x3d-layer="3"><span class="x3d-legend__line"></span>
-        <h2 class="x3d-legend__title"><span class="x3d-legend__num">04</span>L'écran</h2>
-        <p class="x3d-legend__text">Ce que l'utilisateur voit. Tout le reste sert à ce que ça tienne.</p></li>
+        <h3 class="x3d-legend__title">L'écran</h3>
+        <p class="x3d-legend__text">Le dashboard de l'owner, assemblé avec les composants du système.</p></li>
       <li class="x3d-legend__row" data-x3d-layer="2"><span class="x3d-legend__line"></span>
-        <h2 class="x3d-legend__title"><span class="x3d-legend__num">03</span>Les composants</h2>
-        <p class="x3d-legend__text">Un bouton ne dit pas «&nbsp;je suis violet&nbsp;». Il dit «&nbsp;j'utilise la couleur interactive primaire&nbsp;».</p></li>
+        <h3 class="x3d-legend__title">Les composants</h3>
+        <p class="x3d-legend__text">Ils ne référencent jamais une couleur, seulement un rôle.</p></li>
       <li class="x3d-legend__row" data-x3d-layer="1"><span class="x3d-legend__line"></span>
-        <h2 class="x3d-legend__title"><span class="x3d-legend__num">02</span>Les tokens sémantiques</h2>
-        <p class="x3d-legend__text">Des rôles plutôt que des valeurs. C'est le thème qui décide ce que ça vaut.</p></li>
+        <h3 class="x3d-legend__title">Les tokens sémantiques</h3>
+        <p class="x3d-legend__text">La couche que j'ai insérée. Elle décrit l'intention, le thème décide de la valeur.</p></li>
       <li class="x3d-legend__row" data-x3d-layer="0"><span class="x3d-legend__line"></span>
-        <h2 class="x3d-legend__title"><span class="x3d-legend__num">01</span>Les couleurs globales</h2>
-        <p class="x3d-legend__text">La matière brute. Changez de thème et suivez la couleur remonter.</p></li>
-    </ol>
+        <h3 class="x3d-legend__title">Les couleurs globales</h3>
+        <p class="x3d-legend__text">La base. Changez de thème&nbsp;: les valeurs suivent, les composants ne bougent pas.</p></li>
+    </ul>
     <fieldset class="x3d-themes">
       <legend>Thème de l'interface</legend>
       <label><input type="radio" name="x3d-theme" value="owner-dark" data-x3d-theme checked><span style="--a:#111111;--b:#6151ed">Owner Dark</span></label>
@@ -349,17 +353,17 @@
 
     <!-- 3D -->
     <div class="sled" data-sled style="background-image:url(3d/sled.webp)"
-      data-sled-says='["Une longueur. Plus que trois.", "Mi-parcours.", "Les jambes commencent à parler.", "50 m. Station terminée."]'>
+      data-sled-says='["Une longueur, encore trois.", "La moitié est faite.", "Dernière longueur.", "Arrivé. Merci pour le coup de main."]'>
       <canvas class="sled__canvas" data-sled-canvas aria-hidden="true"></canvas>
       <div class="sled__hud">
-        <h3 class="sled__label">SLED PUSH</h3>
+        <h3 class="sled__label">HYROX · SLED PUSH</h3>
         <p class="sled__meter"><span data-sled-meter>0,0</span> <small>/ 50 m</small></p>
         <div class="sled__laps" aria-hidden="true"><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i></div>
         <p class="sled__msg" data-sled-msg role="status"></p>
       </div>
       <div class="sled__foot">
         <button type="button" class="sled__push" data-sled-push><span class="go">Pousser</span><span class="again">Recommencer</span></button>
-        <p class="sled__hint">Glissez le traîneau vers la droite, ou maintenez le bouton. Il est chargé de mes quatre projets.</p>
+        <p class="sled__hint">Mes quatre projets, à pousser sur 50 m. Glissez vers la droite, ou maintenez le bouton.</p>
       </div>
     </div>
     <!-- /3D -->

@@ -44,11 +44,11 @@ function buildSled(atlas) {
   // châssis
   const deck = slab(0.86, 0.72, 0.06, 0.045, 0.012); deck.translate(0, 0.115, 0); frame.push(deck);
   for (const x of [-0.34, 0, 0.34]) box(0.07, 0.05, 0.74, x, 0.095, 0);
-  for (const z of [-0.31, 0.31]) {
+  for (const z of [-0.27, 0.27]) {
     box(0.9, 0.06, 0.06, 0, 0.13, z);
     // embases et jambes de force des montants
     const foot = slab(0.13, 0.13, 0.02, 0.1, 0.012); foot.translate(-0.4, 0.15, z); frame.push(foot);
-    const brace = new BoxGeometry(0.42, 0.035, 0.035); brace.rotateZ(-0.86); brace.translate(-0.25, 0.32, z); frame.push(brace);
+    const brace = new BoxGeometry(0.36, 0.035, 0.035); brace.rotateZ(-0.88); brace.translate(-0.285, 0.31, z); frame.push(brace);
   }
   // boulons
   for (const z of [-0.36, 0.36]) for (const x of [-0.28, -0.1, 0.1, 0.28]) {
@@ -58,13 +58,13 @@ function buildSled(atlas) {
 
   // montants, poignées, axe
   const bars = [], grips = [];
-  for (const z of [-0.31, 0.31]) {
-    const p = new CylinderGeometry(0.027, 0.027, 1.05, 20); p.translate(-0.4, 0.7, z); bars.push(p);
-    const cap = new CylinderGeometry(0.03, 0.03, 0.02, 20); cap.translate(-0.4, 1.23, z); bars.push(cap);
+  for (const z of [-0.27, 0.27]) {
+    const p = new CylinderGeometry(0.027, 0.027, 0.93, 20); p.translate(-0.4, 0.635, z); bars.push(p);
+    const cap = new CylinderGeometry(0.03, 0.03, 0.02, 20); cap.translate(-0.4, 1.1, z); bars.push(cap);
     const pts = [[0.028, 0], [0.041, 0.006], [0.041, 0.03]];
     for (let i = 0; i < 9; i++) pts.push([0.036, 0.045 + i * 0.036], [0.041, 0.06 + i * 0.036], [0.041, 0.072 + i * 0.036]);
     pts.push([0.041, 0.38], [0.028, 0.386]);
-    const grip = new LatheGeometry(pts.map(([x, y]) => new Vector2(x, y)), 24); grip.translate(-0.4, 0.8, z); grips.push(grip);
+    const grip = new LatheGeometry(pts.map(([x, y]) => new Vector2(x, y)), 24); grip.translate(-0.4, 0.68, z); grips.push(grip);
   }
   const post = new CylinderGeometry(0.03, 0.03, 0.78, 20); post.translate(0.08, 0.52, 0); bars.push(post);
   sled.add(new Mesh(merge(bars), chrome), new Mesh(merge(grips), rubber));
@@ -131,7 +131,7 @@ export async function mount(root, { still = false } = {}) {
   const atlas = new TextAtlas(1024, 900), marks = new TextAtlas(1024, 260);
   const { sled, plates } = buildSled(atlas);
   atlas.texture.needsUpdate = true; atlas.texture.anisotropy = 8; scene.add(sled);
-  const athlete = createAthlete(), BACK = -1.16, grip = { x: -0.4 - BACK, y: 1.02, z: 0.31 }; scene.add(athlete);
+  const athlete = await createAthlete(), BACK = -1.16, grip = { x: -0.4 - BACK, y: 0.9, z: 0.27 }; scene.add(athlete);
 
   /* --- Piste --- */
   const tex = turf(); tex.anisotropy = 8; tex.repeat.set(40, 24);
@@ -246,7 +246,7 @@ export async function mount(root, { still = false } = {}) {
     const close = calm ? 0 : smooth(2.1, 3.7, since); // une fois l'arche passée, on se rapproche des biceps
     camera.position.set(lerp(lerp(cx + 0.35, dist + (narrow ? 6.4 : 5.2), end), dist + (narrow ? 2.9 : 2.35), close), lerp(lerp(1.45, 1.25, end), 1.2, close), lerp(lerp(4.7, narrow ? 1.3 : 2.3, end), narrow ? 1.1 : 1.5, close));
     camera.lookAt(lerp(lerp(cx, dist + (narrow ? 1.52 : 0.42), end), dist - 0.96, close), lerp(lerp(narrow ? 0.62 : 0.8, narrow ? 1.62 : 1.42, end), narrow ? 1.12 : 1.0, close), lerp(lerp(0, narrow ? 0.2 : 0.84, end), narrow ? 0.5 : 0.72, close));
-    key.position.set(dist + lerp(-1.7, 1.5, end), lerp(3.8, 3.4, end), lerp(2.3, 3.4, end)); fill.intensity = lerp(0.75, 0.55, end); // lumière de trois quarts, qui dessine les muscles
+    key.position.set(dist + lerp(-1.7, 1.5, end), lerp(3.8, 3.4, end), lerp(2.3, 3.4, end)); fill.intensity = lerp(0.75, 0.95, end); // lumière de trois quarts, qui dessine les muscles
 
     if (confetti.visible) {
       paper.forEach((c, k) => {

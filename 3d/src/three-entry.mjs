@@ -7,8 +7,8 @@
 export {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, LineLoop, Sprite,
   BufferGeometry, BufferAttribute, Float32BufferAttribute,
-  BoxGeometry, CylinderGeometry, ExtrudeGeometry, PlaneGeometry, LatheGeometry, TubeGeometry,
-  Shape, Path, CatmullRomCurve3,
+  BoxGeometry, CylinderGeometry, ExtrudeGeometry, PlaneGeometry, LatheGeometry,
+  SphereGeometry, TorusGeometry, Shape, Quaternion,
   MeshBasicMaterial, MeshStandardMaterial, ShaderMaterial, LineBasicMaterial, SpriteMaterial,
   DirectionalLight, HemisphereLight, SpotLight, PMREMGenerator,
   CanvasTexture, Color, Vector2, Vector3, Matrix4, Object3D, Fog,

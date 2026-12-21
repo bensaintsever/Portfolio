@@ -1,16 +1,18 @@
 /* ============================================================
    Sled push (À propos)
-   Un traîneau chargé de quatre disques, un par projet, à pousser
-   sur 4 x 12,5 m. Glisser vers la droite, ou maintenir le bouton.
+   Un athlète pousse un traîneau chargé de quatre disques, un par
+   projet, sur 4 x 12,5 m. Glisser vers la droite, ou maintenir le
+   bouton. À 50 m : arche, saut de joie, confettis et temps.
    ============================================================ */
 import {
-  Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, Object3D, ExtrudeGeometry, Shape, BoxGeometry,
+  Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, Object3D, DoubleSide, ExtrudeGeometry, Shape, BoxGeometry,
   CylinderGeometry, LatheGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, Color,
   Vector2, Vector3, Fog, DirectionalLight, HemisphereLight, SRGBColorSpace, RepeatWrapping, PCFShadowMap
 } from './three.min.js';
 import {
-  clamp, lerp, damp, slab, merge, TextAtlas, studio, createRenderer, createLoop, fontsReady
+  clamp, lerp, smooth, damp, slab, merge, TextAtlas, studio, createRenderer, createLoop, fontsReady
 } from './kit.js';
+import { createAthlete } from './athlete.js';
 
 const LENGTH = 12.5, LAPS = 4, TOTAL = LENGTH * LAPS;
 const PLATES = [ // du bas vers le haut : du premier projet au plus récent
@@ -88,7 +90,7 @@ function buildSled(atlas) {
       labels.push(flat);
     }
     g.add(new Mesh(merge(labels), new MeshBasicMaterial({ color: '#0a0a0b', alphaMap: atlas.texture, transparent: true, depthWrite: false, toneMapped: false })));
-    g.position.y = i * PLATE_H; g.rotation.y = [-0.12, -0.3, -0.08, -0.26][i];
+    g.position.y = i * PLATE_H; g.rotation.y = [0.44, 0.26, 0.48, 0.32][i];
     load.add(g); return g;
   });
   sled.add(load);
@@ -113,7 +115,7 @@ export async function mount(root, { still = false } = {}) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = createRenderer(canvas);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
-  const scene = new Scene(), camera = new PerspectiveCamera(26, 1, 0.1, 60);
+  const scene = new Scene(), camera = new PerspectiveCamera(26, 1, 1, 60);
   scene.fog = new Fog('#0c0c0e', 6, 21); scene.background = new Color('#0c0c0e');
   scene.environment = studio(renderer, [
     { pos: [0, 7, 3], size: [10, 2], color: '#ffffff', power: 9 },
@@ -121,13 +123,15 @@ export async function mount(root, { still = false } = {}) {
     { pos: [-7, 2, 5], size: [3, 5], color: '#ffffff', power: 3.4 },
     { pos: [8, 2, -3], size: [3, 6], color: '#2b3cf0', power: 9 }
   ], 0x08090d);
-  const key = new DirectionalLight('#ffffff', 2.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.01;
-  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 9 });
-  scene.add(key, key.target, new HemisphereLight('#dfe4ff', '#111219', 0.3));
+  const key = new DirectionalLight('#ffffff', 2.4); key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.01;
+  Object.assign(key.shadow.camera, { left: -2.3, right: 2.3, top: 2.3, bottom: -2.3, near: 0.5, far: 10 });
+  scene.add(key, key.target, new HemisphereLight('#dfe4ff', '#2a2430', 0.55));
+  const fill = new DirectionalLight('#ffe9da', 0.75); scene.add(fill, fill.target);
 
   const atlas = new TextAtlas(1024, 900), marks = new TextAtlas(1024, 260);
   const { sled, plates } = buildSled(atlas);
   atlas.texture.needsUpdate = true; atlas.texture.anisotropy = 8; scene.add(sled);
+  const athlete = createAthlete(), BACK = -1.16, grip = { x: -0.4 - BACK - 0.045, y: 1.0, z: 0.36 }; scene.add(athlete);
 
   /* --- Piste --- */
   const tex = turf(); tex.anisotropy = 8; tex.repeat.set(40, 24);
@@ -147,12 +151,30 @@ export async function mount(root, { still = false } = {}) {
   for (let k = 0; k <= LAPS; k++) {
     const line = flat(0.09, 1.9); line.translate(k * LENGTH + 0.62, 0.005, 0); bars.push(line);
     const g = marks.plane(k ? String(k * LENGTH).replace('.', ',') + ' m' : 'START', 0.36, { weight: 700 });
-    g.rotateX(-Math.PI / 2); g.translate(k * LENGTH + 0.8 + g.userData.w / 2, 0.006, 0.62); labels.push(g);
+    g.rotateX(-Math.PI / 2); g.translate(k * LENGTH + 0.8 + g.userData.w / 2, 0.006, -0.52); labels.push(g);
   }
   const lines = new Mesh(merge(bars), new MeshStandardMaterial({ color: '#7e8cff', emissive: '#2b3cf0', emissiveIntensity: 0.9, roughness: 0.7 })); lines.receiveShadow = true;
   marks.texture.needsUpdate = true; marks.texture.anisotropy = 8;
   const names = new Mesh(merge(labels), new MeshBasicMaterial({ color: '#d8dbf5', alphaMap: marks.texture, transparent: true, depthWrite: false }));
   scene.add(lines, names);
+
+  /* --- Arche d'arrivée --- */
+  const arch = new Group(), dark = new MeshStandardMaterial({ color: '#1b1d27', roughness: 0.5, metalness: 0.4 });
+  const posts = [-1.75, 1.75].flatMap(z => { const p = slab(0.12, 0.12, 0.03, 2.2, 0.012), f = slab(0.46, 0.34, 0.05, 0.05, 0.012); p.translate(0, 0, z); f.translate(0, 0, z); return [p, f]; });
+  const beam = slab(0.12, 3.74, 0.03, 0.42, 0.014); beam.translate(0, 2.05, 0); posts.push(beam);
+  const archMesh = new Mesh(merge(posts), dark); archMesh.castShadow = true;
+  const sign = marks.plane(root.dataset.sledFinish || 'FINISH', 0.34, { weight: 700 }); sign.rotateY(Math.PI / 2); sign.translate(0.064, 2.27, 0);
+  arch.add(archMesh, new Mesh(sign, new MeshBasicMaterial({ color: '#ffffff', alphaMap: marks.texture, transparent: true, depthWrite: false, toneMapped: false })));
+  PLATES.forEach(({ color }, i) => { const g = new BoxGeometry(0.126, 0.035, 0.935); g.translate(0, 2.065, 1.4025 - i * 0.935); arch.add(new Mesh(g, new MeshBasicMaterial({ color, toneMapped: false }))); });
+  arch.position.x = TOTAL + 1.05; scene.add(arch); marks.texture.needsUpdate = true;
+
+  const C = 150, confetti = new InstancedMesh(new PlaneGeometry(0.035, 0.055), new MeshStandardMaterial({ roughness: 0.6, side: DoubleSide, envMapIntensity: 0.9 }), C);
+  const paper = Array.from({ length: C }, (_, i) => { confetti.setColorAt(i, new Color(i % 5 === 4 ? '#ffffff' : PLATES[i % 5].color)); return { p: new Vector3(), v: new Vector3(), s: Math.random() * 6, delay: 0 }; });
+  confetti.frustumCulled = false; confetti.visible = false; scene.add(confetti);
+  const celebrate = () => { paper.forEach((c, i) => {
+    const z = i % 2 ? 1.7 : -1.7; c.delay = Math.random() * 0.25 + (i % 3) * 0.28;
+    c.p.set(TOTAL + 1.05, 2.0, z); c.v.set(-1.2 - Math.random() * 2.2, 1.4 + Math.random() * 1.9, -z * (0.4 + Math.random() * 1.1));
+  }); confetti.visible = !calm; };
 
   /* --- Néons de la salle --- */
   const neon = new InstancedMesh(new BoxGeometry(1.7, 0.035, 0.07), new MeshBasicMaterial({ color: '#dfe3ff', toneMapped: false }), 90);
@@ -169,7 +191,7 @@ export async function mount(root, { still = false } = {}) {
   const btn = root.querySelector('[data-sled-push]'), meter = root.querySelector('[data-sled-meter]'), msg = root.querySelector('[data-sled-msg]');
   const segs = [...root.querySelectorAll('[data-sled-lap]')];
   const says = JSON.parse(root.dataset.sledSays || '[]'), fmt = new Intl.NumberFormat(document.documentElement.lang || 'fr', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  let dist = 0, vel = 0, accel = 0, drag = null, dragSpeed = 0, hold = false, lap = 0, rewind = false, shown = '';
+  let dist = 0, vel = 0, accel = 0, drag = null, dragSpeed = 0, hold = false, lap = 0, shown = '', effort = 0, elapsed = 0, since = -1, cut = false;
   canvas.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, t: e.timeStamp }; canvas.setPointerCapture(e.pointerId); root.classList.add('is-pushing'); });
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
@@ -178,7 +200,12 @@ export async function mount(root, { still = false } = {}) {
   });
   const release = () => { drag = null; hold = false; root.classList.remove('is-pushing'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => canvas.addEventListener(n, release));
-  const press = () => { if (dist >= TOTAL) { rewind = true; lap = 0; msg.textContent = ''; } else hold = true; };
+  const restart = () => { // une coupe franche plutôt qu'un rembobinage
+    if (cut) return; cut = true; root.classList.add('is-cut');
+    setTimeout(() => { dist = vel = accel = effort = elapsed = dragSpeed = lap = 0; since = -1; msg.textContent = ''; confetti.visible = false; cut = false; root.classList.remove('is-cut', 'is-done'); }, 340);
+  };
+  const press = () => { if (since < 0) hold = true; else if (since > 1.2) restart(); };
+  const clock = s => (s < 60 ? fmt.format(s) + ' s' : Math.floor(s / 60) + ' min ' + String(Math.floor(s % 60)).padStart(2, '0') + ' s');
   btn.addEventListener('pointerdown', e => { if (!e.button) { btn.setPointerCapture(e.pointerId); press(); } });
   ['pointerup', 'pointercancel', 'blur'].forEach(n => btn.addEventListener(n, release));
   btn.addEventListener('contextmenu', e => e.preventDefault());
@@ -192,26 +219,45 @@ export async function mount(root, { still = false } = {}) {
   let tilt = 0, slide = 0;
   function draw(dt, time) {
     /* un traîneau lourd : long à lancer, aussitôt arrêté */
-    const want = rewind ? 0 : hold ? 2.6 : drag ? Math.min(dragSpeed * 4.2, 5) : 0;
+    const want = since >= 0 ? 0 : hold ? 2.6 : drag ? Math.min(dragSpeed * 4.2, 5) : 0;
     dragSpeed *= Math.exp(-dt * 5);
     const before = vel; vel = damp(vel, want, want > vel ? 4.5 : 3.4, dt); if (vel < 0.004) vel = 0;
     accel = damp(accel, (vel - before) / Math.max(dt, 1e-3), 10, dt);
     dist = Math.min(TOTAL, dist + vel * dt);
-    if (rewind) { dist = damp(dist, 0, 3.2, dt); if (dist < 0.02) { dist = 0; rewind = false; } }
+    if (dist > 0 && since < 0) elapsed += dt;
+    if (dist >= TOTAL) { if (since < 0) { since = 0; vel = 0; hold = false; celebrate(); } else since += dt; }
+    effort = damp(effort, want > 0.15 || vel > 0.5 ? 1 : 0, 6, dt);
 
     tilt = damp(tilt, clamp(-accel * 0.006, -0.022, 0.03), 9, dt); slide = damp(slide, clamp(-accel * 0.004, -0.014, 0.014), 8, dt);
     const buzz = calm ? 0 : Math.min(vel, 2) * 0.0016;
     sled.position.set(dist, Math.abs(Math.sin(time * 47)) * buzz, 0); sled.rotation.z = tilt + Math.sin(time * 39) * buzz * 0.6;
     plates.forEach((p, i) => { p.position.x = slide * (i + 1) * 0.5; p.position.z = Math.sin(time * 41 + i) * buzz * 0.8; });
 
-    key.position.set(dist - 1.7, 3.8, 2.3); key.target.position.set(dist, 0.3, 0);
+    key.position.set(dist - 1.7, 3.8, 2.3); key.target.position.set(dist, 0.3, 0); fill.position.set(dist + 4, 1.4, 4); fill.target.position.set(dist, 0.9, 0);
     floor.position.x = lanes.position.x = dist; tex.offset.x = (dist * 40 / 60) % 1;
 
-    /* cadrage : le traîneau à droite du compteur, ou dessous sur petit écran */
-    const narrow = vw / vh < 1.5, wideness = calm ? 0 : vel * 0.35;
-    camera.fov = (narrow ? 33 : 25) + wideness; camera.updateProjectionMatrix();
-    const cx = dist + (narrow ? 0.1 : -0.55);
-    camera.position.set(cx - 1.75, 1.42, 4.35); camera.lookAt(cx + (narrow ? 0 : 0.02), narrow ? 0.56 : 0.76, 0);
+    /* athlète : il pousse, puis lâche tout et saute de joie */
+    const joy = since < 0 ? 0 : smooth(0.12, 0.75, since), t = since - 1.0;
+    const hop = calm || t < 0 || t > 1.8 ? 0 : Math.abs(Math.sin(t / 0.6 * Math.PI)) * [0.3, 0.24, 0.12][Math.min(2, Math.floor(t / 0.6))];
+    const aside = since < 0 ? 0 : smooth(0.3, 1.0, since); // il contourne le montant pour venir à côté
+    athlete.position.set(dist + BACK + 0.2 * aside, 0, 0.68 * aside); athlete.rotation.y = -0.3 * joy;
+    athlete.pose({ effort, walked: dist, time, joy, hop, grip });
+
+    /* cadrage : de trois quarts avant ; à l'arrivée, la caméra passe devant et regarde à travers l'arche */
+    const narrow = vw / vh < 1.5, end = since < 0 ? 0 : calm ? 1 : smooth(0, 1.25, since);
+    camera.fov = lerp(narrow ? 41 : 27, narrow ? 56 : 31, end) + (calm ? 0 : vel * 0.35); camera.updateProjectionMatrix();
+    const cx = dist - (narrow ? 0.5 : 0.95);
+    camera.position.set(lerp(cx + 1.75, dist + (narrow ? 6.4 : 5.2), end), lerp(1.45, 1.25, end), lerp(4.7, narrow ? 1.3 : 2.3, end));
+    camera.lookAt(lerp(cx, dist + (narrow ? 1.52 : 0.42), end), lerp(narrow ? 0.62 : 0.8, narrow ? 1.62 : 1.42, end), lerp(0, narrow ? 0.2 : 0.84, end));
+
+    if (confetti.visible) {
+      paper.forEach((c, k) => {
+        const on = since > 0.35 + c.delay;
+        if (on && c.p.y > 0.012) { c.v.multiplyScalar(Math.exp(-dt * 1.5)); c.v.y -= 2.6 * dt; c.p.addScaledVector(c.v, dt); c.p.x += Math.sin(time * 3 + c.s) * 0.004; c.s += dt * 5; if (c.p.y <= 0.012) c.p.y = 0.012; }
+        const down = c.p.y <= 0.012; obj.position.copy(c.p); obj.rotation.set(down ? -Math.PI / 2 : c.s, down ? 0 : c.s * 0.7, k); obj.scale.setScalar(on ? 1 : 1e-5); obj.updateMatrix(); confetti.setMatrixAt(k, obj.matrix);
+      });
+      confetti.instanceMatrix.needsUpdate = true;
+    }
 
     if (!calm && vel > 0.35) for (let k = 0; k < 2; k++) if (Math.random() < vel * 0.4) {
       const b = bits[nextBit++ % N]; b.life = 1;
@@ -227,11 +273,11 @@ export async function mount(root, { still = false } = {}) {
     /* compteur */
     const txt = fmt.format(dist); if (txt !== shown) { meter.textContent = shown = txt; segs.forEach((s, i) => s.style.setProperty('--fill', clamp(dist / LENGTH - i).toFixed(3))); }
     const now = Math.floor(dist / LENGTH + 1e-4);
-    if (!rewind && now > lap) { lap = now; msg.textContent = says[lap - 1] || ''; }
-    root.classList.toggle('is-moving', dist > 0.6); root.classList.toggle('is-done', dist >= TOTAL);
+    if (now > lap) { lap = now; msg.textContent = (says[lap - 1] || '').replace('{t}', clock(elapsed)); }
+    root.classList.toggle('is-moving', dist > 0.6); root.classList.toggle('is-done', since > 0.9);
     renderer.render(scene, camera);
   }
   if (!still) createLoop(root, renderer, draw);
   root.classList.add('is-ready');
-  return { renderer, render(d = 0, v = 0) { dist = d; vel = v; draw(0.016, 1); }, state: () => ({ dist, vel, lap }) };
+  return { renderer, render(d = 0, v = 0, e = 0, end = -1) { dist = d; vel = v; effort = e; if (end >= 0 && since < 0) { celebrate(); since = 0; } for (let k = 0; k * 0.03 < end; k++) draw(0.03, k * 0.03); if (end < 0) { since = -1; draw(0.016, 1); } } };
 }

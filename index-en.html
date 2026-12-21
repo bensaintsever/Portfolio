@@ -60,6 +60,13 @@
       } catch(e) {}
     })();
   </script>
+  <!-- 3D -->
+  <link rel="stylesheet" href="3d/3d.css">
+  <script>
+    // Set before first paint: the hero height is reserved right away, so nothing jumps later.
+    if (matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('x3d-on');
+  </script>
+  <!-- /3D -->
   <script src="ptr-head-guard.js"></script>
 </head>
 
@@ -104,7 +111,8 @@
 
   <main>
   <!-- HERO -->
-  <section id="top" class="hero">
+  <div class="x3d-track" data-x3d-track><!-- 3D: scroll track -->
+  <section id="top" class="hero" data-x3d>
     <div id="ambient" class="hero-ambient"></div>
     <div class="hero-vignette"></div>
 
@@ -131,8 +139,42 @@
       <p id="hero-tag" class="hero-tagline">I design <strong>data-dense B2B and B2C interfaces</strong> where the stakes are real: design systems, dashboards, and business tools. And I tell the story of each project through <em>the decisions that shaped it</em>.</p>
     </div>
 
+    <!-- 3D -->
+    <picture class="x3d-poster">
+      <source media="(min-width: 901px) and (prefers-reduced-motion: no-preference)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+      <img data-x3d-poster src="3d/interface-eclatee.webp" width="920" height="1009" alt="An interface split into four layers: global colors, semantic tokens, components, screen.">
+    </picture>
+    <canvas class="x3d-canvas" data-x3d-canvas aria-hidden="true"></canvas>
+    <div class="x3d-intro">
+      <h2 class="x3d-intro__title">Hustle Up design system</h2>
+      <a class="x3d-intro__link" href="hustle-up-en.html#ds">Read the study <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="x3d-legend">
+      <li class="x3d-legend__row" data-x3d-layer="3"><span class="x3d-legend__line"></span>
+        <h3 class="x3d-legend__title">The screen</h3>
+        <p class="x3d-legend__text">The gym owner dashboard, assembled from the system's components.</p></li>
+      <li class="x3d-legend__row" data-x3d-layer="2"><span class="x3d-legend__line"></span>
+        <h3 class="x3d-legend__title">The components</h3>
+        <p class="x3d-legend__text">They never reference a color, only a role.</p></li>
+      <li class="x3d-legend__row" data-x3d-layer="1"><span class="x3d-legend__line"></span>
+        <h3 class="x3d-legend__title">The semantic tokens</h3>
+        <p class="x3d-legend__text">The layer I inserted. It describes intent, the theme decides the value.</p></li>
+      <li class="x3d-legend__row" data-x3d-layer="0"><span class="x3d-legend__line"></span>
+        <h3 class="x3d-legend__title">The global colors</h3>
+        <p class="x3d-legend__text">The base. Switch themes: the values follow, the components stay put.</p></li>
+    </ul>
+    <fieldset class="x3d-themes">
+      <legend>Interface theme</legend>
+      <label><input type="radio" name="x3d-theme" value="owner-dark" data-x3d-theme checked><span style="--a:#111111;--b:#6151ed">Owner Dark</span></label>
+      <label><input type="radio" name="x3d-theme" value="coach-light" data-x3d-theme><span style="--a:#ffffff;--b:#6151ed">Coach Light</span></label>
+      <label><input type="radio" name="x3d-theme" value="athlete-light" data-x3d-theme><span style="--a:#ffffff;--b:#e2f266">Athlete Light</span></label>
+      <label><input type="radio" name="x3d-theme" value="athlete-dark" data-x3d-theme><span style="--a:#111111;--b:#e2f266">Athlete Dark</span></label>
+    </fieldset>
+    <!-- /3D -->
+
     <div class="hero-scroll"><span>SCROLL</span></div>
   </section>
+  </div>
 
   <!-- POSITIONING / 4 FORCES -->
   <section class="section">
@@ -327,6 +369,24 @@
         </div>
       </div>
     </div>
+
+    <!-- 3D -->
+    <div class="sled" data-sled style="background-image:url(3d/sled.webp)"
+      data-sled-says='["One length down, three to go.", "Halfway there.", "Last length.", "50 m in {t}. Thanks for the help."]' data-sled-start="START" data-sled-finish="FINISH">
+      <canvas class="sled__canvas" data-sled-canvas aria-hidden="true"></canvas>
+      <div class="sled__hud">
+        <h3 class="sled__label">HYROX · SLED PUSH</h3>
+        <p class="sled__meter"><span data-sled-meter>0.0</span> <small>/ 50 m</small></p>
+        <div class="sled__laps" aria-hidden="true"><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i></div>
+        <p class="sled__msg" data-sled-msg role="status"></p>
+      </div>
+      <div class="sled__foot">
+        <button type="button" class="sled__push" data-sled-push><span class="go">Push</span><span class="again">Start over</span></button>
+        <a class="sled__next" href="#work">See these projects</a>
+        <p class="sled__hint">My four projects, to push over 50&nbsp;m. Drag right, or hold the button.</p>
+      </div>
+    </div>
+    <!-- /3D -->
   </section>
   </main>
 
@@ -354,6 +414,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="main.js" defer></script>
   <script src="transition.js" defer></script>
+  <script type="module" src="3d/boot.js"></script>
 </body>
 
 </html>

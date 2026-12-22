@@ -119,11 +119,68 @@
     });
   }
 
+  // --- La coupe : un seul bouton en quatre calques ; ouvrir un thème élargit sa tranche ---
+  function setupCuts() {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var THIN = 0.07, SLANT = 0.1; // largeur d'une tranche refermée, pente de la coupe
+    document.querySelectorAll('[data-cut]').forEach(function (cut) {
+      var stage = cut.querySelector('.cut__stage'), bands = stage.querySelectorAll('.cut__band'), chips = cut.querySelectorAll('.cut__themes button');
+      var now, goal, open = -1, held = -1, raf = 0, last = 0;
+      // Au repos : à chaque thème un quart du bouton, quelle que soit la largeur
+      function rest() {
+        var q = Math.min(0.25, bands[0].querySelector('.cut__btn').offsetWidth / stage.offsetWidth * 0.285);
+        cut.style.setProperty('--q', q.toFixed(4));
+        return [0, 0.5 - q, 0.5, 0.5 + q, 1];
+      }
+      function draw() { for (var i = 1; i < 4; i++) bands[i].style.setProperty('--a', (now[i] * 100).toFixed(2) + '%'); }
+      function step(t) {
+        var k = 1 - Math.exp(-Math.min(0.05, (t - last) / 1000) * 7), far = 0;
+        last = t;
+        for (var i = 1; i < 4; i++) { now[i] += (goal[i] - now[i]) * k; far = Math.max(far, Math.abs(goal[i] - now[i])); }
+        if (far < 0.0005) now = goal.slice();
+        draw();
+        raf = far < 0.0005 ? 0 : requestAnimationFrame(step);
+      }
+      function go(i) {
+        open = i;
+        goal = i < 0 ? rest() : [0, 1, 2, 3, 4].map(function (k) { return k <= i ? k * THIN : 1 - (4 - k) * THIN; });
+        chips.forEach(function (c, k) { c.setAttribute('aria-pressed', String(k === i)); });
+        if (calm) { now = goal.slice(); draw(); }
+        else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+      }
+      function toggle(i) { held = held === i ? -1 : i; go(held); }
+      function under(e) {
+        var b = stage.getBoundingClientRect(), i = 0;
+        var x = (e.clientX - b.left) / b.width + ((e.clientY - b.top) / b.height - 0.5) * SLANT;
+        while (i < 3 && x > goal[i + 1]) i++;
+        return i;
+      }
+      stage.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var i = under(e); if (i !== open) go(i); });
+      stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') go(held); });
+      stage.addEventListener('click', function (e) { toggle(under(e)); });
+      chips.forEach(function (c, i) { c.addEventListener('click', function () { toggle(i); }); });
+      window.addEventListener('resize', function () { if (open < 0) { goal = rest(); if (!raf) { now = goal.slice(); draw(); } } }, { passive: true });
+      goal = rest();
+      now = goal.slice();
+      // Entrée : le bouton arrive entier, puis se coupe en quatre
+      if (!calm && 'IntersectionObserver' in window) {
+        now = [0, 1.1, 1.1, 1.1, 1];
+        new IntersectionObserver(function (seen, io) {
+          if (!seen[0].isIntersecting) return;
+          io.disconnect();
+          setTimeout(function () { if (open < 0) go(-1); }, 600);
+        }, { threshold: 0.5 }).observe(stage);
+      }
+      draw();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     document.body.appendChild(bar);
     setupSpy();
     setupSpecFigures();
     setupTokenDemos();
+    setupCuts();
     update();
   });
   window.addEventListener('scroll', onScroll, { passive: true });

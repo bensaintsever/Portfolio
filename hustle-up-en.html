@@ -200,11 +200,22 @@
     <div class="study__meta-item"><label>Period</label><span>2024–2026</span></div>
   </div>
 
-  <div data-reveal class="study__image" style="aspect-ratio:16/10;">
-    <img src="assets/images/hustle-ds/composants-introduction.webp" alt="Anatomy of a component across four themes" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
-    <span class="study__image-label">ONE COMPONENT · 4 THEMES</span>
+  <div data-reveal class="cut" data-cut>
+    <div class="cut__stage" role="img" aria-label="One button, cut into four themes: Athlete Light, Athlete Dark, Coach Light, Owner Dark. Its parts: leading icon, label, trailing icon, height.">
+      <div class="cut__band cut--al" aria-hidden="true"><span class="cut__btn"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg><span>Button</span><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg></span><span class="cut__note" style="--x:-42.6">leading icon<i></i></span><span class="cut__note" style="--x:0">label<i></i></span><span class="cut__note" style="--x:42.6">trailing icon<i></i></span><span class="cut__height"><i></i>height</span></div>
+      <div class="cut__band cut--ad" aria-hidden="true"><span class="cut__btn"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg><span>Button</span><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg></span><span class="cut__note" style="--x:-42.6">leading icon<i></i></span><span class="cut__note" style="--x:0">label<i></i></span><span class="cut__note" style="--x:42.6">trailing icon<i></i></span><span class="cut__height"><i></i>height</span></div>
+      <div class="cut__band cut--cl" aria-hidden="true"><span class="cut__btn"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg><span>Button</span><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg></span><span class="cut__note" style="--x:-42.6">leading icon<i></i></span><span class="cut__note" style="--x:0">label<i></i></span><span class="cut__note" style="--x:42.6">trailing icon<i></i></span><span class="cut__height"><i></i>height</span></div>
+      <div class="cut__band cut--od" aria-hidden="true"><span class="cut__btn"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg><span>Button</span><svg viewBox="0 0 16 16"><path d="M1.5 8h13M9 2.5 14.5 8 9 13.5"/></svg></span><span class="cut__note" style="--x:-42.6">leading icon<i></i></span><span class="cut__note" style="--x:0">label<i></i></span><span class="cut__note" style="--x:42.6">trailing icon<i></i></span><span class="cut__height"><i></i>height</span></div>
+      <span class="study__image-label" aria-hidden="true">ONE COMPONENT · 4 THEMES</span>
+    </div>
+    <div class="cut__themes" role="group" aria-label="Open a theme">
+      <button type="button" class="cut--al" aria-pressed="false">Athlete Light</button>
+      <button type="button" class="cut--ad" aria-pressed="false">Athlete Dark</button>
+      <button type="button" class="cut--cl" aria-pressed="false">Coach Light</button>
+      <button type="button" class="cut--od" aria-pressed="false">Owner Dark</button>
+    </div>
   </div>
-  <p data-reveal class="study__caption">Anatomy of a component, applied across four themes.</p>
+  <p data-reveal class="study__caption">Anatomy of a component, applied across four themes. Pick a theme to open it.</p>
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>

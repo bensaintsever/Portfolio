@@ -111,3 +111,38 @@
 
 @media (max-width: 380px) { .box__slot { padding-inline: 7px; } .box__slot b { font-size: 13px; } .box__slot > .box__dots { right: 7px; gap: 3px; } .box__dot { width: 6px; height: 6px; } }
 @media (prefers-reduced-motion: reduce) { .pl__canvas, .pl__poster { transition: none; } .pl__set span { animation: none !important; } }
+
+/* --- L'atelier (étude Hustle Up, Concevoir avec l'IA) --- */
+.pl--atelier { --pl: #7b61ff; height: clamp(580px, 76vh, 740px); }
+.pl--atelier .pl__say { max-width: 520px; text-wrap: balance; }
+.at__label { position: absolute; right: 24px; top: 22px; padding: 5px 10px; border-radius: var(--radius-sm); background: rgba(10,10,11,.7); font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: #fff; }
+.at__ask { position: absolute; right: 24px; bottom: 24px; display: grid; gap: 10px; }
+.at__head { display: flex; align-items: baseline; justify-content: flex-end; gap: 22px; font-size: 13px; line-height: 1.4; color: #b9bbc8; }
+.at__again { padding: 0; border: 0; background: none; font: inherit; color: var(--c-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.at__again:hover { color: #b3a4ff; }
+.at__again:focus-visible { outline: 2px solid var(--pl); outline-offset: 4px; border-radius: 2px; }
+.at__set { display: flex; gap: 8px; }
+.at__ask .pl__btn[aria-pressed="true"] { border-color: var(--pl); background: #2a2450; }
+.at__ask .pl__btn.is-done::after { content: ""; display: inline-block; width: 11px; height: 6px; margin: 0 1px 3px 9px; border: solid #5fd07c; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.at__tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 28px; margin: 0 0 48px; padding: 0; list-style: none; }
+.at__tools li { display: grid; gap: 5px; align-content: start; padding-top: 14px; border-top: 1px solid var(--c-border); font-size: 14px; line-height: 1.45; }
+.at__tools span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dot); }
+.at__tools span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+.at__tools b { font-weight: 500; font-size: 15px; color: var(--c-text); }
+.at__tools em { font-style: normal; color: var(--c-text-secondary); }
+.at__tools .is-now { --dot: #5fd07c; }
+.at__tools .is-poc { --dot: #a18eff; }
+.at__tools .is-out { --dot: #8b8d99; }
+.at__tools .is-out b { text-decoration: line-through; text-decoration-color: #8b8d99; color: var(--c-text-secondary); }
+
+@media (max-width: 1100px) { .pl--atelier { height: clamp(560px, 64vw, 700px); } .pl--atelier .pl__say { bottom: 108px; } }
+@media (max-width: 760px) {
+  .pl--atelier { height: 700px; }
+  .at__label { display: none; }
+  .pl--atelier .pl__poster { object-position: 46% 50%; }
+  .pl--atelier .pl__say { max-width: none; bottom: 98px; }
+  .at__ask { left: 12px; right: 12px; bottom: 12px; gap: 8px; }
+  .at__head { justify-content: space-between; }
+  .at__ask .pl__btn { flex: 1; padding: 13px 6px; }
+  .at__tools { grid-template-columns: 1fr; gap: 18px; }
+}

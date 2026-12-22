@@ -116,11 +116,28 @@
     <div class="study__meta-item"><label>Period</label><span>2024–2026</span></div>
   </div>
 
-  <div data-reveal class="study__image" style="aspect-ratio:21/9;">
-    <img src="assets/images/hustle-ia/workflow-v2-maturite.svg" alt="Diagram of the AI-assisted design workflow" style="object-fit:contain; background:#fff;" loading="lazy">
-    <span class="study__image-label">AI WORKFLOW ANCHORED IN DS</span>
+  <!-- 3D : l'atelier -->
+  <div class="pl pl--atelier" data-atelier>
+    <img class="pl__poster" src="3d/atelier-en.webp" alt="A robot arm labelled AI places a component on a mobile app screen, next to a “Design system” console where the components are stored. A cursor named Benjamin waits to approve." width="1240" height="700" loading="lazy">
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <span class="at__label">AI WORKFLOW ANCHORED IN DS</span>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="at__ask" role="group" aria-labelledby="at-ask">
+      <div class="at__head"><span id="at-ask">Request a screen</span><button type="button" class="at__again" data-at-again hidden>Watch from the start</button></div>
+      <div class="at__set">
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Athlete</button>
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Coach</button>
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Owner</button>
+      </div>
+    </div>
   </div>
-  <p data-reveal class="study__caption">The workflow: an established flow anchored in the design system, and tools sorted by maturity level.</p>
+  <p class="study__caption">The workflow, staged: colors come from the design system's tokens, screens are recomposed from the product.</p>
+  <ul class="at__tools">
+    <li class="is-now"><span>Established</span><b>Claude Code, Figma MCP</b><em>Generation and file harmonization</em></li>
+    <li class="is-poc"><span>In POC</span><b>Claude Design</b><em>DS mirrored from the repo, prototype refined with Claude Code</em></li>
+    <li class="is-out"><span>Tested then dropped</span><b>Bridge</b><em>Too slow, too costly in tokens</em></li>
+  </ul>
+  <!-- /atelier -->
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>

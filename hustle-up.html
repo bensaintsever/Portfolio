@@ -116,11 +116,28 @@
     <div class="study__meta-item"><label>Période</label><span>2024–2026</span></div>
   </div>
 
-  <div data-reveal class="study__image" style="aspect-ratio:21/9;">
-    <img src="assets/images/hustle-ia/workflow-v2-maturite.svg" alt="Diagramme du workflow de conception assisté par IA" style="object-fit:contain; background:#fff;" loading="lazy">
-    <span class="study__image-label">WORKFLOW IA ANCRÉ SUR LE DS</span>
+  <!-- 3D : l'atelier -->
+  <div class="pl pl--atelier" data-atelier>
+    <img class="pl__poster" src="3d/atelier.webp" alt="Un bras robot marqué IA pose un composant sur un écran d'app mobile, à côté d'un pupitre « Design system » où sont rangés les composants. Un curseur nommé Benjamin attend de valider." width="1240" height="700" loading="lazy">
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <span class="at__label">WORKFLOW IA ANCRÉ SUR LE DS</span>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="at__ask" role="group" aria-labelledby="at-ask">
+      <div class="at__head"><span id="at-ask">Demander un écran</span><button type="button" class="at__again" data-at-again hidden>Revoir depuis le début</button></div>
+      <div class="at__set">
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Athlète</button>
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Coach</button>
+        <button type="button" class="pl__btn" data-at-ask aria-pressed="false">Gérant</button>
+      </div>
+    </div>
   </div>
-  <p data-reveal class="study__caption">Le workflow : un flux établi ancré sur le design system, et les outils par niveau de maturité.</p>
+  <p class="study__caption">Mise en scène du workflow : les couleurs viennent des tokens du design system, les écrans sont recomposés d'après le produit.</p>
+  <ul class="at__tools">
+    <li class="is-now"><span>Établi</span><b>Claude Code, MCP Figma</b><em>Génération et harmonisation des fichiers</em></li>
+    <li class="is-poc"><span>En POC</span><b>Claude Design</b><em>DS calqué sur le repo, prototype raffiné avec Claude Code</em></li>
+    <li class="is-out"><span>Testé puis écarté</span><b>Bridge</b><em>Trop lent, trop coûteux en tokens</em></li>
+  </ul>
+  <!-- /atelier -->
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>

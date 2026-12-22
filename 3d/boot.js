@@ -13,7 +13,7 @@ if (hero && document.documentElement.classList.contains('x3d-on')) {
 }
 
 /* Scènes placées plus bas : chargées seulement quand on s'en approche */
-for (const [name, file] of [['[data-sled]', './sled.js'], ['[data-air]', './espace-aerien.js']]) {
+for (const [name, file] of [['[data-sled]', './sled.js'], ['[data-air]', './espace-aerien.js'], ['[data-scan]', './scan.js'], ['[data-chantier]', './chantier.js']]) {
   const el = document.querySelector(name);
   if (!el) continue;
   new IntersectionObserver((e, io) => {

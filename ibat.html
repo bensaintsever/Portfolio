@@ -27,6 +27,9 @@
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<!-- 3D -->
+<link rel="stylesheet" href="3d/plateau.css">
+<!-- /3D -->
 <script src="ptr-head-guard.js"></script>
 </head>
 <body>
@@ -231,6 +234,16 @@
     <p>Sur la plateforme web IBAT Achat, une feature permet de transformer un devis fournisseur en panier de commande directement à partir de son scan. C'est une tâche clé du parcours d'achat, mais aussi une tâche dense : il faut reconnaître les articles, vérifier les quantités et les prix, puis valider. La question de conception était de savoir où l'héberger dans l'interface.</p>
   </div>
 
+  <!-- 3D -->
+  <div class="pl pl--ibat pl--court" data-scan>
+    <img class="pl__poster" src="3d/scan.webp" alt="Un devis papier traversé par un faisceau rouge : ses trois lignes s'en détachent, déjà saisies." width="1240" height="560" loading="lazy">
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="pl__act"><button type="button" class="pl__btn" data-pl-again>Rescanner</button></div>
+  </div>
+  <p class="study__caption">Un devis papier devient des lignes déjà saisies. Le devis est imaginaire.</p>
+  <!-- /3D -->
+
   <div data-reveal class="study__block">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
     <p>Deux intégrations s'opposaient, et le débat était interne, sans consensus évident. Fallait-il héberger le scan directement dans la page du panier, au plus près du contexte de commande, ou l'isoler dans une modale dédiée ? Chaque camp avait ses arguments, et trancher à l'instinct risquait d'imposer une intuition plutôt qu'une réponse.</p>
@@ -304,6 +317,23 @@
     <p>La façon simple de concevoir une application de commande, c'est de supposer une connexion permanente. Sur un chantier, cette hypothèse tombe. J'ai fait le choix de concevoir autour du mode déconnecté : préparer et saisir une commande sans réseau, puis synchroniser une fois la connexion revenue.</p>
     <p>C'est une contrainte structurante qui change la conception : penser les états intermédiaires, ce qui est enregistré localement, ce qui se synchronise, et comment l'utilisateur sait où il en est. Ce parti pris vient directement du terrain observé en recherche, pas d'une préférence technique.</p>
   </div>
+
+  <!-- 3D -->
+  <div class="pl pl--ibat pl--suite" data-chantier>
+    <img class="pl__poster" src="3d/chantier.webp" alt="Un chantier miniature de nuit, sans réseau : le catalogue sort du téléphone et trois articles attendent dans une caisse." width="1240" height="620" loading="lazy">
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <div data-pl-hits></div>
+    <div class="pl__bar">
+      <fieldset class="pl__set"><legend>Réseau mobile</legend>
+        <label><input type="radio" autocomplete="off" name="reseau" value="1" data-pl-net checked><span>Réseau</span></label>
+        <label><input type="radio" autocomplete="off" name="reseau" value="0" data-pl-net><span>Réseau coupé</span></label>
+      </fieldset>
+    </div>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="pl__act"><button type="button" class="pl__btn is-main" data-pl-order>Commander</button></div>
+  </div>
+  <p class="study__caption">Chantier imaginaire, principe réel : le catalogue est enregistré dans le téléphone, la commande se prépare sans réseau et part à son retour.</p>
+  <!-- /3D -->
 
   <div data-reveal class="study__block" style="margin-top:36px;">
     <div class="mono-label--sm" style="margin-bottom:14px;">EN COMPLÉMENT</div>
@@ -433,5 +463,8 @@
 </script>
 <script src="transition.js" defer></script>
 <script src="study-extras.js" defer></script>
+<!-- 3D -->
+<script type="module" src="3d/boot.js"></script>
+<!-- /3D -->
 </body>
 </html>

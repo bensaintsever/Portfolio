@@ -1,6 +1,6 @@
 /* ============================================================
-   Plateau commun aux petites scènes des études (balle, chantier, scan)
-   Rendu, lumières, cadrage, projection et lancer de rayon.
+   Plateau commun aux petites scènes des études (scan, chantier)
+   Rendu, lumières, cadrage et projection.
    ============================================================ */
 import { Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, PCFShadowMap, Vector3 } from './three.min.js';
 import { createRenderer, createLoop, studio } from './kit.js';
@@ -20,16 +20,16 @@ export function createStage(root, { fov = 26, panels, ambient = 0x0b0c12, key = 
   scene.add(sun, sun.target, new HemisphereLight(...sky));
 
   const S = { renderer, scene, camera, sun, W: 1, H: 1, narrow: false, sizes: [] };
-  const v = new Vector3(), a = new Vector3();
+  const v = new Vector3();
   /* point de la scène -> pixels dans le cadre */
   S.project = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * S.W, (1 - v.y) / 2 * S.H, v.z < 1]; };
-  /* pixels de l'événement -> rayon [origine, direction] */
-  S.ray = e => { const b = canvas.getBoundingClientRect(); v.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, 0.5).unproject(camera); a.copy(camera.position); v.sub(a).normalize(); return [a, v]; };
   S.resize = () => { S.W = root.clientWidth; S.H = root.clientHeight; S.narrow = S.W < 760; renderer.setSize(S.W, S.H, false); camera.aspect = S.W / S.H; S.sizes.forEach(f => f()); camera.updateProjectionMatrix(); };
   S.run = frame => {
     S.resize(); frame(0, 0);
     new ResizeObserver(() => { S.resize(); frame(0, performance.now() / 1000); }).observe(root);
-    createLoop(root, renderer, frame); root.classList.add('is-ready');
+    /* l'histoire commence quand la scène est bien dans l'écran, pas dès son premier pixel */
+    let seen = calm; new IntersectionObserver((e, io) => { if (e[e.length - 1].intersectionRatio > 0.4) { seen = true; io.disconnect(); } }, { threshold: [0, 0.41] }).observe(root);
+    createLoop(root, renderer, (dt, now) => frame(seen ? dt : 0, now)); root.classList.add('is-ready');
   };
   S.draw = () => renderer.render(scene, camera);
   return S;

@@ -112,7 +112,7 @@ export function createLoop(target, renderer, frame) {
   renderer.setPixelRatio(dpr);
   function tick(now) {
     raf = requestAnimationFrame(tick);
-    const ms = now - last; last = now;
+    const ms = Math.max(0, now - last); last = now; // la première image peut être datée juste avant le départ
     slow = ms > 26 && ms < 400 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); renderer.setPixelRatio(dpr); slow = 0; }
     frame(Math.min(ms / 1000, 0.05), now / 1000);

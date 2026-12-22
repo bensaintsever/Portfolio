@@ -23,18 +23,23 @@ const turn = (a, b) => ((b - a + 540) % 360) - 180;   // plus court chemin entre
 const three = h => String(Math.round((h + 720) % 360) || 360).padStart(3, '0');
 /* Les vols enregistrés portent les indicatifs des maquettes ; début en secondes réelles dans la boucle */
 const TRAFFIC = [{ id: 'SAB3666', vol: 'SAVAN10', from: -27 }, { id: 'SAB5854', vol: 'SAVAN06', from: -120 }, { id: 'LB772TF', vol: 'SAVAN09', from: 505 }, { id: 'CALIBRA', from: 0 }];
+/* Chaque message tombe juste avant ce que l'avion fait vraiment (« on » : fréquence écoutée par le simulateur à cet instant).
+   SAB5854 se pose sur la 14 gauche, LB772TF en décolle, SAB3666 et le simulateur sont sur la 14 droite. */
 const MESSAGES = [
-  { t: 0.065, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Reduce speed 180 knots, turn left heading 260, ILS runway 14 right, report established.' },
-  { t: 0.18, from: 'ATIS', f: '123.130', text: 'Blagnac information Charlie, runway in use 14.' },
-  { t: 0.29, from: 'SAB5854', f: '121.105', to: 'APPROACH', on: 1, text: 'Established ILS 14 right, SAB5854.' },
-  { t: 0.4, from: 'APPROACH', f: '121.105', to: 'SAB3666', on: 1, h: 260, text: 'SAB3666, turn left heading 260, ILS runway 14 right, report established.' },
-  { t: 0.5, from: 'GROUND', f: '121.905', to: 'LB772TF', text: 'LB772TF, taxi to holding point runway 14 right.' },
-  { t: 0.6, from: 'TOWER', f: '118.105', to: 'sim', on: 1, text: 'Go around, runway occupied.' },
-  { t: 0.7, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Turn left heading 027, climb 3000 feet, intercept QDR 332 TOE.' },
+  { t: 0.045, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Reduce speed 180 knots, turn left heading 260, ILS runway 14 right, report established.' },
+  { t: 0.16, from: 'ATIS', f: '123.130', text: 'Blagnac information Charlie, runway in use 14.' },
+  { t: 0.29, from: 'SAB5854', f: '118.105', to: 'TOWER', text: 'Runway 14 left, cleared to land, SAB5854.' },
+  { t: 0.395, from: 'APPROACH', f: '121.105', to: 'SAB3666', on: 1, text: 'SAB3666, turn left heading 260, ILS runway 14 right, report established.' },
+  { t: 0.485, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Contact Tower 118.105.' },
+  { t: 0.605, from: 'TOWER', f: '118.105', to: 'sim', on: 1, text: 'Go around, vehicle on the runway. Contact Approach 121.105.' },
+  { t: 0.685, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Turn left heading 027, climb 3000 feet, intercept QDR 332 TOE.' },
   { t: 0.87, from: 'LB772TF', f: '125.180', to: 'APPROACH', text: 'LB772TF, passing 4800 feet, climbing flight level 100.' }
 ];
 const ALPHA = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
-const spoken = t => t.replace(/\bSAB(?=\d)/g, 'Sabena ').replace(/\b(ILS|QDR|TOE|LB\w+)\b/g, c => (c === 'LB772TF' ? [...c].map(k => (/\d/.test(k) ? k : ALPHA[k.charCodeAt(0) - 65])).join(' ') : [...c].join(' '))).replace(/\b(\d)000\b/g, '$1 thousand').replace(/\b(\d)(\d)00 feet/g, '$1 thousand $2 hundred feet').replace(/\d{2,}/g, n => [...n].join(' '));
+const letters = w => [...w].map(k => (/\d/.test(k) ? k : ALPHA[k.charCodeAt(0) - 65])).join(' ');
+/* Lecture à la radio : chiffres un par un, « decimal », alphabet aéronautique */
+const spoken = t => t.replace(/\bSAB(?=\d)/g, 'Sabena ').replace(/\b(LB772TF|TOE)\b/g, letters).replace(/\b(ILS|QDR)\b/g, w => [...w].join(' ')).replace('flight level 100', 'flight level one hundred')
+  .replace(/\b(\d)000\b/g, '$1 thousand').replace(/\b(\d)(\d)00 feet/g, '$1 thousand $2 hundred feet').replace(/(\d)\.(\d)/g, '$1 decimal $2').replace(/\d{2,}/g, n => [...n].join(' '));
 
 /* --- Avion : fuselage, voilure en flèche, empennage, réacteurs. Nez vers -z. --- */
 function airliner() {
@@ -155,17 +160,24 @@ export async function mount(root, { still = false } = {}) {
 
   /* --- Messages --- */
   const msgs = MESSAGES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'air__msg' + (m.on ? ' is-freq' : ''); b.textContent = m.from; b.setAttribute('aria-label', `${m.from}, ${m.text}`); time.append(b); return { ...m, el: b, src: planes.find(p => p.id === m.from), dst: planes.find(p => p.id === m.to) }; });
-  let call = null;
-  function fire(m, byHand) {
+  let call = null, seek = null, hold = 0, pace = FAST, last = 0; // seek : trajet du curseur ; hold : temps restant en vitesse réelle, pendant qu'on parle
+  const wavePath = m => { call = { t: 0, src: m.src, dst: m.to === 'sim' ? own : m.dst, all: !m.to }; };
+  function fire(m) {
     said.innerHTML = '<b></b><span lang="en"></span>'; said.firstChild.textContent = `${m.from} ${m.f}${m.to ? ' → ' + (m.to === 'sim' ? ME : m.to) : ''}`; said.lastChild.textContent = m.text; said.classList.toggle('is-freq', !!m.on); msgs.forEach(q => q.el.classList.toggle('is-now', q === m));
-    call = { t: 0, src: m.src, dst: m.to === 'sim' ? own : m.dst, all: !m.to };
-    if (!byHand) return;
-    const p = m.dst || m.src; live.textContent = `${m.from} : ${m.text}`; if (p?.seen) select(p);
-    if (m.h && p?.seen) { take(p); p.to = m.h + MAG; if (calm) p.h = p.to; fill(); }
-    if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(m.text)); u.lang = 'en-GB'; u.rate = 1.08; u.pitch = m.src ? 0.85 : 1.05; speechSynthesis.speak(u); }
+    wavePath(m);
+  }
+  /* Clic : le curseur rejoint le moment du message, on l'entend en vitesse réelle, puis l'avion exécute */
+  function play(m) {
+    const p = m.dst || m.src; fire(m); call = null; live.textContent = `${m.from} : ${m.text}`; if (p) p.free = false;
+    seek = { from: clock, to: m.t, t: calm ? 1 : 0, m, p }; hold = 1.5;
+    if ('speechSynthesis' in window) {
+      const id = ++last, text = spoken(m.text), u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 1.08; u.pitch = m.src ? 0.85 : 1.05;
+      hold = 2 + text.split(' ').length * 0.42; // durée de secours, si le navigateur ne signale pas la fin
+      u.onend = u.onerror = () => { if (id === last) hold = Math.min(hold, seek ? 1.5 : 0.3); }; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
     redraw();
   }
-  msgs.forEach(m => m.el.addEventListener('click', () => fire(m, true)));
+  msgs.forEach(m => m.el.addEventListener('click', () => play(m)));
 
   /* --- Timeline : une droite qui s'enroule --- */
   const track = $$('[data-air-track]'), head = $('[data-air-head]'); let ringR = 0;
@@ -179,7 +191,7 @@ export async function mount(root, { still = false } = {}) {
     const c = curve(t);
     if (drawn !== t) {
       let d = ''; for (let i = 0; i <= 96; i++) { const [x, y] = c(i / 96); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } track.forEach(p => p.setAttribute('d', d)); track[0].style.strokeWidth = band;
-      msgs.forEach((m, i) => { const [x, y, g] = c(m.t), off = narrow ? (i % 2 ? 1 : -1) * 23 * (1 - t) : 0; m.el.style.transform = `translate(${(x - Math.sin(g) * off).toFixed(1)}px, ${(y + Math.cos(g) * off).toFixed(1)}px) translate(-50%, -50%)`; }); drawn = t;
+      msgs.forEach((m, i) => { const [x, y, g] = c(m.t), off = W < 1200 ? (i % 2 ? 1 : -1) * lerp(narrow ? 23 : 21, narrow ? 15 : 0, t) : 0, half = m.el.offsetWidth / 2 + 3, X = lerp(clamp(x, half, W - half), x, t); m.el.style.transform = `translate(${(X - Math.sin(g) * off).toFixed(1)}px, ${(y + Math.cos(g) * off).toFixed(1)}px) translate(-50%, -50%)`; }); drawn = t;
     }
     const [x, y, g] = c(clock); head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g / RAD).toFixed(2)})`);
   }
@@ -218,7 +230,10 @@ export async function mount(root, { still = false } = {}) {
   const write = (p, a, b) => { const c = p.el.children; if (p.s !== a) c[0].textContent = p.s = a; if (p.q !== b) c[2].textContent = p.q = b; };
 
   function frame(dt, t) {
-    now = t; const real = (calm ? 0 : dt) * FAST, was = clock; clock = (clock + real / T) % 1;
+    now = t; if (!seek) hold = Math.max(0, hold - dt); pace = seek || hold ? 1 : damp(pace, FAST, 3, dt);
+    const real = (calm ? 0 : dt) * pace, jump = seek, was = clock;
+    if (seek) { seek.t = Math.min(1, seek.t + dt / 0.7); clock = lerp(seek.from, seek.to, smooth(0, 1, seek.t)); planes.forEach(p => { if (!p.free) p.seen = 0; }); if (seek.t === 1) seek = null; }
+    else clock = (clock + real / T) % 1;
     view = damp(view, viewTo, 2.6, dt); if (Math.abs(view - viewTo) < 0.0005) view = viewTo; az = damp(az, azTo, 6, dt);
     bend = bend < bendTo ? Math.min(bendTo, bend + dt / 1.25) : Math.max(bendTo, bend - dt / 1.25); const wrap = smooth(0, 1, bend), e = smooth(0, 1, view);
 
@@ -267,14 +282,15 @@ export async function mount(root, { still = false } = {}) {
       else if (A && B) { const mid = Math.max(A[1], B[1]) + 0.9; wave.visible = true; for (let i = 0; i < DOTS; i++) { const u = i / (DOTS - 1), g = Math.exp(-(((c.t * 0.95 - 0.1 - u) / 0.16) ** 2)), w = 1 - u; obj.position.set(w * A[0] + u * B[0], w * w * A[1] + 2 * w * u * mid + u * u * B[1], w * A[2] + u * B[2]); obj.scale.setScalar(0.3 + g * 1.5); obj.updateMatrix(); wave.setMatrixAt(i, obj.matrix); } wave.instanceMatrix.needsUpdate = true; }
       if (c.t > 3) call = null;
     }
-    if (real) for (const m of msgs) if (was <= clock ? was < m.t && clock >= m.t : m.t > was || m.t <= clock) fire(m, false);
+    if (jump && !seek) { wavePath(jump.m); if (jump.p?.seen > 0.5 && !jump.p.el.hidden) select(jump.p); }
+    if (real && !jump) for (const m of msgs) if (was <= clock ? was < m.t && clock >= m.t : m.t > was || m.t <= clock) fire(m);
     layout(wrap); renderer.render(scene, camera);
   }
 
   wear('nuit'); frame(0, 0);
   if (!still) {
     createLoop(root, renderer, frame);
-    if (calm) { show('volume'); clock = 0.42; fire(msgs[3], false); frame(0, 0); }
+    if (calm) { show('volume'); clock = 0.42; fire(msgs[3]); frame(0, 0); }
     else new IntersectionObserver((x, io) => { if (x[0].intersectionRatio > 0.5) { io.disconnect(); setTimeout(() => { if (!touched) show('volume'); }, 900); } }, { threshold: [0, 0.51, 1] }).observe(root);
     /* Le cockpit se prépare quand le navigateur est libre : la première plongée ne saccade pas */
     const ready = () => { if (suits.cockpit) return; const back = name; wear('cockpit'); renderer.compile(scene, camera); wear(back); if (calm) frame(0, now); };
@@ -286,7 +302,7 @@ export async function mount(root, { still = false } = {}) {
     /* Image arrêtée : sert à produire l'image fixe de la page */
     render({ v: w = 'volume', c = 0, t = 0.42, a = 0, msg = -1, run = 0, to = null, d = 0 } = {}) {
       planes.forEach(p => { p.free = false; p.seen = 0; }); show(w, true); bend = bendTo = c; root.classList.toggle('is-circle', !!c); az = azTo = a; clock = t; dive = d; $$('[data-air-shape]').forEach(i => { i.checked = (i.value === 'circle') === !!c; });
-      frame(0, now); if (msg >= 0) fire(msgs[msg], false); if (to != null && picked) { take(picked); picked.to = to; } for (let i = 0; i < run * 25; i++) frame(0.04, now + 0.04); frame(0, now);
+      frame(0, now); if (msg >= 0) fire(msgs[msg]); if (to != null && picked) { take(picked); picked.to = to; } for (let i = 0; i < run * 25; i++) frame(0.04, now + 0.04); frame(0, now);
     }
   };
 }

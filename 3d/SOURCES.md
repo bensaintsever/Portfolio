@@ -22,7 +22,10 @@ L'AIP a été lue à travers des extraits de recherche, pas sur le site du SIA :
 - Vols de jours différents réunis dans une même scène. Trois portent les indicatifs des maquettes
   (SAB3666, SAB5854, LB772TF), CALIBRA garde le sien.
 - Les virages, les vitesses et la mise en descente du simulateur sont reconstitués à partir des consignes.
-- Les messages ATIS, GROUND, TOWER et ceux des avions sont écrits pour la scène.
+- Les messages ATIS, TOWER et ceux des avions sont écrits pour la scène, puis calés sur les trajectoires :
+  SAB5854 se pose bien sur la 14 gauche, LB772TF en décolle, SAB3666 se pose sur la 14 droite.
+  Les messages destinés au simulateur n'ont pas d'indicatif, comme sur la maquette papier.
+- Le véhicule qui provoque la remise de gaz est inventé et n'est pas dessiné.
 - TMA coupée au bord du plateau (22 NM). Parties 1.2, 4, 5 et 6 non dessinées.
 - Largeur des pistes et des rivières grossie. Avions hors échelle.
 - Cockpit : le relief en points s'inspire de l'affichage terrain d'un ND, avec des seuils simplifiés.

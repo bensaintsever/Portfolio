@@ -1,0 +1,269 @@
+/* ============================================================
+   L'espace aérien (étude ENAC), sur données réelles
+   - secteur de Toulouse-Blagnac : relief, eau, villes, volumes
+     publiés et vols enregistrés (3d/toulouse.json, voir SOURCES.md) ;
+   - le simulateur rejoue la remise de gaz de la maquette papier ;
+   - un avion du trafic suit son enregistrement, jusqu'à ce qu'on
+     lui donne un cap, un niveau ou une vitesse ;
+   - la timeline s'enroule en cercle pour rejouer l'arbitrage.
+   Repère : nord = -z, est = +x, altitude = +y. Étiquettes, messages
+   et réglages sont du HTML : nets et utilisables au clavier.
+   ============================================================ */
+import {
+  Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, BufferGeometry, BufferAttribute, PlaneGeometry, CylinderGeometry, TorusGeometry, SphereGeometry,
+  LatheGeometry, ExtrudeGeometry, BoxGeometry, Shape, MeshBasicMaterial, MeshStandardMaterial, TextureLoader, Vector2, Vector3, Object3D, PCFShadowMap
+} from './three.min.js';
+import { clamp, lerp, smooth, damp, merge, studio, createRenderer, createLoop, fontsReady } from './kit.js';
+import { rendus, ink, inked, box, RAD, MAG, U, F } from './espace-rendus.js';
+
+const FAST = 15;                                      // temps accéléré 15 fois
+const turn = (a, b) => ((b - a + 540) % 360) - 180;   // plus court chemin entre deux caps
+const three = h => String(Math.round((h + 720) % 360) || 360).padStart(3, '0');
+/* Les vols enregistrés portent les indicatifs des maquettes ; début en secondes réelles dans la boucle */
+const TRAFFIC = [{ id: 'SAB3666', vol: 'SAVAN10', from: -27 }, { id: 'SAB5854', vol: 'SAVAN06', from: -120 }, { id: 'LB772TF', vol: 'SAVAN09', from: 505 }, { id: 'CALIBRA', from: 0 }];
+const MESSAGES = [
+  { t: 0.065, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Reduce speed 180 knots, turn left heading 260, ILS runway 14 right, report established.' },
+  { t: 0.18, from: 'ATIS', f: '123.130', text: 'Blagnac information Charlie, runway in use 14.' },
+  { t: 0.29, from: 'SAB5854', f: '121.105', to: 'APPROACH', on: 1, text: 'Established ILS 14 right, SAB5854.' },
+  { t: 0.4, from: 'APPROACH', f: '121.105', to: 'SAB3666', on: 1, h: 260, text: 'SAB3666, turn left heading 260, ILS runway 14 right, report established.' },
+  { t: 0.5, from: 'GROUND', f: '121.905', to: 'LB772TF', text: 'LB772TF, taxi to holding point runway 14 right.' },
+  { t: 0.6, from: 'TOWER', f: '118.105', to: 'sim', on: 1, text: 'Go around, runway occupied.' },
+  { t: 0.7, from: 'APPROACH', f: '121.105', to: 'sim', on: 1, text: 'Turn left heading 027, climb 3000 feet, intercept QDR 332 TOE.' },
+  { t: 0.87, from: 'LB772TF', f: '125.180', to: 'APPROACH', text: 'LB772TF, passing 4800 feet, climbing flight level 100.' }
+];
+const ALPHA = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const spoken = t => t.replace(/\bSAB(?=\d)/g, 'Sabena ').replace(/\b(ILS|QDR|TOE|LB\w+)\b/g, c => (c === 'LB772TF' ? [...c].map(k => (/\d/.test(k) ? k : ALPHA[k.charCodeAt(0) - 65])).join(' ') : [...c].join(' '))).replace(/\b(\d)000\b/g, '$1 thousand').replace(/\b(\d)(\d)00 feet/g, '$1 thousand $2 hundred feet').replace(/\d{2,}/g, n => [...n].join(' '));
+
+/* --- Avion : fuselage, voilure en flèche, empennage, réacteurs. Nez vers -z. --- */
+function airliner() {
+  const body = new LatheGeometry([[0.001, 0.5], [0.024, 0.488], [0.046, 0.455], [0.058, 0.4], [0.059, -0.18], [0.05, -0.32], [0.028, -0.44], [0.008, -0.5]].map(([r, y]) => new Vector2(r, y)).reverse(), 18); body.rotateX(-Math.PI / 2);
+  const wing = (span, root, tip, sweep, z, y, t) => [-1, 1].map(s => { const f = new Shape(); f.moveTo(0, 0); f.lineTo(s * span, sweep); f.lineTo(s * span, sweep + tip); f.lineTo(0, root); f.closePath(); const g = new ExtrudeGeometry(f, { depth: t, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, y, z); return g; });
+  const fin = new Shape(); fin.moveTo(0, 0); fin.lineTo(0.15, 0.2); fin.lineTo(0.22, 0.2); fin.lineTo(0.19, 0); fin.closePath();
+  const tail = new ExtrudeGeometry(fin, { depth: 0.014, bevelEnabled: false }); tail.translate(0, 0, -0.007); tail.rotateY(-Math.PI / 2); tail.translate(0, 0.04, 0.27);
+  const pods = [-1, 1].map(s => { const g = new CylinderGeometry(0.028, 0.022, 0.13, 12); g.rotateX(-Math.PI / 2); g.translate(s * 0.17, -0.05, -0.06); return g; });
+  return merge([body, ...wing(0.52, 0.19, 0.07, 0.25, -0.13, -0.008, 0.018), ...wing(0.19, 0.1, 0.05, 0.1, 0.35, 0.02, 0.012), tail, ...pods]);
+}
+/* Symboles du ND : l'avion en croix, le trafic en losange */
+const cross = () => merge([[0.07, 0.95, 0.02], [0.8, 0.07, -0.1], [0.34, 0.06, 0.4]].map(([w, d, z]) => { const g = new BoxGeometry(w, 0.05, d); g.translate(0, 0, z); return g; }));
+const diamond = () => { const g = new CylinderGeometry(0.001, 0.2, 0.3, 4), h = new CylinderGeometry(0.2, 0.001, 0.3, 4); g.translate(0, 0.15, 0); h.translate(0, -0.15, 0); return merge([g, h]); };
+
+/* Traînée : un ruban à plat (vu de dessus) et un rideau jusqu'au sol (vu de côté) */
+class Trail {
+  constructor(color, n = 54) {
+    this.n = n; this.pos = new Float32Array(n * 12); this.a = new Float32Array(n * 4); const idx = [];
+    for (let i = 0; i < n - 1; i++) for (const o of [0, 2]) { const p = i * 4 + o, q = p + 4; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(this.pos, 3)); g.setAttribute('a', new BufferAttribute(this.a, 1)); g.setIndex(idx);
+    this.mesh = new Mesh(g, ink(color)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
+  }
+  draw(list, width, curtain = 0, power = 1.3, k = 1) { // points du plus proche au plus lointain
+    const { n, pos, a } = this, m = list.length;
+    for (let i = 0; i < n; i++) {
+      const j = Math.min(i, m - 1), p = list[j], q = list[Math.min(j + 1, m - 1)], o = list[Math.max(0, j - 1)];
+      let dx = o[0] - q[0], dz = o[2] - q[2]; const l = Math.hypot(dx, dz) || 1; dx = dx / l * width; dz = dz / l * width;
+      pos.set([p[0] - dz, p[1], p[2] + dx, p[0] + dz, p[1], p[2] - dx, p[0], p[1], p[2], p[0], 0.05, p[2]], i * 12);
+      const f = i >= m ? 0 : k * (1 - i / m) ** power; a.set([f, f, f * curtain, 0], i * 4);
+    }
+    this.mesh.geometry.attributes.position.needsUpdate = this.mesh.geometry.attributes.a.needsUpdate = true;
+  }
+}
+
+/* Vol enregistré : points toutes les 8 s [est, nord, altitude/10, vitesse], interpolés sans à-coups */
+function sampler(list, loop) {
+  const n = list.length, at = i => list[loop ? (i % n + n) % n : clamp(i, 0, n - 1)];
+  const cr = (k, i, f) => { const a = at(i - 1)[k], b = at(i)[k], c = at(i + 1)[k], d = at(i + 2)[k]; return 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f); };
+  return s => { const v = s / 8, i = Math.floor(v), f = v - i; return { x: cr(0, i, f) / 100 * U, z: -cr(1, i, f) / 100 * U, alt: cr(2, i, f) * 10, kt: cr(3, i, f) }; };
+}
+
+export async function mount(root, { still = false, rendu = root.dataset.airRendu || 'nuit' } = {}) {
+  const here = f => new URL(f, import.meta.url).href, load = f => new TextureLoader().loadAsync(here(f));
+  const [data, sol, relief] = await Promise.all([fetch(here('toulouse.json')).then(r => r.json()), load('toulouse-sol.webp'), load('toulouse-relief.webp'), fontsReady()]);
+  sol.anisotropy = 8;
+  const T = data.duree, $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+  const canvas = $('[data-air-canvas]'), labels = $('[data-air-labels]'), time = $('[data-air-time]'), said = $('[data-air-said]'), live = $('[data-air-live]'), panel = $('[data-air-panel]'), handle = $('[data-air-handle]'), shareOut = $('[data-air-share]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ME = root.dataset.airOwn || 'SIMULATEUR';
+  const renderer = createRenderer(canvas), scene = new Scene(), camera = new PerspectiveCamera(26, 1, 1, 200); renderer.shadowMap.type = PCFShadowMap;
+  scene.environment = studio(renderer, [{ pos: [0, 9, 0], size: [12, 12], color: '#dfe4ff', power: 1.5 }, { pos: [-8, 3, 5], size: [6, 8], color: '#a78bff', power: 1.8 }, { pos: [9, 3, 3], size: [6, 7], color: '#ffffff', power: 1.5 }], 0x10121a);
+
+  /* Hauteur du sol, pour poser les tiges */
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(relief.image, 0, 0, 256, 256); const px = cx.getImageData(0, 0, 256, 256).data;
+  const soil = (x, z) => { const i = clamp(Math.round((x / 20 + 0.5) * 255), 0, 255), j = clamp(Math.round((z / 20 + 0.5) * 255), 0, 255); return (70 + px[(j * 256 + i) * 4] / 255 * 290) * 3.28084 * F; };
+
+  /* --- Avions : l'état ne dépend pas du rendu --- */
+  const tag = (id, own) => { const b = document.createElement(own ? 'span' : 'button'); b.className = 'air__tag' + (own ? ' is-own' : ''); if (!own) { b.type = 'button'; b.setAttribute('aria-pressed', 'false'); } b.innerHTML = '<i></i><b></b><i></i>'; b.children[1].textContent = id; labels.append(b); return b; };
+  const planes = TRAFFIC.map(t => { const list = t.vol ? data.vols[t.vol] : data.calibra; return { ...t, at: sampler(list), dur: t.vol ? (list.length - 1) * 8 : T, free: false, seen: 0, hist: [], stamp: 0, roll: 0, el: tag(t.id) }; });
+  const own = { at: sampler(data.simulateur, true), roll: 0, seen: 1, el: tag(ME, true) };
+  const heading = (at, s) => { const a = at(s - 3), b = at(s + 3); return (Math.atan2(b.x - a.x, a.z - b.z) / RAD + 360) % 360; };
+  const age = (p, c) => { const s = ((c * T - p.from) % T + T) % T; return s <= p.dur ? s : -1; };
+  let clock = 0, now = 0, picked = null, look = null, stage = null, world = null, name = '';
+
+  /* --- Habillage : tout ce qui change d'un rendu à l'autre --- */
+  const shape = airliner(), obj = new Object3D(), DOTS = 26; let rose, arrow, wave, halo, beads;
+  function dress(p, color, model, size, lamps) {
+    const g = new Group(), body = new Group(), mesh = new Mesh(model, new MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.1, emissive: color, emissiveIntensity: look.symbols ? 0.85 : 0.08 })); mesh.scale.setScalar(size); mesh.castShadow = true; body.add(mesh); g.add(body);
+    if (lamps) for (const s of [-1, 1]) { const l = new Mesh(new SphereGeometry(0.035, 8, 6), new MeshBasicMaterial({ color: s < 0 ? '#ff4a42' : '#3dea84' })); l.position.set(s * 0.52 * size, 0, 0.16 * size); body.add(l); }
+    const rod = new CylinderGeometry(look.stem, look.stem, 1, 6); rod.translate(0, 0.5, 0); const line = inked(rod, look.line, 0.75), r = new TorusGeometry(0.12, look.stem * 1.2, 6, 28); r.rotateX(Math.PI / 2); const drop = inked(r, look.line, 0.9);
+    line.castShadow = true; Object.assign(p, { g, body, mesh, line, drop }); world.add(g, line, drop);
+  }
+  function wear(n) {
+    if (stage) { scene.remove(stage); stage.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose?.(); o.material.dispose(); } }); }
+    name = n; stage = new Group(); world = new Group(); stage.add(world); scene.add(stage); look = rendus[n]({ data, sol, relief, world, scene: stage });
+    root.dataset.airRendu = n; renderer.toneMappingExposure = look.exposure; renderer.shadowMap.enabled = !!look.shadows; scene.environmentIntensity = look.shadows ? 0.45 : 0.9;
+    const w = look.win; box.value.set(w ? -w : -99, w || 99, w ? -w : -99, w || 99);
+    const model = look.symbols ? diamond() : shape.clone();
+    for (const p of planes) { dress(p, look.paint, model.clone(), look.scale, look.lamps); p.trail = new Trail(look.trail); p.lead = new Trail(look.line, 4); world.add(p.trail.mesh, p.lead.mesh); }
+    dress(own, look.own, look.symbols ? cross() : shape.clone(), look.scale * (look.symbols ? 1.25 : 1.15), look.lamps); own.route = new Trail(look.ahead, 110); world.add(own.route.mesh); own.trail = look.behind ? new Trail(look.behind, 90) : null; if (own.trail) world.add(own.trail.mesh);
+    const ring = new TorusGeometry(1.1, look.stem * 1.3, 6, 72); ring.rotateX(Math.PI / 2); const parts = [ring]; for (let d = 0; d < 360; d += 15) { const l = d % 45 ? 0.07 : 0.14, g = new PlaneGeometry(0.02, l); g.rotateX(-Math.PI / 2); g.translate(0, 0, -1.1 + l / 2); g.rotateY(-d * RAD); parts.push(g); }
+    const needle = new PlaneGeometry(0.03, 0.68); needle.rotateX(-Math.PI / 2); needle.translate(0, 0, -0.76); rose = new Group(); arrow = inked(needle, look.on, 1); rose.add(inked(merge(parts), look.on, 0.9), arrow); world.add(rose);
+    beads = new MeshBasicMaterial({ color: look.radio, transparent: true, depthWrite: false }); wave = new InstancedMesh(new SphereGeometry(0.045, 8, 6), beads, DOTS); wave.frustumCulled = false; const hush = new TorusGeometry(1, 0.012, 6, 96); hush.rotateX(Math.PI / 2); halo = inked(hush, look.radio, 1); halo.position.set(0, 0.32, 0); world.add(wave, halo);
+    paint();
+  }
+  const paint = () => { for (const q of planes) { const on = q === picked, c = on ? look.on : look.trail; q.mesh.material.color.set(on ? look.chosen : look.paint); q.mesh.material.emissive.set(on ? look.chosen : look.paint); q.trail.mesh.material.uniforms.c.value.set(c); for (const m of [q.line, q.drop, q.lead.mesh]) m.material.uniforms.c.value.set(on ? look.on : look.line); q.el.classList.toggle('is-on', on); q.el.setAttribute('aria-pressed', on); } };
+
+  /* --- Avion choisi --- */
+  const out = Object.fromEntries($$('[data-air-out]').map(e => [e.dataset.airOut, e]));
+  const fill = () => { panel.hidden = !picked; if (!picked) return; const p = picked, t = { id: p.id, h: three((p.free ? p.to : p.h) - MAG) + '°', fl: String(Math.round((p.free ? p.alt2 : p.alt) / 100)).padStart(3, '0'), kt: Math.round(p.free ? p.kt2 : p.kt) + ' kt' }; for (const k in out) if (out[k] && out[k].textContent !== t[k]) out[k].textContent = t[k]; };
+  const select = p => { picked = p; paint(); fill(); };
+  const take = p => { if (!p.free) { p.free = true; p.to = p.h; p.alt2 = p.alt; p.kt2 = p.kt; } }; // l'avion quitte son enregistrement
+  planes.forEach(p => p.el.addEventListener('click', () => select(p)));
+  $$('[data-air-step]').forEach(b => b.addEventListener('click', () => {
+    if (!picked) return; const p = picked, [k, d] = b.dataset.airStep.split(':'); take(p);
+    if (k === 'h') p.to = (p.to + +d + 360) % 360; if (k === 'fl') p.alt2 = clamp(p.alt2 + d * 100, 1500, 9500); if (k === 'kt') p.kt2 = clamp(p.kt2 + +d, 120, 300);
+    if (calm) { p.h = p.to; p.alt = p.alt2; p.kt = p.kt2; frame(0, now); } fill();
+  }));
+
+  /* --- Vue et forme de la timeline --- */
+  let view = calm ? 1 : 0, viewTo = view, bend = 0, bendTo = 0, az = 0, azTo = 0, touched = false, W = 1, H = 1, band = 92, narrow = false, dragHead = false, spin = null, tested = '';
+  const redraw = () => { if (calm) frame(0, now); };
+  $$('[data-air-view]').forEach(i => i.addEventListener('change', () => { touched = true; viewTo = i.value === 'volume' ? 1 : 0; if (calm) view = viewTo; redraw(); }));
+  $$('[data-air-shape]').forEach(i => i.addEventListener('change', () => { bendTo = i.value === 'circle' ? 1 : 0; if (calm) bend = bendTo; root.classList.toggle('is-circle', !!bendTo); redraw(); }));
+  const setView = v => { viewTo = v; $$('[data-air-view]').forEach(i => { i.checked = (i.value === 'volume') === !!v; }); };
+
+  /* --- Messages --- */
+  const msgs = MESSAGES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'air__msg' + (m.on ? ' is-freq' : ''); b.textContent = m.from; b.setAttribute('aria-label', `${m.from}, ${m.text}`); time.append(b); return { ...m, el: b, src: planes.find(p => p.id === m.from), dst: planes.find(p => p.id === m.to) }; });
+  let call = null;
+  function fire(m, byHand) {
+    said.innerHTML = '<b></b><span lang="en"></span>'; said.firstChild.textContent = `${m.from} ${m.f}${m.to ? ' → ' + (m.to === 'sim' ? ME : m.to) : ''}`; said.lastChild.textContent = m.text; said.classList.toggle('is-freq', !!m.on); msgs.forEach(q => q.el.classList.toggle('is-now', q === m));
+    call = { t: 0, src: m.src, dst: m.to === 'sim' ? own : m.dst, all: !m.to };
+    if (!byHand) return;
+    const p = m.dst || m.src; live.textContent = `${m.from} : ${m.text}`; if (p?.seen) select(p);
+    if (m.h && p?.seen) { take(p); p.to = m.h + MAG; if (calm) p.h = p.to; fill(); }
+    if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(m.text)); u.lang = 'en-GB'; u.rate = 1.08; u.pitch = m.src ? 0.85 : 1.05; speechSynthesis.speak(u); }
+    redraw();
+  }
+  msgs.forEach(m => m.el.addEventListener('click', () => fire(m, true)));
+
+  /* --- Timeline : une droite qui s'enroule --- */
+  const track = $$('[data-air-track]'), head = $('[data-air-head]'); let ringR = 0;
+  const curve = t => {
+    ringR = Math.min((H - (narrow ? 250 : 0)) / 2, W / 2) - band / 2 - (narrow ? 4 : 14);
+    const rad = ringR, len = lerp(W, 2 * Math.PI * rad, t), k = t * 2 * Math.PI / len, th = Math.PI * t, my = lerp(H - band / 2, H / 2 + rad + (narrow ? 10 : 0), t);
+    return u => { const s = (u - 0.5) * len; if (k < 1e-5) return [W / 2 + s, my, 0]; const g = th + k * s; return [W / 2 + (Math.sin(g) - Math.sin(th)) / k, my - (Math.cos(g) - Math.cos(th)) / k, g]; };
+  };
+  let drawn = -1;
+  function layout(t) {
+    const c = curve(t);
+    if (drawn !== t) {
+      let d = ''; for (let i = 0; i <= 96; i++) { const [x, y] = c(i / 96); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } track.forEach(p => p.setAttribute('d', d)); track[0].style.strokeWidth = band;
+      msgs.forEach((m, i) => { const [x, y, g] = c(m.t), off = narrow ? (i % 2 ? 1 : -1) * 23 * (1 - t) : 0; m.el.style.transform = `translate(${(x - Math.sin(g) * off).toFixed(1)}px, ${(y + Math.cos(g) * off).toFixed(1)}px) translate(-50%, -50%)`; }); drawn = t;
+    }
+    const [x, y, g] = c(clock); head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g / RAD).toFixed(2)})`);
+  }
+  function aim(wrap, e) {
+    const V = look.view, el = lerp(89.9, narrow ? V.el + 12 : V.el, e) * RAD, a = (V.az + az) * e, usable = H - lerp(narrow ? 260 : band + 8, narrow ? 250 : 8, wrap), size = V.w || 11, cy = V.y * e, cz = V.z || 0;
+    const dist = Math.max(size * H / usable, (narrow ? size * 0.97 : size) / camera.aspect) / Math.tan(13 * RAD) * lerp(1, narrow ? 1 : V.fit, e);
+    camera.position.set(Math.sin(a) * Math.cos(el) * dist, cy + Math.sin(el) * dist, cz + Math.cos(a) * Math.cos(el) * dist); camera.lookAt(0, cy, cz);
+    camera.setViewOffset(W, H, 0, lerp(narrow ? -10 : band / 2, narrow ? -10 : 0, wrap), W, H); camera.updateMatrixWorld();
+  }
+  /* Part de la vue que la timeline recouvre, mesurée sur l'image d'arrivée */
+  function share() {
+    aim(bendTo, viewTo); curve(bendTo);
+    let all = 0, hid = 0; const w = look.win, cy = H / 2 + (narrow ? 10 : 0);
+    for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) { let x = i / 14, z = j / 14; if (!w && x * x + z * z > 1) continue; v.set(x * (w || 10), 0.2, z * (w || 10)).project(camera); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H; all++; if (bendTo ? Math.abs(Math.hypot(X - W / 2, Y - cy) - ringR) < band / 2 : Y > H - band) hid++; }
+    if (shareOut) shareOut.textContent = Math.round(hid / all * 100);
+  }
+
+  /* --- Gestes : tourner la vue, tirer le cap --- */
+  const v = new Vector3(), project = (x, y, z) => { v.set(x, y, z).applyMatrix4(world.matrixWorld); const w = look.win, inside = !w || (Math.abs(v.x) < w - 0.2 && Math.abs(v.z) < w - 0.2); v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, inside]; };
+  const steer = e => { const b = canvas.getBoundingClientRect(), p = picked, y = v.set(p.x, p.y, p.z).applyMatrix4(world.matrixWorld).y; v.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, 0.5).unproject(camera).sub(camera.position); const k = (y - camera.position.y) / v.y; v.multiplyScalar(k).add(camera.position); world.worldToLocal(v); take(p); p.to = Math.round((Math.atan2(v.x - p.x, p.z - v.z) / RAD + 360) % 360); if (calm) { p.h = p.to; redraw(); } fill(); };
+  canvas.addEventListener('pointerdown', e => { spin = { x: e.clientX, az: azTo }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (spin && viewTo) { azTo = spin.az - (e.clientX - spin.x) * 0.006; const m = look.view.azMax; if (m) azTo = clamp(azTo, -m, m); if (calm) az = azTo; redraw(); } });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { spin = null; });
+  handle.addEventListener('pointerdown', e => { dragHead = true; handle.setPointerCapture(e.pointerId); e.preventDefault(); });
+  handle.addEventListener('pointermove', e => { if (dragHead && picked) steer(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.addEventListener(n, () => { dragHead = false; });
+
+  function resize() { W = root.clientWidth; H = root.clientHeight; narrow = W < 760; band = narrow ? 104 : 92; drawn = -1; renderer.setSize(W, H, false); camera.aspect = W / H; time.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`); }
+  new ResizeObserver(() => { resize(); if ((calm || still) && look) frame(0, now); }).observe(root); resize();
+
+  function place(p, k) {
+    const y0 = Math.min(soil(p.x, p.z), p.y - 0.02), on = k > 0.02; for (const o of [p.g, p.line, p.drop]) o.visible = on; if (!on) return;
+    p.g.position.set(p.x, p.y, p.z); p.g.scale.setScalar(k); p.g.rotation.y = -p.h * RAD; p.body.rotation.z = look.symbols ? 0 : -p.roll; p.line.position.set(p.x, y0, p.z); p.line.scale.y = p.y - y0; p.drop.position.set(p.x, y0 + 0.02, p.z);
+  }
+  const write = (p, a, b) => { const c = p.el.children; if (p.s !== a) c[0].textContent = p.s = a; if (p.q !== b) c[2].textContent = p.q = b; };
+
+  function frame(dt, t) {
+    now = t; const real = (calm ? 0 : dt) * FAST, was = clock; clock = (clock + real / T) % 1;
+    view = damp(view, viewTo, 2.6, dt); if (Math.abs(view - viewTo) < 0.0005) view = viewTo; az = damp(az, azTo, 6, dt);
+    bend = bend < bendTo ? Math.min(bendTo, bend + dt / 1.25) : Math.max(bendTo, bend - dt / 1.25); const wrap = smooth(0, 1, bend), e = smooth(0, 1, view);
+
+    /* simulateur : circuit fermé, tiré de la fiche papier */
+    const s0 = clock * T, o = own.at(s0); own.h = heading(own.at, s0); own.roll = clamp(turn(heading(own.at, s0 - 8), heading(own.at, s0 + 8)) / 26, -1, 1) * 0.5; Object.assign(own, o); own.y = o.alt * F; place(own, 1);
+    look.update?.(own); stage.updateMatrixWorld(true);
+    const back = [], next = []; for (let i = 0; i < 90; i++) { const q = own.at(s0 - i * 3.4); back.push([q.x, q.alt * F, q.z]); } for (let i = 0; i < 110; i++) { const q = own.at(s0 + 10 + i * 4.6); next.push([q.x, q.alt * F, q.z]); }
+    own.trail?.draw(back, 0.026, 0.34 * e, 1.1); own.route.draw(next, look.symbols ? 0.02 : 0.022, look.symbols ? 0.22 * e : 0, 0.35);
+
+    /* trafic : rejoué, ou piloté */
+    for (const p of planes) {
+      const s = age(p, clock); let k = 0;
+      if (p.free) {
+        const d = turn(p.h, p.to); p.h = (p.h + clamp(d * 0.12, -1.7, 1.7) * real + 360) % 360; p.roll = damp(p.roll, clamp(d / 14, -1, 1) * 0.5, 5, dt); p.kt = damp(p.kt, p.kt2, 0.9, real ? dt : 0); p.alt += clamp(p.alt2 - p.alt, -28, 28) * Math.min(1, real);
+        const w = p.kt / 3600 * U * real; p.x += Math.sin(p.h * RAD) * w; p.z -= Math.cos(p.h * RAD) * w; k = 1 - smooth(9.3, 9.95, Math.hypot(p.x, p.z)); if (k <= 0 && !dragHead) { p.free = false; p.hist = []; if (p === picked) picked = null; }
+      } else if (s >= 0) { const q = p.at(s); Object.assign(p, q); p.h = heading(p.at, clamp(s, 3, p.dur - 3)); p.roll = clamp(turn(heading(p.at, Math.max(3, s - 8)), heading(p.at, Math.min(p.dur - 3, s + 8))) / 26, -1, 1) * 0.5; k = smooth(0, 14, s) * smooth(0, 14, p.dur - s) * smooth(10400, 9400, p.alt); k = k || 0; k *= p.alt > 10400 ? 0 : 1; }
+      p.y = (p.alt || 0) * F; const on = k > 0.02;
+      if (on && p.seen < 0.02) { p.hist = []; if (!p.free) for (let i = 1; i < 50; i++) { const b = s - i * 5; if (b < 0) break; const q = p.at(b); p.hist.push([q.x, q.alt * F, q.z]); } }
+      p.seen = k; place(p, k); p.trail.mesh.visible = p.lead.mesh.visible = on; p.el.hidden = !on; if (!on) { if (p === picked && !p.free) { picked = null; } continue; }
+      p.stamp += real; if (p.stamp > 5) { p.stamp = 0; p.hist.unshift([p.x, p.y, p.z]); if (p.hist.length > 50) p.hist.pop(); }
+      p.trail.draw([[p.x, p.y, p.z], ...p.hist], 0.02, 0.3 * e, 1.3, k); const hx = Math.sin(p.h * RAD), hz = -Math.cos(p.h * RAD), l = p.kt / 60 * U; p.lead.draw([[p.x + hx * 0.4, p.y, p.z + hz * 0.4], [p.x + hx * l, p.y, p.z + hz * l]], 0.01, 0, 0.01, 0.8); // vecteur : une minute de vol
+      const [X, Y, inside] = project(p.x, p.y, p.z); p.el.hidden = !inside; if (!inside && p === picked && !p.free) picked = null; if (!inside) p.g.visible = p.line.visible = p.drop.visible = false; p.el.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`;
+      if (look.tcas) { const r = Math.round((p.alt - own.alt) / 100), w = p.free ? p.alt2 - p.alt : (p.at(Math.min(p.dur, s + 6)).alt - p.at(Math.max(0, s - 6)).alt) * 5; write(p, (r < 0 ? '-' : '+') + String(Math.abs(r)).padStart(2, '0') + (w > 500 ? ' ↑' : w < -500 ? ' ↓' : ''), ''); }
+      else write(p, String(Math.round(p.alt / 100)).padStart(3, '0'), String(Math.round(p.kt)));
+    }
+    if (!picked && !dragHead && dt >= 0) { paint(); const p = planes.filter(q => q.seen > 0.5 && !q.el.hidden).sort((a, b) => (a.id === 'SAB3666' ? -1 : b.id === 'SAB3666' ? 1 : 0))[0]; if (p) select(p); }
+    fill();
+
+    /* caméra : à la verticale, puis de trois quarts */
+    const goal = `${bendTo}${viewTo}${W}${H}${name}${azTo.toFixed(1)}`; if (tested !== goal) { tested = goal; share(); }
+    aim(wrap, e);
+    for (const p of [own, ...planes]) if (!p.el.hidden) { const [X, Y] = project(p.x, p.y, p.z); p.el.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`; }
+
+    /* rose des caps */
+    const shown = picked && picked.seen > 0.05 && picked.g.visible; rose.visible = shown; handle.hidden = !shown;
+    if (shown) { const p = picked, to = (p.free ? p.to : p.h) * RAD; rose.position.set(p.x, p.y, p.z); arrow.rotation.y = -to; const [X, Y] = project(p.x + Math.sin(to) * 1.1, p.y, p.z - Math.cos(to) * 1.1); handle.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, -50%)`; }
+
+    /* radio : l'onde part de l'émetteur, la tour étant au centre du secteur */
+    wave.visible = halo.visible = false;
+    if (call) {
+      call.t += dt; const c = call, tower = [0.02, 0.32, -0.02], pt = q => (q ? (q.seen > 0.02 ? [q.x, q.y, q.z] : null) : tower), A = pt(c.src), B = c.src ? tower : pt(c.dst);
+      if (c.all) { const k = clamp(c.t / 2.2); halo.visible = true; halo.scale.setScalar(0.3 + k * 9); halo.material.uniforms.k.value = 1 - k; }
+      else if (A && B) { const mid = Math.max(A[1], B[1]) + 0.9; wave.visible = true; for (let i = 0; i < DOTS; i++) { const u = i / (DOTS - 1), g = Math.exp(-(((c.t * 0.95 - 0.1 - u) / 0.16) ** 2)), w = 1 - u; obj.position.set(w * A[0] + u * B[0], w * w * A[1] + 2 * w * u * mid + u * u * B[1], w * A[2] + u * B[2]); obj.scale.setScalar(0.3 + g * 1.5); obj.updateMatrix(); wave.setMatrixAt(i, obj.matrix); } wave.instanceMatrix.needsUpdate = true; }
+      if (c.t > 3) call = null;
+    }
+    if (real) for (const m of msgs) if (was <= clock ? was < m.t && clock >= m.t : m.t > was || m.t <= clock) fire(m, false);
+    layout(wrap); renderer.render(scene, camera);
+  }
+
+  wear(rendu); frame(0, 0);
+  if (!still) {
+    createLoop(root, renderer, frame);
+    if (calm) { setView(1); view = 1; clock = 0.42; fire(msgs[3], false); frame(0, 0); }
+    else new IntersectionObserver((x, io) => { if (x[0].intersectionRatio > 0.5) { io.disconnect(); setTimeout(() => { if (!touched) setView(1); }, 900); } }, { threshold: [0, 0.51, 1] }).observe(root);
+  }
+  requestAnimationFrame(() => root.classList.add('is-ready'));
+  return {
+    wear(n) { wear(n); az = azTo = 0; frame(0, now); },
+    render({ r = name, v: w = 1, c = 0, t = 0.42, a = 0, msg = -1, run = 0, to = null } = {}) {
+      if (r !== name) wear(r); view = viewTo = w; bend = bendTo = c; root.classList.toggle('is-circle', !!c); az = azTo = a; clock = t; planes.forEach(p => { p.free = false; p.seen = 0; }); $$('[data-air-view]').forEach(i => { i.checked = (i.value === 'volume') === !!w; }); $$('[data-air-shape]').forEach(i => { i.checked = (i.value === 'circle') === !!c; });
+      frame(0, now); if (msg >= 0) fire(msgs[msg], false); if (to != null && picked) { take(picked); picked.to = to; } for (let i = 0; i < run * 25; i++) frame(0.04, now + 0.04); frame(0, now);
+    }
+  };
+}

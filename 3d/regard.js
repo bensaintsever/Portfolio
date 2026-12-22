@@ -2,11 +2,11 @@
    Le poids du regard (étude Hustle Up, redesign du header)
    La page est imprimée sur une toile tendue. Plus un élément est
    contrasté, plus il pèse, et plus il creuse la toile. Le regard est
-   une bille : elle suit les points de l'analyse « parcours de l'œil ».
+   une balle de sport : elle suit les points de l'analyse « parcours de l'œil ».
    On peut l'attraper et la lâcher : elle roule alors toute seule.
    ============================================================ */
 import {
-  Group, Mesh, InstancedMesh, Object3D, PlaneGeometry, SphereGeometry, CylinderGeometry, ExtrudeGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3
+  Group, Mesh, InstancedMesh, Object3D, PlaneGeometry, SphereGeometry, CylinderGeometry, ExtrudeGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3, Quaternion
 } from './three.min.js';
 import { clamp, lerp, smooth, damp, roundedShape, merge, fontsReady } from './kit.js';
 import { createStage, drift, calm, FR } from './plateau.js';
@@ -127,10 +127,11 @@ export async function mount(root, { still = false } = {}) {
   const frameMesh = new Mesh(merge(legs), metal); frameMesh.castShadow = frameMesh.receiveShadow = true; scene.add(frameMesh);
   const floor = new Mesh(new PlaneGeometry(70, 50), new MeshStandardMaterial({ color: '#111218', roughness: 0.75, envMapIntensity: 0.25 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.65; floor.receiveShadow = true; scene.add(floor);
 
-  /* --- La bille : un œil, orienté vers ce qu'il va regarder --- */
-  const ball = new Group(), eye = new Group(), shell = new Mesh(new SphereGeometry(R, 40, 28), new MeshStandardMaterial({ color: '#dff23c', roughness: 0.22, envMapIntensity: 0.9 }));
-  const pupil = new Mesh(new SphereGeometry(R * 0.56, 28, 20), new MeshStandardMaterial({ color: '#0d1410', roughness: 0.12 })), glint = new Mesh(new SphereGeometry(R * 0.13, 12, 10), new MeshBasicMaterial({ color: '#ffffff' }));
-  pupil.position.z = R * 0.53; glint.position.set(R * 0.2, R * 0.26, R * 0.98); eye.add(pupil, glint); shell.castShadow = true; ball.add(shell, eye); scene.add(ball);
+  /* --- La balle : façon wall ball, deux bandes et des coutures pour la voir rouler --- */
+  const skin = document.createElement('canvas'); skin.width = 1024; skin.height = 512; const sk = skin.getContext('2d'); sk.fillStyle = '#dff23c'; sk.fillRect(0, 0, 1024, 512); sk.fillStyle = '#9aa91c'; for (let i = 0; i < 8; i++) sk.fillRect(i * 128 + 61, 0, 6, 512);
+  /* deux bandes croisées : sous n'importe quel angle, on en voit une tourner */
+  sk.fillStyle = '#141a16'; sk.fillRect(0, 217, 1024, 78); for (let y = 0; y < 512; y++) { const c = 0.238 / Math.max(0.001, Math.cos((y / 512 - 0.5) * Math.PI)), w = c >= 1 ? 256 : Math.asin(c) * 163; sk.fillRect(256 - w, y, w * 2, 1); sk.fillRect(768 - w, y, w * 2, 1); }
+  const hide = new CanvasTexture(skin); hide.colorSpace = SRGBColorSpace; hide.anisotropy = 4; const ball = new Mesh(new SphereGeometry(R, 40, 28), new MeshStandardMaterial({ map: hide, roughness: 0.5, envMapIntensity: 0.7 })), spin = new Quaternion(), axle = new Vector3(), was = new Vector3(); ball.castShadow = true; ball.rotation.set(0.5, 0.3, 0.35); scene.add(ball);
 
   /* --- La trace : des points, comme sur le schéma d'origine --- */
   const MAX = 240, obj = new Object3D(), ink = new MeshStandardMaterial({ color: '#6a4dff', roughness: 0.5, emissive: '#6a4dff', emissiveIntensity: 0.55 }), trail = new InstancedMesh(new SphereGeometry(1, 10, 8), ink, MAX); trail.frustumCulled = false; scene.add(trail);
@@ -138,7 +139,7 @@ export async function mount(root, { still = false } = {}) {
   const mark = (x, z, r) => { if (marks.length < MAX) marks.push([x, z, r]); };
   function trace() { trail.count = marks.length; marks.forEach(([x, z, r], i) => { obj.position.set(x, at(x, z) + r * 0.15, z); obj.scale.set(r, r * 0.35, r); obj.updateMatrix(); trail.setMatrixAt(i, obj.matrix); }); trail.instanceMatrix.needsUpdate = true; }
 
-  /* --- Le parcours : une bille sur un fil, avec des arrêts --- */
+  /* --- Le parcours : une balle sur un fil, avec des arrêts --- */
   const p = { x: 0, z: 0, vx: 0, vz: 0, lx: 0, lz: 1 }; let step = 0, wait = 0, speed = 0, free = 0, held = false, last = null, rest = 0, hand = null;
   const goal = i => { const q = PATH[mode].at[i]; return [X(q[0]), Z(q[1])]; }, tell = t => { if (say.textContent !== t) say.textContent = t; };
   function start() { const [x, z] = goal(0); Object.assign(p, { x, z, vx: 0, vz: 0 }); step = 0; wait = 1.5; speed = 0; free = 0; rest = 0; marks = []; mark(x, z, 0.15); last = [x, z]; tell(PATH[mode].say[0]); }
@@ -186,11 +187,11 @@ export async function mount(root, { still = false } = {}) {
     if (held && dt) { hand ||= [p.x, p.z]; p.vx = damp(p.vx, (p.x - hand[0]) / dt, 16, dt); p.vz = damp(p.vz, (p.z - hand[1]) / dt, 16, dt); hand = [p.x, p.z]; } // vitesse de la main : nulle si elle s'arrête
     lay(); if (!held && !calm && (k === mode || wait > 1.2)) { if (free) roll(dt); else walk(dt); }
     const y = at(p.x, p.z) + R * (held ? 2.4 : 0.98); ball.position.set(p.x, held ? damp(ball.position.y, y, 12, dt) : damp(ball.position.y || y, y, dt ? 30 : 1e4, dt || 1), p.z);
-    const [gx, gz] = goal(Math.min(step + 1, PATH[mode].at.length - 1)), f = free || held, tx = f ? p.vx : gx - p.x, tz = f ? p.vz : gz - p.z, l = Math.hypot(tx, tz); if (l > 0.05) { p.lx = damp(p.lx, tx / l, 7, dt); p.lz = damp(p.lz, tz / l, 7, dt); }
-    aim(dt); const c = camera.position; v.set(p.x + p.lx * 3 + (c.x - p.x) * 0.16, ball.position.y + (c.y - ball.position.y) * 0.16, p.z + p.lz * 3 + (c.z - p.z) * 0.16); eye.lookAt(v);
+    /* elle roule vraiment : un tour pour chaque circonférence parcourue */
+    axle.set(ball.position.z - was.z, 0, was.x - ball.position.x); const d = axle.length(); if (d > 1e-4 && d < 1.2 && !held) ball.quaternion.premultiply(spin.setFromAxisAngle(axle.divideScalar(d), d / R)); was.copy(ball.position);
+    aim(dt);
     trace(); S.draw();
   }
-  const v = new Vector3();
   start(); if (calm) whole();
   if (still) { S.resize(); root.classList.add('is-ready'); return { render(m, sec) { mode = m; k = m; root.querySelectorAll('[data-pl-mode]').forEach(i => { i.checked = +i.value === m; }); start(); for (let t = 0; t < sec; t += 0.02) walk(0.02); frame(0.5); frame(0.5); }, drop(m, x, z, sec) { mode = m; k = m; start(); marks = []; Object.assign(p, { x, z }); free = 0.001; tell(FREE[m]); for (let t = 0; t < sec && free; t += 0.02) roll(0.02); frame(0.5); return [p.x, p.z]; }, mix(q) { k = q; mode = 1; frame(0); } }; }
   S.run(frame);

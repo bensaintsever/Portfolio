@@ -1,5 +1,5 @@
 /* ============================================================
-   Plateau commun aux petites scènes des études (bille, chantier, devis)
+   Plateau commun aux petites scènes des études (balle, chantier, scan)
    Rendu, lumières, cadrage, projection et lancer de rayon.
    ============================================================ */
 import { Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, PCFShadowMap, Vector3 } from './three.min.js';

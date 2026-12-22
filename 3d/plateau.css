@@ -1,5 +1,5 @@
 /* ============================================================
-   Petites scènes 3D des études : bille, chantier, devis
+   Petites scènes 3D des études : balle, chantier
    ============================================================ */
 .pl {
   position: relative; left: 50%; width: min(1240px, 100vw - 2 * var(--px)); height: clamp(560px, 72vh, 700px); margin: 0 0 14px; transform: translateX(-50%); overflow: hidden;
@@ -22,38 +22,41 @@
 .pl__set input:focus-visible + span { outline: 2px solid var(--pl); outline-offset: 1px; }
 
 /* Une phrase à la fois, en bas à gauche */
-.pl__say { position: absolute; left: 24px; bottom: 24px; max-width: 370px; margin: 0; padding: 12px 18px 13px; border-radius: var(--radius-md); background: rgba(14,14,20,.92); font-size: 16px; line-height: 1.4; color: var(--c-text); text-wrap: pretty; pointer-events: none; }
+.pl__say { position: absolute; left: 24px; bottom: 24px; max-width: 450px; margin: 0; padding: 12px 18px 13px; border-radius: var(--radius-md); background: rgba(14,14,20,.92); font-size: 16px; line-height: 1.4; color: var(--c-text); text-wrap: pretty; pointer-events: none; }
 .pl__say:empty { display: none; }
 .pl__act { position: absolute; right: 24px; bottom: 24px; display: flex; gap: 10px; }
 .pl__btn { padding: 13px 20px; border: 1px solid #343645; border-radius: var(--radius-pill); background: rgba(22,23,31,.92); color: var(--c-text); font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; transition: background .2s, border-color .2s; }
 .pl__btn:hover { background: #2c2d3a; border-color: #565970; }
 .pl__btn:focus-visible { outline: 2px solid var(--pl); outline-offset: 2px; }
-.pl__btn[disabled] { opacity: .45; cursor: default; }
+.pl__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
 .pl__btn.is-main { border-color: transparent; background: var(--pl); color: var(--pl-ink, #fff); }
 .pl__btn.is-main:hover { filter: brightness(1.1); }
 
-/* Devis : boutons posés sur les lignes, et les deux temps du visiteur */
-.pl__hit { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+/* Boutons posés sur les fiches du catalogue */
+.pl__hit { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .pl__hit:focus-visible { outline: 3px solid var(--pl); outline-offset: 2px; }
-.pl__score { position: absolute; right: 24px; top: 22px; display: grid; grid-template-columns: auto auto; gap: 4px 16px; margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: rgba(14,14,20,.92); font-size: 13px; line-height: 1.35; color: var(--c-text-secondary); }
-.pl__score:not(.has-time) { display: none; }
-.pl__score dt, .pl__score dd { margin: 0; }
-.pl__score dd { text-align: right; font: 700 13px/1.35 var(--font-mono); color: #fff; }
+.pl__hit[aria-disabled="true"] { cursor: default; }
 
-/* Bille : les couleurs de Hustle Up */
+/* Invitation discrète à changer d'option */
+.pl__set[data-hint="0"] input[value="0"] + span, .pl__set[data-hint="1"] input[value="1"] + span { color: #fff; animation: pl-hint 1.5s ease-in-out infinite; }
+@keyframes pl-hint { 50% { background: var(--pl); } }
+
+/* Balle : les couleurs de Hustle Up */
 .pl--regard { --pl: #dff23c; --pl-ink: #10180a; }
 
-/* Chantier et devis : le rouge d'IBAT */
+/* Scène plus basse, légende sous les lignes lues */
+.pl--court { height: clamp(470px, 60vh, 580px); }
+.pl--court .pl__say { left: 50%; }
+
+/* Chantier et scan : le rouge d'IBAT */
 .pl--ibat { --pl: #d3222a; --pl-ink: #fff; }
 
 @media (max-width: 760px) {
   .pl { height: 620px; }
   .pl__bar { left: 12px; right: 12px; top: 12px; max-width: none; }
-  .pl__say { left: 12px; right: 12px; bottom: 72px; max-width: none; padding: 11px 14px; font-size: 15px; }
-  .pl__score { left: 12px; right: auto; top: 62px; grid-template-columns: repeat(4, auto); padding: 7px 12px; gap: 0 8px; font-size: 12px; }
-  .pl__score dt:nth-of-type(2) { margin-left: 8px; }
-  .pl__score dd { font-size: 12px; }
+  .pl--court { height: clamp(560px, 72vh, 700px); }
+  .pl__say, .pl--court .pl__say { left: 12px; right: 12px; bottom: 72px; max-width: none; padding: 11px 14px; font-size: 15px; }
   .pl__act { left: 12px; right: 12px; bottom: 14px; }
   .pl__act .pl__btn { flex: 1; padding: 14px 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .pl__canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pl__canvas { transition: none; } .pl__set span { animation: none !important; } }

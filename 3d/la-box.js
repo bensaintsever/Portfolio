@@ -17,13 +17,13 @@ import { Crowd, MOVES, pose, mix, outfit } from './figures.js';
 const list = (a, et) => a.length > 1 ? `${a.slice(0, -1).join(', ')} ${et} ${a[a.length - 1]}` : a[0];
 const T = FR ? {
   wall: 'LA BOX', wod: ['WOD', '10 thrusters', '10 tractions', '10 box jumps', '200 m rameur'],
-  open: 'La salle est vide, la journée commence.', fill: [n => `10 h : ${n} athlètes arrivent.`, n => `12 h 15 : ${n} athlètes sur la pause de midi.`, n => `17 h 30 : ${n} athlètes après le travail.`, n => `18 h 30 : ${n} athlètes, le plus gros cours du jour.`],
+  open: 'La salle est vide, la journée commence.', fill: [n => `10 h : ${n} athlètes arrivent.`, n => `12 h 15 : ${n} athlètes sur la pause de midi.`, n => `17 h 30 : ${n} athlètes après le travail.`, n => `18 h 30 : ${n} athlètes, dernier cours du jour.`],
   trial: n => `${n} fait sa première séance.`, gone: a => `${list(a, 'et')} ne ${a.length > 1 ? 'viennent' : 'vient'} plus.`, hail: n => `Le gérant accueille ${n}.`, send: n => `Un message part vers ${n}.`, soon: n => `${n} reviendra ce soir.`, back: a => `${list(a, 'et')} ${a.length > 1 ? 'sont' : 'est'} de retour.`,
   end: n => `${n} passages, 4 personnes à voir : le dashboard montre d'abord celles-là.`, miss: n => n > 1 ? `Fin de journée : ${n} personnes à voir sont passées inaperçues.` : 'Fin de journée : 1 personne à voir est passée inaperçue.',
   first: '1re séance', since: (d, f) => `Absent${f ? 'e' : ''} depuis ${d} jours`, doTrial: 'Accueillir', doGone: 'Relancer', going: ['Accueil en cours', 'Message en route'], okTrial: f => `Accueilli${f ? 'e' : ''}`, okGone: 'Message envoyé', slot: (h, n) => `${h}, ${n} athlètes`, hours: ['10 h', '12 h 15', '17 h 30', '18 h 30']
 } : {
   wall: 'THE BOX', wod: ['WOD', '10 thrusters', '10 pull-ups', '10 box jumps', '200 m row'],
-  open: 'The gym is empty, the day begins.', fill: [n => `10:00: ${n} athletes arrive.`, n => `12:15: ${n} athletes on their lunch break.`, n => `17:30: ${n} athletes after work.`, n => `18:30: ${n} athletes, the biggest class of the day.`],
+  open: 'The gym is empty, the day begins.', fill: [n => `10:00: ${n} athletes arrive.`, n => `12:15: ${n} athletes on their lunch break.`, n => `17:30: ${n} athletes after work.`, n => `18:30: ${n} athletes, last class of the day.`],
   trial: n => `${n} is here for a first session.`, gone: a => `${list(a, 'and')} stopped coming.`, hail: n => `The owner welcomes ${n}.`, send: n => `A message goes out to ${n}.`, soon: n => `${n} will be back tonight.`, back: a => `${list(a, 'and')} ${a.length > 1 ? 'are' : 'is'} back.`,
   end: n => `${n} visits, 4 people to see: the dashboard shows those first.`, miss: n => n > 1 ? `End of the day: ${n} people to see went unnoticed.` : 'End of the day: 1 person to see went unnoticed.',
   first: 'First session', since: d => `Away for ${d} days`, doTrial: 'Welcome', doGone: 'Reach out', going: ['Welcoming', 'On its way'], okTrial: () => 'Welcomed', okGone: 'Message sent', slot: (h, n) => `${h}, ${n} athletes`, hours: ['10:00', '12:15', '17:30', '18:30']

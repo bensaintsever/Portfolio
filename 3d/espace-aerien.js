@@ -5,13 +5,15 @@
    - le simulateur rejoue la remise de gaz de la maquette papier ;
    - un avion du trafic suit son enregistrement, jusqu'à ce qu'on
      lui donne un cap, un niveau ou une vitesse ;
-   - la timeline s'enroule en cercle pour rejouer l'arbitrage.
+   - la timeline s'enroule en cercle pour rejouer l'arbitrage ;
+   - trois vues : Radar et Volume (le secteur, de nuit), puis Cockpit
+     (le Navigation Display), rejoint en plongeant vers l'avion.
    Repère : nord = -z, est = +x, altitude = +y. Étiquettes, messages
    et réglages sont du HTML : nets et utilisables au clavier.
    ============================================================ */
 import {
   Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, BufferGeometry, BufferAttribute, PlaneGeometry, CylinderGeometry, TorusGeometry, SphereGeometry,
-  LatheGeometry, ExtrudeGeometry, BoxGeometry, Shape, MeshBasicMaterial, MeshStandardMaterial, TextureLoader, Vector2, Vector3, Object3D, PCFShadowMap
+  LatheGeometry, ExtrudeGeometry, BoxGeometry, Shape, MeshBasicMaterial, MeshStandardMaterial, TextureLoader, Vector2, Vector3, Object3D
 } from './three.min.js';
 import { clamp, lerp, smooth, damp, merge, studio, createRenderer, createLoop, fontsReady } from './kit.js';
 import { rendus, ink, inked, box, RAD, MAG, U, F } from './espace-rendus.js';
@@ -74,48 +76,55 @@ function sampler(list, loop) {
   return s => { const v = s / 8, i = Math.floor(v), f = v - i; return { x: cr(0, i, f) / 100 * U, z: -cr(1, i, f) / 100 * U, alt: cr(2, i, f) * 10, kt: cr(3, i, f) }; };
 }
 
-export async function mount(root, { still = false, rendu } = {}) {
+/* Chaque vue : inclinaison de la caméra (0 = à la verticale) et habillage */
+const VIEWS = { radar: [0, 'nuit'], volume: [1, 'nuit'], cockpit: [1, 'cockpit'] };
+
+export async function mount(root, { still = false } = {}) {
   const here = f => new URL(f, import.meta.url).href, load = f => new TextureLoader().loadAsync(here(f));
   const [data, sol, relief] = await Promise.all([fetch(here('toulouse.json')).then(r => r.json()), load('toulouse-sol.webp'), load('toulouse-relief.webp'), fontsReady()]);
   sol.anisotropy = 8;
   const T = data.duree, $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   const canvas = $('[data-air-canvas]'), labels = $('[data-air-labels]'), time = $('[data-air-time]'), said = $('[data-air-said]'), live = $('[data-air-live]'), panel = $('[data-air-panel]'), handle = $('[data-air-handle]'), shareOut = $('[data-air-share]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ME = root.dataset.airOwn || 'SIMULATEUR';
-  const renderer = createRenderer(canvas), scene = new Scene(), camera = new PerspectiveCamera(26, 1, 1, 200); renderer.shadowMap.type = PCFShadowMap;
+  const renderer = createRenderer(canvas), scene = new Scene(), camera = new PerspectiveCamera(26, 1, 0.5, 200);
   scene.environment = studio(renderer, [{ pos: [0, 9, 0], size: [12, 12], color: '#dfe4ff', power: 1.5 }, { pos: [-8, 3, 5], size: [6, 8], color: '#a78bff', power: 1.8 }, { pos: [9, 3, 3], size: [6, 7], color: '#ffffff', power: 1.5 }], 0x10121a);
 
   /* Hauteur du sol, pour poser les tiges */
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(relief.image, 0, 0, 256, 256); const px = cx.getImageData(0, 0, 256, 256).data;
   const soil = (x, z) => { const i = clamp(Math.round((x / 20 + 0.5) * 255), 0, 255), j = clamp(Math.round((z / 20 + 0.5) * 255), 0, 255); return (70 + px[(j * 256 + i) * 4] / 255 * 290) * 3.28084 * F; };
 
-  /* --- Avions : l'état ne dépend pas du rendu --- */
+  /* --- Avions : l'état ne dépend pas de l'habillage --- */
   const tag = (id, own) => { const b = document.createElement(own ? 'span' : 'button'); b.className = 'air__tag' + (own ? ' is-own' : ''); if (!own) { b.type = 'button'; b.setAttribute('aria-pressed', 'false'); } b.innerHTML = '<i></i><b></b><i></i>'; b.children[1].textContent = id; labels.append(b); return b; };
   const planes = TRAFFIC.map(t => { const list = t.vol ? data.vols[t.vol] : data.calibra; return { ...t, at: sampler(list), dur: t.vol ? (list.length - 1) * 8 : T, free: false, seen: 0, hist: [], stamp: 0, roll: 0, el: tag(t.id) }; });
   const own = { at: sampler(data.simulateur, true), roll: 0, seen: 1, el: tag(ME, true) };
   const heading = (at, s) => { const a = at(s - 3), b = at(s + 3); return (Math.atan2(b.x - a.x, a.z - b.z) / RAD + 360) % 360; };
   const age = (p, c) => { const s = ((c * T - p.from) % T + T) % T; return s <= p.dur ? s : -1; };
   let clock = 0, now = 0, picked = null, look = null, stage = null, world = null, name = '';
+  const suits = {}; // un habillage construit reste en mémoire : on y revient sans attendre
 
-  /* --- Habillage : tout ce qui change d'un rendu à l'autre --- */
-  const shape = airliner(), obj = new Object3D(), DOTS = 26; let rose, arrow, wave, halo, beads;
-  function dress(p, color, model, size, lamps) {
-    const g = new Group(), body = new Group(), mesh = new Mesh(model, new MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.1, emissive: color, emissiveIntensity: look.symbols ? 0.85 : 0.08 })); mesh.scale.setScalar(size); mesh.castShadow = true; body.add(mesh); g.add(body);
+  /* --- Habillage : tout ce qui change d'une vue à l'autre --- */
+  const shape = airliner(), obj = new Object3D(), DOTS = 26; let rose, arrow, wave, halo;
+  function dress(color, model, size, lamps) {
+    const g = new Group(), body = new Group(), mesh = new Mesh(model, new MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.1, emissive: color, emissiveIntensity: look.symbols ? 0.85 : 0.08 })); mesh.scale.setScalar(size); body.add(mesh); g.add(body);
     if (lamps) for (const s of [-1, 1]) { const l = new Mesh(new SphereGeometry(0.035, 8, 6), new MeshBasicMaterial({ color: s < 0 ? '#ff4a42' : '#3dea84' })); l.position.set(s * 0.52 * size, 0, 0.16 * size); body.add(l); }
     const rod = new CylinderGeometry(look.stem, look.stem, 1, 6); rod.translate(0, 0.5, 0); const line = inked(rod, look.line, 0.75), r = new TorusGeometry(0.12, look.stem * 1.2, 6, 28); r.rotateX(Math.PI / 2); const drop = inked(r, look.line, 0.9);
-    line.castShadow = true; Object.assign(p, { g, body, mesh, line, drop }); world.add(g, line, drop);
+    world.add(g, line, drop); return { g, body, mesh, line, drop };
+  }
+  function build(n) {
+    stage = new Group(); world = new Group(); stage.add(world); look = rendus[n]({ data, sol, relief, world, scene: stage });
+    const model = look.symbols ? diamond() : shape, S = { stage, world, look };
+    S.planes = planes.map(() => { const d = dress(look.paint, model, look.scale, look.lamps); d.trail = new Trail(look.trail); d.lead = new Trail(look.line, 4); world.add(d.trail.mesh, d.lead.mesh); return d; });
+    S.own = dress(look.own, look.symbols ? cross() : shape, look.scale * (look.symbols ? 1.25 : 1.15), look.lamps); S.own.route = new Trail(look.ahead, 110); world.add(S.own.route.mesh); S.own.trail = look.behind ? new Trail(look.behind, 90) : null; if (S.own.trail) world.add(S.own.trail.mesh);
+    const ring = new TorusGeometry(1.1, look.stem * 1.3, 6, 72); ring.rotateX(Math.PI / 2); const parts = [ring]; for (let d = 0; d < 360; d += 15) { const l = d % 45 ? 0.07 : 0.14, g = new PlaneGeometry(0.02, l); g.rotateX(-Math.PI / 2); g.translate(0, 0, -1.1 + l / 2); g.rotateY(-d * RAD); parts.push(g); }
+    const needle = new PlaneGeometry(0.03, 0.68); needle.rotateX(-Math.PI / 2); needle.translate(0, 0, -0.76); S.rose = new Group(); S.arrow = inked(needle, look.on, 1); S.rose.add(inked(merge(parts), look.on, 0.9), S.arrow); world.add(S.rose);
+    S.wave = new InstancedMesh(new SphereGeometry(0.045, 8, 6), new MeshBasicMaterial({ color: look.radio, transparent: true, depthWrite: false }), DOTS); S.wave.frustumCulled = false; const hush = new TorusGeometry(1, 0.012, 6, 96); hush.rotateX(Math.PI / 2); S.halo = inked(hush, look.radio, 1); S.halo.position.set(0, 0.32, 0); world.add(S.wave, S.halo);
+    return S;
   }
   function wear(n) {
-    if (stage) { scene.remove(stage); stage.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose?.(); o.material.dispose(); } }); }
-    name = n; stage = new Group(); world = new Group(); stage.add(world); scene.add(stage); look = rendus[n]({ data, sol, relief, world, scene: stage });
-    root.dataset.airRendu = n; renderer.toneMappingExposure = look.exposure; renderer.shadowMap.enabled = !!look.shadows; scene.environmentIntensity = look.shadows ? 0.45 : 0.9;
-    const w = look.win; box.value.set(w ? -w : -99, w || 99, w ? -w : -99, w || 99);
-    const model = look.symbols ? diamond() : shape.clone();
-    for (const p of planes) { dress(p, look.paint, model.clone(), look.scale, look.lamps); p.trail = new Trail(look.trail); p.lead = new Trail(look.line, 4); world.add(p.trail.mesh, p.lead.mesh); }
-    dress(own, look.own, look.symbols ? cross() : shape.clone(), look.scale * (look.symbols ? 1.25 : 1.15), look.lamps); own.route = new Trail(look.ahead, 110); world.add(own.route.mesh); own.trail = look.behind ? new Trail(look.behind, 90) : null; if (own.trail) world.add(own.trail.mesh);
-    const ring = new TorusGeometry(1.1, look.stem * 1.3, 6, 72); ring.rotateX(Math.PI / 2); const parts = [ring]; for (let d = 0; d < 360; d += 15) { const l = d % 45 ? 0.07 : 0.14, g = new PlaneGeometry(0.02, l); g.rotateX(-Math.PI / 2); g.translate(0, 0, -1.1 + l / 2); g.rotateY(-d * RAD); parts.push(g); }
-    const needle = new PlaneGeometry(0.03, 0.68); needle.rotateX(-Math.PI / 2); needle.translate(0, 0, -0.76); rose = new Group(); arrow = inked(needle, look.on, 1); rose.add(inked(merge(parts), look.on, 0.9), arrow); world.add(rose);
-    beads = new MeshBasicMaterial({ color: look.radio, transparent: true, depthWrite: false }); wave = new InstancedMesh(new SphereGeometry(0.045, 8, 6), beads, DOTS); wave.frustumCulled = false; const hush = new TorusGeometry(1, 0.012, 6, 96); hush.rotateX(Math.PI / 2); halo = inked(hush, look.radio, 1); halo.position.set(0, 0.32, 0); world.add(wave, halo);
-    paint();
+    if (stage) scene.remove(stage);
+    const S = suits[n] ||= build(n); ({ stage, world, look, rose, arrow, wave, halo } = S); planes.forEach((p, i) => Object.assign(p, S.planes[i])); Object.assign(own, S.own);
+    name = n; scene.add(stage); renderer.toneMappingExposure = look.exposure; scene.environmentIntensity = 0.9;
+    const w = look.win; box.value.set(w ? -w : -99, w || 99, w ? -w : -99, w || 99); root.classList.toggle('is-nd', !!w); paint();
   }
   const paint = () => { for (const q of planes) { const on = q === picked, c = on ? look.on : look.trail; q.mesh.material.color.set(on ? look.chosen : look.paint); q.mesh.material.emissive.set(on ? look.chosen : look.paint); q.trail.mesh.material.uniforms.c.value.set(c); for (const m of [q.line, q.drop, q.lead.mesh]) m.material.uniforms.c.value.set(on ? look.on : look.line); q.el.classList.toggle('is-on', on); q.el.setAttribute('aria-pressed', on); } };
 
@@ -132,11 +141,17 @@ export async function mount(root, { still = false, rendu } = {}) {
   }));
 
   /* --- Vue et forme de la timeline --- */
-  let view = calm ? 1 : 0, viewTo = view, bend = 0, bendTo = 0, az = 0, azTo = 0, touched = false, W = 1, H = 1, band = 92, narrow = false, dragHead = false, spin = null, tested = '';
+  let current = 'radar', suitTo = 'nuit', dive = 0, view = calm ? 1 : 0, viewTo = view, bend = 0, bendTo = 0, az = 0, azTo = 0, touched = false, W = 1, H = 1, band = 92, narrow = false, dragHead = false, spin = null, tested = '', dip = 0;
   const redraw = () => { if (calm) frame(0, now); };
-  $$('[data-air-view]').forEach(i => i.addEventListener('change', () => { touched = true; viewTo = i.value === 'volume' ? 1 : 0; if (calm) view = viewTo; redraw(); }));
+  $$('[data-air-view]').forEach(i => i.addEventListener('change', () => { touched = true; show(i.value); redraw(); }));
   $$('[data-air-shape]').forEach(i => i.addEventListener('change', () => { bendTo = i.value === 'circle' ? 1 : 0; if (calm) bend = bendTo; root.classList.toggle('is-circle', !!bendTo); redraw(); }));
-  const setView = v => { viewTo = v; $$('[data-air-view]').forEach(i => { i.checked = (i.value === 'volume') === !!v; }); };
+  /* Changer d'habillage : la caméra plonge vers l'avion du simulateur, l'image s'éteint, puis on ressort dans l'autre */
+  const swap = () => { wear(suitTo); viewTo = VIEWS[current][0]; view = calm ? viewTo : 1; az = azTo = 0; };
+  function show(next, cut) {
+    current = next; suitTo = VIEWS[next][1]; $$('[data-air-view]').forEach(i => { i.checked = i.value === next; });
+    if (suitTo !== name) { if (calm || cut) swap(); else viewTo = 1; } else viewTo = VIEWS[next][0];
+    if (calm || cut) view = viewTo;
+  }
 
   /* --- Messages --- */
   const msgs = MESSAGES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'air__msg' + (m.on ? ' is-freq' : ''); b.textContent = m.from; b.setAttribute('aria-label', `${m.from}, ${m.text}`); time.append(b); return { ...m, el: b, src: planes.find(p => p.id === m.from), dst: planes.find(p => p.id === m.to) }; });
@@ -168,10 +183,11 @@ export async function mount(root, { still = false, rendu } = {}) {
     }
     const [x, y, g] = c(clock); head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g / RAD).toFixed(2)})`);
   }
-  function aim(wrap, e) {
+  function aim(wrap, e, near = 0) {
     const V = look.view, el = lerp(89.9, narrow ? V.el + 12 : V.el, e) * RAD, a = (V.az + az) * e, usable = H - lerp(narrow ? 260 : band + 8, narrow ? 250 : 8, wrap), size = V.w || 11, cy = V.y * e, cz = V.z || 0;
-    const dist = Math.max(size * H / usable, (narrow ? size * 0.97 : size) / camera.aspect) / Math.tan(13 * RAD) * lerp(1, narrow ? 1 : V.fit, e);
-    camera.position.set(Math.sin(a) * Math.cos(el) * dist, cy + Math.sin(el) * dist, cz + Math.cos(a) * Math.cos(el) * dist); camera.lookAt(0, cy, cz);
+    const dist = Math.max(size * H / usable, (narrow ? size * 0.97 : size) / camera.aspect) / Math.tan(13 * RAD) * lerp(1, narrow ? 1 : V.fit, e) * lerp(1, 0.2, near);
+    v.set(0, cy, cz); if (near) v.lerp(mark.set(own.x, own.y, own.z).applyMatrix4(world.matrixWorld), near);
+    camera.position.set(v.x + Math.sin(a) * Math.cos(el) * dist, v.y + Math.sin(el) * dist, v.z + Math.cos(a) * Math.cos(el) * dist); camera.lookAt(v);
     camera.setViewOffset(W, H, 0, lerp(narrow ? -10 : band / 2, narrow ? -10 : 0, wrap), W, H); camera.updateMatrixWorld();
   }
   /* Part de la vue que la timeline recouvre, mesurée sur l'image d'arrivée */
@@ -183,7 +199,7 @@ export async function mount(root, { still = false, rendu } = {}) {
   }
 
   /* --- Gestes : tourner la vue, tirer le cap --- */
-  const v = new Vector3(), project = (x, y, z) => { v.set(x, y, z).applyMatrix4(world.matrixWorld); const w = look.win, inside = !w || (Math.abs(v.x) < w - 0.2 && Math.abs(v.z) < w - 0.2); v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, inside]; };
+  const v = new Vector3(), mark = new Vector3(), project = (x, y, z) => { v.set(x, y, z).applyMatrix4(world.matrixWorld); const w = look.win, inside = !w || (Math.abs(v.x) < w - 0.2 && v.z < w - 0.2 && v.z - 1.15 * v.y > 0.2 - w); v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, inside]; };
   const steer = e => { const b = canvas.getBoundingClientRect(), p = picked, y = v.set(p.x, p.y, p.z).applyMatrix4(world.matrixWorld).y; v.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, 0.5).unproject(camera).sub(camera.position); const k = (y - camera.position.y) / v.y; v.multiplyScalar(k).add(camera.position); world.worldToLocal(v); take(p); p.to = Math.round((Math.atan2(v.x - p.x, p.z - v.z) / RAD + 360) % 360); if (calm) { p.h = p.to; redraw(); } fill(); };
   canvas.addEventListener('pointerdown', e => { spin = { x: e.clientX, az: azTo }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (spin && viewTo) { azTo = spin.az - (e.clientX - spin.x) * 0.006; const m = look.view.azMax; if (m) azTo = clamp(azTo, -m, m); if (calm) az = azTo; redraw(); } });
@@ -205,6 +221,9 @@ export async function mount(root, { still = false, rendu } = {}) {
     now = t; const real = (calm ? 0 : dt) * FAST, was = clock; clock = (clock + real / T) % 1;
     view = damp(view, viewTo, 2.6, dt); if (Math.abs(view - viewTo) < 0.0005) view = viewTo; az = damp(az, azTo, 6, dt);
     bend = bend < bendTo ? Math.min(bendTo, bend + dt / 1.25) : Math.max(bendTo, bend - dt / 1.25); const wrap = smooth(0, 1, bend), e = smooth(0, 1, view);
+
+    if (suitTo !== name) { dive = Math.min(1, dive + dt / 0.6); if (dive === 1) swap(); } else if (dt) dive = Math.max(0, dive - dt / 0.8);
+    const near = smooth(0, 1, dive); if (dip !== dive) { dip = dive; root.style.setProperty('--dip', (1 - smooth(0.45, 0.95, dive)).toFixed(3)); }
 
     /* simulateur : circuit fermé, tiré de la fiche papier */
     const s0 = clock * T, o = own.at(s0); own.h = heading(own.at, s0); own.roll = clamp(turn(heading(own.at, s0 - 8), heading(own.at, s0 + 8)) / 26, -1, 1) * 0.5; Object.assign(own, o); own.y = o.alt * F; place(own, 1);
@@ -233,7 +252,7 @@ export async function mount(root, { still = false, rendu } = {}) {
 
     /* caméra : à la verticale, puis de trois quarts */
     const goal = `${bendTo}${viewTo}${W}${H}${name}${azTo.toFixed(1)}`; if (tested !== goal) { tested = goal; share(); }
-    aim(wrap, e);
+    aim(wrap, e, near);
     for (const p of [own, ...planes]) if (!p.el.hidden) { const [X, Y] = project(p.x, p.y, p.z); p.el.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px)`; }
 
     /* rose des caps */
@@ -252,18 +271,21 @@ export async function mount(root, { still = false, rendu } = {}) {
     layout(wrap); renderer.render(scene, camera);
   }
 
-  /* Lu ici, après le chargement : le choix a pu changer entre-temps */
-  wear(rendu || root.dataset.airRendu || 'nuit'); frame(0, 0);
+  wear('nuit'); frame(0, 0);
   if (!still) {
     createLoop(root, renderer, frame);
-    if (calm) { setView(1); view = 1; clock = 0.42; fire(msgs[3], false); frame(0, 0); }
-    else new IntersectionObserver((x, io) => { if (x[0].intersectionRatio > 0.5) { io.disconnect(); setTimeout(() => { if (!touched) setView(1); }, 900); } }, { threshold: [0, 0.51, 1] }).observe(root);
+    if (calm) { show('volume'); clock = 0.42; fire(msgs[3], false); frame(0, 0); }
+    else new IntersectionObserver((x, io) => { if (x[0].intersectionRatio > 0.5) { io.disconnect(); setTimeout(() => { if (!touched) show('volume'); }, 900); } }, { threshold: [0, 0.51, 1] }).observe(root);
+    /* Le cockpit se prépare quand le navigateur est libre : la première plongée ne saccade pas */
+    const ready = () => { if (suits.cockpit) return; const back = name; wear('cockpit'); renderer.compile(scene, camera); wear(back); if (calm) frame(0, now); };
+    'requestIdleCallback' in window ? requestIdleCallback(ready, { timeout: 4000 }) : setTimeout(ready, 2500);
   }
   requestAnimationFrame(() => root.classList.add('is-ready'));
+  setTimeout(() => root.classList.add('is-live'), 900);
   return {
-    wear(n) { wear(n); az = azTo = 0; frame(0, now); },
-    render({ r = name, v: w = 1, c = 0, t = 0.42, a = 0, msg = -1, run = 0, to = null } = {}) {
-      if (r !== name) wear(r); view = viewTo = w; bend = bendTo = c; root.classList.toggle('is-circle', !!c); az = azTo = a; clock = t; planes.forEach(p => { p.free = false; p.seen = 0; }); $$('[data-air-view]').forEach(i => { i.checked = (i.value === 'volume') === !!w; }); $$('[data-air-shape]').forEach(i => { i.checked = (i.value === 'circle') === !!c; });
+    /* Image arrêtée : sert à produire l'image fixe de la page */
+    render({ v: w = 'volume', c = 0, t = 0.42, a = 0, msg = -1, run = 0, to = null, d = 0 } = {}) {
+      planes.forEach(p => { p.free = false; p.seen = 0; }); show(w, true); bend = bendTo = c; root.classList.toggle('is-circle', !!c); az = azTo = a; clock = t; dive = d; $$('[data-air-shape]').forEach(i => { i.checked = (i.value === 'circle') === !!c; });
       frame(0, now); if (msg >= 0) fire(msgs[msg], false); if (to != null && picked) { take(picked); picked.to = to; } for (let i = 0; i < run * 25; i++) frame(0.04, now + 0.04); frame(0, now);
     }
   };

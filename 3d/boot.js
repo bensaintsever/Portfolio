@@ -19,6 +19,6 @@ for (const [name, file] of [['[data-sled]', './sled.js'], ['[data-air]', './espa
   new IntersectionObserver((e, io) => {
     if (!e.some(x => x.isIntersecting)) return;
     io.disconnect();
-    import(file).then(m => m.mount(el)).then(scene => { el.scene3d = scene; }).catch(err => console.warn('Scène 3D indisponible :', err));
+    import(file).then(m => m.mount(el)).catch(err => console.warn('Scène 3D indisponible :', err));
   }, { rootMargin: '500px' }).observe(el);
 }

@@ -11,7 +11,7 @@ Elle n'est pas un document de navigation.
 | Relief et courbes de niveau de 20 m | Terrain Tiles (Mapzen, AWS Open Data) : données Copernicus EU-DEM et SRTM | `toulouse.json`, `toulouse-relief.webp` |
 | Cours d'eau et zones habitées | © les contributeurs d'OpenStreetMap (ODbL), via Overture Maps, version du 16 décembre 2026 | `toulouse-sol.webp` |
 | Position de la balise TOE | OurAirports. Elle ne figure plus dans l'extrait d'AIP consulté | `toulouse.json` |
-| Remise de gaz : cap 027, 3 000 ft, QDR 332 TOE, puis 180 kt, cap 260, ILS 14 droite | Maquette papier du projet (`assets/images/simu/simu-maquette-papier.webp`) | `espace-aerien.js` |
+| Remise de gaz : cap 027 (deuxième chiffre peu lisible sur la photo), 3 000 ft, QDR 332 TOE, puis 180 kt, cap 260, ILS 14 droite | Maquette papier du projet (`assets/images/simu/simu-maquette-papier.webp`) | `espace-aerien.js` |
 | Codes couleur du Navigation Display | Observés dans le simulateur open source FlyByWire A32NX. Aucun code repris | `espace-rendus.js` |
 
 L'AIP a été lue à travers des extraits de recherche, pas sur le site du SIA : à recouper avant tout usage autre qu'illustratif.

@@ -1,15 +1,16 @@
 /* ============================================================
-   L'espace aérien : trois rendus du même secteur
-   maquette : carton découpé en courbes de niveau, volumes teintés
+   L'espace aérien : deux habillages du même secteur
    nuit     : relief sombre, lumières des villes, volumes éclairés
+              (vues Radar et Volume)
    cockpit  : le Navigation Display, d'où le trafic sort en relief
+              (vue Cockpit)
    Chaque rendu fournit : palette, réglages de caméra, décor, et
    éventuellement update() (le cockpit fait tourner le monde
    autour de l'avion du simulateur).
    ============================================================ */
 import {
-  Group, Mesh, LineLoop, LineSegments, BufferGeometry, Float32BufferAttribute, PlaneGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, BoxGeometry, TorusGeometry, Shape,
-  MeshStandardMaterial, MeshBasicMaterial, ShaderMaterial, DirectionalLight, HemisphereLight, Color, Vector2, Vector4, DoubleSide, BackSide, AdditiveBlending
+  Group, Mesh, LineLoop, LineSegments, BufferGeometry, Float32BufferAttribute, PlaneGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, TorusGeometry, Shape,
+  MeshStandardMaterial, MeshBasicMaterial, ShaderMaterial, DirectionalLight, HemisphereLight, Color, Vector2, Vector4, DoubleSide, AdditiveBlending
 } from './three.min.js';
 import { slab, merge, TextAtlas } from './kit.js';
 
@@ -30,7 +31,8 @@ export function ink(color, k = 1, { map = null, add = false } = {}) {
       uniform sampler2D map;
       #endif
       void main(){
-        vec2 e = min(vec2(w.x - box.x, w.z - box.z), vec2(box.y - w.x, box.w - w.z)); float s = clamp(min(e.x, e.y) / .35, 0., 1.);
+        // au fond, la marge grandit avec la hauteur : rien ne dépasse du cadre
+        vec2 e = min(vec2(w.x - box.x, w.z - box.z - 1.15 * w.y), vec2(box.y - w.x, box.w - w.z)); float s = clamp(min(e.x, e.y) / .35, 0., 1.);
         #ifdef TXT
         s *= texture2D(map, u).g;
         #else
@@ -82,43 +84,7 @@ function dial(atlas, r, y, size, { major = 0.3, minor = 0.16, every = 30, out = 
 
 const SOL = `uniform sampler2D sol; varying vec2 g; vec2 cover(){ float s = texture2D(sol, g).g, f = max(fwidth(s), .02); return vec2(1. - smoothstep(.25 - f, .25 + f, s), smoothstep(.75 - f, .75 + f, s)); }`;
 
-/* ===================== 1. MAQUETTE ===================== */
-function maquette({ data, sol, world }) {
-  const card = [], tint = [];
-  const low = new CylinderGeometry(R, R, 0.1, 160); low.translate(0, 80 * M - 0.05, 0); card.push(low.toNonIndexed()); tint.push(80);
-  for (const [lv, polys] of data.courbes) for (const poly of polys) {
-    const ring = r => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new Vector2(r[i] / 100 * U, r[i + 1] / 100 * U)); return p; };
-    const s = new Shape(ring(poly[0])); s.holes = poly.slice(1).map(ring);
-    const g = flat(new ExtrudeGeometry(s, { depth: 20 * M, bevelEnabled: false })); g.translate(0, (lv - 20) * M, 0); card.push(g); tint.push(lv);
-  }
-  const counts = card.map(g => (g.index ? g.index.count : g.attributes.position.count)), geo = merge(card), pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, col = new Float32Array(pos.count * 3);
-  const a = new Color('#cfc8ba'), b = new Color('#f6f1e6'), c = new Color(); let i = 0;
-  counts.forEach((n, k) => { c.lerpColors(a, b, (tint[k] - 80) / 260); for (let e = i + n; i < e; i++) { const s = nor.getY(i) < 0.5 ? 0.7 : 1; col.set([c.r * s, c.g * s, c.b * s], i * 3); uv.setXY(i, (pos.getX(i) / R + 1) / 2, (1 - pos.getZ(i) / R) / 2); } });
-  geo.setAttribute('color', new Float32BufferAttribute(col, 3));
-  const board = new MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
-  board.onBeforeCompile = s => {
-    s.uniforms.sol = { value: sol };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 g; varying float up;').replace('#include <begin_vertex>', '#include <begin_vertex>\ng = uv; up = normal.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SOL}\nvarying float up;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 cv = up > .5 ? cover() : vec2(0.); vec2 q = abs(fract(g * 330.) - .5); float blk = 1. - smoothstep(.30, .42, max(q.x, q.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * .80, vec3(.47, .40, .36), blk * .75), cv.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.045, .155, .42), cv.x);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .18, cv.x);');
-  };
-  const land = new Mesh(geo, board); land.receiveShadow = land.castShadow = true; world.add(land);
-  const plate = new LatheGeometry([[0, -0.62], [R + 0.72, -0.62], [R + 0.82, -0.54], [R + 0.82, 0.06], [R + 0.74, 0.14], [R + 0.03, 0.14], [R + 0.03, 0], [0, 0]].map(p => new Vector2(...p)), 180);
-  const base = new Mesh(plate, new MeshStandardMaterial({ color: '#1a1b26', roughness: 0.34, metalness: 0.35 })); base.receiveShadow = true; world.add(base);
-  const atlas = new TextAtlas(1024, 100), d = dial(atlas, R + 0.12, 0.146, 0.34, { major: 0.2, minor: 0.1 }); atlas.texture.needsUpdate = true; atlas.texture.anisotropy = 8;
-  world.add(inked(d.text, '#d9dcf0', 0.95, { map: atlas.texture }), inked(d.ticks, '#8f95b5', 0.9));
-  const y = 140 * M + 0.012; world.add(new Mesh(merge(runways(data, y, 0.052)), new MeshStandardMaterial({ color: '#23242e', roughness: 0.7 })), inked(merge(axis(data, 0.5 * y + 0.13, 0.4, 13, 0.7, 0.36, 0.022)), '#23242e', 0.75));
-  world.add(volumes(data, [{ color: '#6d4dff', wall: 0.34, line: 1 }, { color: '#3e63e0', wall: 0.16, line: 0.75 }, { color: '#8fa4ff', wall: 0.1, line: 0.6 }]), threads(data, '#3a3560', 0.34));
-  const sun = new DirectionalLight('#fff2df', 3.1); sun.position.set(-9, 13, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -11.5, right: 11.5, top: 11.5, bottom: -11.5, near: 2, far: 32 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 3;
-  world.add(sun, new HemisphereLight('#e6eaff', '#4a4252', 0.95));
-  return { paint: '#2b2d42', chosen: '#6a45ff', own: '#f0532d', line: '#4a4d68', on: '#6a45ff', trail: '#2b2d42', ahead: '#12a35c', behind: '#d8322a', scale: 0.7, stem: 0.014, radio: '#6a45ff', view: { el: 32, az: -0.5, fit: 0.8, y: 0.9 }, exposure: 0.95, shadows: true };
-}
-
-/* ===================== 2. NUIT ===================== */
+/* ===================== 1. NUIT ===================== */
 function nuit({ data, sol, relief, world }) {
   const time = { value: 0 }, g = flat(new PlaneGeometry(2 * R, 2 * R, 220, 220));
   const ground = new ShaderMaterial({
@@ -154,7 +120,7 @@ function nuit({ data, sol, relief, world }) {
   return { paint: '#eef0fa', chosen: '#b7a3ff', own: '#ffffff', line: '#aeb6dc', on: '#b7a3ff', trail: '#aeb6dc', ahead: '#3bdc84', behind: '#ff6a61', scale: 0.7, stem: 0.009, lamps: true, radio: '#cbbcff', view: { el: 27, az: -0.62, fit: 0.8, y: 0.95 }, exposure: 1 };
 }
 
-/* ===================== 3. COCKPIT (Navigation Display) ===================== */
+/* ===================== 2. COCKPIT (Navigation Display) ===================== */
 function cockpit({ data, relief, world, scene }) {
   const S = 9.7, OWN = 7.3, ARC = 15.2, K = ARC / (20 * U), inv = { value: new Vector4() }, low = { value: 3000 }, screen = new Group(); scene.add(screen);
   const shell = slab(2 * S + 2.6, 2 * S + 2.6, 1.5, 1.5, 0.18, 14); shell.translate(0, -1.62, 0);
@@ -194,4 +160,4 @@ function cockpit({ data, relief, world, scene }) {
     update(own) { const h = own.h * RAD, c = Math.cos(h), s = Math.sin(h); world.rotation.y = h; const x = own.x * K, z = own.z * K; world.position.set(-(x * c + z * s), 0, OWN - (-x * s + z * c)); rose.rotation.y = (own.h - MAG) * RAD; inv.value.set(world.position.x, world.position.z, c, s); low.value = own.alt; }
   };
 }
-export const rendus = { maquette, nuit, cockpit };
+export const rendus = { nuit, cockpit };

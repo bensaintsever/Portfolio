@@ -1,7 +1,7 @@
 /* ============================================================
    L'espace aérien : deux habillages du même secteur
    nuit     : relief sombre, lumières des villes, volumes éclairés
-              (vues Radar et Volume)
+              (vue Radar)
    cockpit  : le Navigation Display, d'où le trafic sort en relief
               (vue Cockpit)
    Chaque rendu fournit : palette, réglages de caméra, décor, et
@@ -117,7 +117,7 @@ function nuit({ data, sol, relief, world }) {
   const y = 150 * M + 0.03; world.add(inked(merge(runways(data, y, 0.03)), '#fff3dc', 1), inked(merge(axis(data, y, 0.15, 1.1, 0.16, 0.05, 0.1)), '#ffffff', 0.95), inked(merge(axis(data, y + 0.02, 1.4, 13, 0.7, 0.36, 0.018)), '#ffffff', 0.34));
   const vol = volumes(data, [{ color: '#a08cff', wall: 0.3, line: 0.95 }, { color: '#7e8cff', wall: 0.12, line: 0.62 }, { color: '#6f93e8', wall: 0.075, line: 0.45 }]); world.add(vol, threads(data, '#9fb0ff', 0.2));
   const sun = new DirectionalLight('#cdd6ff', 1.7); sun.position.set(-7, 10, 6); world.add(sun, new HemisphereLight('#aab6ff', '#2a2d48', 0.8));
-  return { paint: '#eef0fa', chosen: '#b7a3ff', own: '#ffffff', line: '#aeb6dc', on: '#b7a3ff', trail: '#aeb6dc', ahead: '#3bdc84', behind: '#ff6a61', scale: 0.7, stem: 0.009, lamps: true, radio: '#cbbcff', view: { el: 27, az: -0.62, fit: 0.8, y: 0.95 }, exposure: 1 };
+  return { paint: '#eef0fa', chosen: '#b7a3ff', own: '#ffd23f', line: '#aeb6dc', on: '#b7a3ff', trail: '#aeb6dc', ahead: '#3bdc84', behind: '#ff6a61', scale: 0.78, stem: 0.009, lamps: true, radio: '#cbbcff', view: { el: 27, az: -0.62, fit: 0.8, y: 0.95 }, exposure: 1 };
 }
 
 /* ===================== 2. COCKPIT (Navigation Display) ===================== */

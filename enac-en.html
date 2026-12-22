@@ -95,7 +95,7 @@
   </div>
 
   <!-- 3D -->
-  <div class="air" data-air data-air-own="SIMULATOR">
+  <div class="air" data-air data-air-own="SIM01">
     <img class="air__poster" src="3d/espace-aerien.webp" alt="The Toulouse-Blagnac sector in 3D at night: terrain, lit cities, airspace volumes and aircraft." width="1600" height="860">
     <canvas class="air__canvas" data-air-canvas aria-hidden="true"></canvas>
     <div class="air__labels" data-air-labels role="group" aria-label="Traffic aircraft"></div>
@@ -106,7 +106,6 @@
     <div class="air__bar">
       <fieldset class="air__set"><legend>View</legend>
         <label><input type="radio" autocomplete="off" name="air-view" value="radar" data-air-view checked><span>Radar</span></label>
-        <label><input type="radio" autocomplete="off" name="air-view" value="volume" data-air-view><span>3D</span></label>
         <label><input type="radio" autocomplete="off" name="air-view" value="cockpit" data-air-view><span>Cockpit</span></label>
       </fieldset>
       <fieldset class="air__set"><legend>Timeline</legend>
@@ -118,26 +117,26 @@
     <div class="air__panel" data-air-panel role="group" aria-label="Selected aircraft" hidden>
       <p class="air__id" data-air-out="id"></p>
       <div class="air__row"><span>Heading</span><button type="button" data-air-step="h:-10" aria-label="Heading, 10 degrees left">−</button><output data-air-out="h"></output><button type="button" data-air-step="h:10" aria-label="Heading, 10 degrees right">+</button></div>
-      <div class="air__row"><span>Level</span><button type="button" data-air-step="fl:-10" aria-label="Descend 10 levels">−</button><output data-air-out="fl"></output><button type="button" data-air-step="fl:10" aria-label="Climb 10 levels">+</button></div>
+      <div class="air__row"><span>Altitude</span><button type="button" data-air-step="fl:-10" aria-label="Descend 1,000 feet">−</button><output data-air-out="fl"></output><button type="button" data-air-step="fl:10" aria-label="Climb 1,000 feet">+</button></div>
       <div class="air__row"><span>Speed</span><button type="button" data-air-step="kt:-10" aria-label="Slow down by 10 knots">−</button><output data-air-out="kt"></output><button type="button" data-air-step="kt:10" aria-label="Speed up by 10 knots">+</button></div>
     </div>
     <p class="air__said" data-air-said></p>
     <p class="air__live" data-air-live role="status"></p>
   </div>
-  <p class="study__caption air-cap">The station reinterpreted in 3D, based on our mockups. <span>Click a message to hear it, pick an aircraft and drag its heading.</span></p>
+  <p class="study__caption air-cap">The station reinterpreted in 3D, based on our mockups. In yellow, SIM01, the simulator aircraft. <span>Click a message to hear it, pick an aircraft and drag its heading.</span></p>
   <details class="air-src"><summary>What is real, what is simplified</summary>
     <h3>Real</h3>
     <ul>
       <li>Runways 14/32, the CTR and TMA 1.1 and 2 of Toulouse-Blagnac, from the <a href="https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/FR-AD-2.LFBO-fr-FR.html">French AIP (SIA)</a>, 2026 editions.</li>
-      <li>The traffic trajectories: flights recorded at Blagnac in 2017 and 2022, published with the <a href="https://traffic-viz.github.io/">traffic</a> library.</li>
+      <li>The traffic trajectories: flights recorded at Blagnac in 2022, published with the <a href="https://traffic-viz.github.io/">traffic</a> library.</li>
       <li>The terrain (Terrain Tiles), rivers and cities (© OpenStreetMap contributors, Overture Maps).</li>
-      <li>The go-around scenario and its instructions, from our paper prototype.</li>
+      <li>The go-around scenario, from our paper prototype.</li>
     </ul>
     <h3>Simplified</h3>
     <ul>
       <li>Altitudes are exaggerated 6 times and time runs 15 times faster.</li>
-      <li>The flights were recorded on different days. Three carry the call signs of our mockups.</li>
-      <li>The other radio messages and the simulator speeds are reconstructed. The other parts of the TMA are not drawn.</li>
+      <li>The flights were recorded on different days. They carry the call signs of our mockups.</li>
+      <li>The radio messages are written for this page and shortened. Only part of the airspace is drawn.</li>
     </ul>
   </details>
   <!-- /3D -->

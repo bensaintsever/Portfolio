@@ -74,7 +74,7 @@ function sampler(list, loop) {
   return s => { const v = s / 8, i = Math.floor(v), f = v - i; return { x: cr(0, i, f) / 100 * U, z: -cr(1, i, f) / 100 * U, alt: cr(2, i, f) * 10, kt: cr(3, i, f) }; };
 }
 
-export async function mount(root, { still = false, rendu = root.dataset.airRendu || 'nuit' } = {}) {
+export async function mount(root, { still = false, rendu } = {}) {
   const here = f => new URL(f, import.meta.url).href, load = f => new TextureLoader().loadAsync(here(f));
   const [data, sol, relief] = await Promise.all([fetch(here('toulouse.json')).then(r => r.json()), load('toulouse-sol.webp'), load('toulouse-relief.webp'), fontsReady()]);
   sol.anisotropy = 8;
@@ -252,7 +252,8 @@ export async function mount(root, { still = false, rendu = root.dataset.airRendu
     layout(wrap); renderer.render(scene, camera);
   }
 
-  wear(rendu); frame(0, 0);
+  /* Lu ici, après le chargement : le choix a pu changer entre-temps */
+  wear(rendu || root.dataset.airRendu || 'nuit'); frame(0, 0);
   if (!still) {
     createLoop(root, renderer, frame);
     if (calm) { setView(1); view = 1; clock = 0.42; fire(msgs[3], false); frame(0, 0); }

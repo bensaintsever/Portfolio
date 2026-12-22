@@ -1,0 +1,112 @@
+/* ============================================================
+   Scène « espace aérien » (étude ENAC)
+   ============================================================ */
+.air {
+  position: relative; left: 50%; width: min(1240px, 100vw - 2 * var(--px)); height: clamp(600px, 74vh, 720px); margin: 0 0 14px; transform: translateX(-50%); overflow: hidden;
+  border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: #0b0c11; --air: #a78bff; --dip: 1;
+}
+.air__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity .5s; }
+.air.is-ready .air__poster { opacity: 0; }
+.air__canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity .5s; }
+.air.is-nd .air__canvas { cursor: grab; }
+.air.is-nd .air__canvas:active { cursor: grabbing; }
+.air.is-ready .air__canvas { opacity: var(--dip); }
+.air.is-live .air__canvas { transition: none; } /* pendant la plongée, l'opacité suit la caméra */
+.air__labels, .air__handle { opacity: var(--dip); }
+.air:not(.is-ready) > :not(.air__canvas, .air__poster), .air:not(.is-ready) + .air-cap span { visibility: hidden; }
+
+/* Étiquettes radar : niveau, indicatif, vitesse, comme sur les maquettes */
+.air__labels { position: absolute; inset: 0; pointer-events: none; }
+.air__tag {
+  position: absolute; left: 0; top: 0; margin: -58px 0 0 16px; padding: 3px 8px 4px; border: 0; border-left: 1px solid rgba(200,204,225,.55); background: rgba(11,12,17,.62); text-align: left; pointer-events: auto; cursor: pointer;
+  font: 400 11px/1.28 var(--font-mono); color: #c6c9da; will-change: transform;
+}
+.air__tag b { display: block; font-weight: 700; letter-spacing: .02em; color: #f2f2f0; }
+.air__tag i { display: block; font-style: normal; }
+.air__tag[hidden] { display: none; }
+.air__tag:hover { background: #1b1b24; }
+.air__tag.is-on { border-left: 2px solid var(--air); }
+.air__tag.is-on b { color: #cbbcff; }
+.air__tag:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
+/* L'avion du simulateur : jaune, étiquette à gauche pour laisser la piste visible */
+.air__tag.is-own { width: 64px; margin: 8px 0 0 -80px; border-left: 0; border-right: 1px solid #ffd23f; text-align: right; pointer-events: none; }
+.air__tag.is-own b { color: #ffd23f; }
+.air.is-nd .air__tag.is-own { margin: 12px 0 0 12px; text-align: left; }
+.air.is-nd .air__tag.is-own i { display: none; }
+
+.air__handle { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; cursor: grab; touch-action: none; }
+.air__handle::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(167,139,255,.55); transition: box-shadow .2s; }
+.air__handle:hover::after, .air__handle:active::after { box-shadow: 0 0 0 8px rgba(167,139,255,.5); }
+.air__handle:active { cursor: grabbing; }
+.air__handle[hidden] { display: none; }
+
+/* Vue Cockpit : les couleurs du Navigation Display */
+.air.is-nd { --air: #00d8d8; --air-text: #5ff; background-color: #08090b; }
+.air.is-nd .air__tag { background: none; border: 0; color: #fff; }
+.air.is-nd .air__tag.is-on, .air.is-nd .air__tag.is-on b { color: #4ff; }
+
+/* Timeline : la bande, l'axe, le curseur, puis les messages */
+.air__time { position: absolute; inset: 0; pointer-events: none; }
+.air__time svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.air__band { fill: none; stroke: #15161d; }
+.air__axis { fill: none; stroke: #3a3c4b; stroke-width: 1; }
+.air__msg {
+  position: absolute; left: 0; top: 0; min-width: 90px; padding: 12px 10px; border: 1px solid #343645; border-radius: var(--radius-sm); background: #1e1f29; color: #c6c9da; pointer-events: auto; cursor: pointer; white-space: nowrap;
+  font: 700 11px/1.2 var(--font-mono); letter-spacing: .03em; transition: background .2s, border-color .2s, color .2s;
+}
+.air__msg.is-freq { border-color: #6d55cf; background: #35297a; color: #f0ecff; }
+.air__msg:hover, .air__msg.is-now { border-color: #fff; color: #fff; }
+.air__msg:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Réglages */
+.air__bar { position: absolute; left: 24px; top: 22px; width: 250px; display: grid; gap: 14px; justify-items: start; }
+.air__set { display: flex; gap: 2px; margin: 0; padding: 4px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: rgba(14,14,20,.86); }
+.air__set legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.air__set label { position: relative; cursor: pointer; }
+.air__set input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.air__set span { display: block; padding: 9px 14px; border-radius: var(--radius-pill); font-size: 13px; line-height: 1; color: #a5a7b4; transition: color .2s, background .2s; }
+.air__set label:hover span { color: var(--c-text); }
+.air__set input:checked + span { color: #fff; background: #2c2d3a; }
+.air__set input:focus-visible + span { outline: 2px solid var(--air); outline-offset: 1px; }
+.air__note { margin: 0 0 0 4px; font-size: 14px; line-height: 1.45; color: var(--c-text-secondary); text-wrap: pretty; }
+.air__note b { color: #fff; font-weight: 600; }
+.air__note span { display: none; }
+.air__note b span, .air:not(.is-circle, .is-nd) .flat, .air.is-nd:not(.is-circle) .nd, .air.is-circle .round { display: inline; }
+
+.air__panel { position: absolute; right: 24px; top: 22px; width: 216px; padding: 14px 16px 10px; border: 1px solid var(--c-border); border-radius: var(--radius-md); background: rgba(14,14,20,.86); }
+.air__panel[hidden] { display: none; }
+.air__id { margin: 0 0 6px; font: 700 14px/1.2 var(--font-mono); color: var(--air-text, #cbbcff); }
+.air__row { display: grid; grid-template-columns: 1fr auto 68px auto; align-items: center; font-size: 13px; color: var(--c-text-secondary); }
+.air__row output { text-align: center; font: 700 13px/1 var(--font-mono); color: #fff; }
+.air__row button { width: 32px; height: 36px; border: 0; border-radius: var(--radius-sm); background: none; color: #c6c9da; font: 400 18px/1 var(--font-sans, inherit); cursor: pointer; }
+.air__row button:hover { background: #2c2d3a; color: #fff; }
+.air__row button:focus-visible { outline: 2px solid var(--air); }
+
+.air__said { position: absolute; left: 28px; bottom: 112px; max-width: 250px; margin: 0; font-size: 15px; line-height: 1.4; color: var(--c-text); pointer-events: none; }
+.air__said b { display: block; margin-bottom: 3px; font: 700 11px/1.3 var(--font-mono); color: #a5a7b4; }
+.air__said.is-freq b { color: #b7a3ff; }
+.air__said span { display: block; text-wrap: pretty; }
+.air__said q { display: block; margin-top: 6px; font-size: 13px; color: #a5a7b4; text-wrap: pretty; quotes: '“' '”'; }
+.air-cap { margin-bottom: 10px; }
+.air-src { margin: 0 0 44px; font-size: 14px; line-height: 1.55; color: var(--c-text-secondary); }
+.air-src summary { cursor: pointer; width: fit-content; padding: 6px 0; color: var(--c-text); }
+.air-src summary:focus-visible { outline: 2px solid var(--c-accent-light); outline-offset: 3px; }
+.air-src h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 600; color: var(--c-text); }
+.air-src ul { margin: 0; padding-left: 18px; }
+.air-src li { margin: 0 0 5px; }
+.air-src a { color: var(--c-accent-light); }
+.air__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 760px) {
+  .air { height: 700px; }
+  .air__bar { left: 12px; right: 12px; top: 12px; width: auto; gap: 8px; }
+  .air__set span { padding: 10px 12px; }
+  .air__note { font-size: 13px; }
+  .air__panel { display: none; }
+  .air__said { left: 16px; right: 16px; bottom: 116px; max-width: none; font-size: 14px; }
+  .air.is-circle .air__said { bottom: 14px; }
+  .air__msg { min-width: 0; padding: 12px 7px; font-size: 10px; letter-spacing: 0; }
+  .air__tag { font-size: 10px; margin-top: -52px; }
+}
+@media (max-width: 380px) { .air__msg { padding: 12px 3px; } }
+@media (prefers-reduced-motion: reduce) { .air__canvas, .air__poster { transition: none; } }

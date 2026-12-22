@@ -27,6 +27,9 @@
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<!-- 3D -->
+<link rel="stylesheet" href="3d/espace-aerien.css">
+<!-- /3D -->
 <script src="ptr-head-guard.js"></script>
 </head>
 <body>
@@ -90,6 +93,53 @@
     <div class="study__meta-item"><label>Domaine</label><span>Aéronautique, contrôle aérien, synthèse vocale</span></div>
     <div class="study__meta-item"><label>Période</label><span>2017–2018</span></div>
   </div>
+
+  <!-- 3D -->
+  <div class="air" data-air data-air-own="SIMU01">
+    <img class="air__poster" src="3d/espace-aerien.webp" alt="Le secteur de Toulouse-Blagnac en 3D, de nuit : relief, villes éclairées, volumes d'espace aérien et avions." width="1600" height="860">
+    <canvas class="air__canvas" data-air-canvas aria-hidden="true"></canvas>
+    <div class="air__labels" data-air-labels role="group" aria-label="Avions du trafic"></div>
+    <div class="air__handle" data-air-handle aria-hidden="true" hidden></div>
+    <div class="air__time" data-air-time role="group" aria-label="Messages de contrôle aérien">
+      <svg aria-hidden="true"><path class="air__band" data-air-track></path><path class="air__axis" data-air-track></path><g data-air-head><path d="M0-46V46" stroke="#f6d860" stroke-width="2"></path></g></svg>
+    </div>
+    <div class="air__bar">
+      <fieldset class="air__set"><legend>Vue</legend>
+        <label><input type="radio" autocomplete="off" name="air-view" value="radar" data-air-view checked><span>Radar</span></label>
+        <label><input type="radio" autocomplete="off" name="air-view" value="cockpit" data-air-view><span>Cockpit</span></label>
+      </fieldset>
+      <fieldset class="air__set"><legend>Timeline</legend>
+        <label><input type="radio" autocomplete="off" name="air-shape" value="line" data-air-shape checked><span>Horizontale</span></label>
+        <label><input type="radio" autocomplete="off" name="air-shape" value="circle" data-air-shape><span>Circulaire</span></label>
+      </fieldset>
+      <p class="air__note"><span class="flat">Choix retenu : la timeline tient en bas, la vue radar reste dégagée.</span><span class="nd">Second parti pris : le Navigation Display, un écran que les instructeurs connaissent déjà.</span><span class="round">Choix écarté : ici, la timeline recouvre <b><span data-air-share>0</span>&nbsp;%</b> de la vue.</span></p>
+    </div>
+    <div class="air__panel" data-air-panel role="group" aria-label="Avion choisi" hidden>
+      <p class="air__id" data-air-out="id"></p>
+      <div class="air__row"><span>Cap</span><button type="button" data-air-step="h:-10" aria-label="Cap, 10 degrés à gauche">−</button><output data-air-out="h"></output><button type="button" data-air-step="h:10" aria-label="Cap, 10 degrés à droite">+</button></div>
+      <div class="air__row"><span>Altitude</span><button type="button" data-air-step="fl:-10" aria-label="Descendre de 1 000 pieds">−</button><output data-air-out="fl"></output><button type="button" data-air-step="fl:10" aria-label="Monter de 1 000 pieds">+</button></div>
+      <div class="air__row"><span>Vitesse</span><button type="button" data-air-step="kt:-10" aria-label="Ralentir de 10 nœuds">−</button><output data-air-out="kt"></output><button type="button" data-air-step="kt:10" aria-label="Accélérer de 10 nœuds">+</button></div>
+    </div>
+    <p class="air__said" data-air-said></p>
+    <p class="air__live" data-air-live role="status"></p>
+  </div>
+  <p class="study__caption air-cap">Le poste réinterprété en 3D, d'après nos maquettes. En jaune, SIMU01, l'avion du simulateur. <span>Cliquez un message pour l'entendre (voix en anglais), choisissez un avion et tirez son cap.</span></p>
+  <details class="air-src"><summary>Ce qui est réel, ce qui est simplifié</summary>
+    <h3>Réel</h3>
+    <ul>
+      <li>Les pistes 14/32, la CTR et les TMA 1.1 et 2 de Toulouse-Blagnac, d'après l'<a href="https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/FR-AD-2.LFBO-fr-FR.html">AIP du SIA</a> (éditions 2026).</li>
+      <li>Les trajectoires du trafic : des vols enregistrés à Blagnac en 2022, publiés avec la bibliothèque <a href="https://traffic-viz.github.io/">traffic</a>.</li>
+      <li>Le relief (Terrain Tiles), les cours d'eau et les villes (© les contributeurs d'OpenStreetMap, Overture Maps).</li>
+      <li>Le scénario de remise de gaz, d'après notre maquette papier.</li>
+    </ul>
+    <h3>Simplifié</h3>
+    <ul>
+      <li>Les altitudes sont exagérées 6 fois et le temps est accéléré 15 fois.</li>
+      <li>Les vols datent de jours différents. Ils portent les indicatifs de nos maquettes.</li>
+      <li>Les messages radio sont écrits pour cette page et raccourcis. Une partie seulement de l'espace aérien est dessinée.</li>
+    </ul>
+  </details>
+  <!-- /3D -->
 
   <div data-reveal class="study__image" style="aspect-ratio:16/9;">
     <img src="assets/images/simu/simu-poster.webp" alt="Poster de synthèse du projet" style="object-fit:cover;" loading="lazy">
@@ -206,5 +256,8 @@
 </script>
 <script src="transition.js" defer></script>
 <script src="study-extras.js" defer></script>
+<!-- 3D -->
+<script type="module" src="3d/boot.js"></script>
+<!-- /3D -->
 </body>
 </html>

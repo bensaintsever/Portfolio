@@ -12,12 +12,13 @@ if (hero && document.documentElement.classList.contains('x3d-on')) {
   if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 }
 
-const sled = document.querySelector('[data-sled]');
-if (sled) {
-  const io = new IntersectionObserver(e => {
+/* Scènes placées plus bas : chargées seulement quand on s'en approche */
+for (const [name, file] of [['[data-sled]', './sled.js'], ['[data-air]', './espace-aerien.js']]) {
+  const el = document.querySelector(name);
+  if (!el) continue;
+  new IntersectionObserver((e, io) => {
     if (!e.some(x => x.isIntersecting)) return;
     io.disconnect();
-    import('./sled.js').then(m => m.mount(sled)).catch(err => console.warn('Scène 3D indisponible :', err));
-  }, { rootMargin: '500px' });
-  io.observe(sled);
+    import(file).then(m => m.mount(el)).catch(err => console.warn('Scène 3D indisponible :', err));
+  }, { rootMargin: '500px' }).observe(el);
 }

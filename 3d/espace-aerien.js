@@ -147,8 +147,8 @@ export async function mount(root, { still = false } = {}) {
   }));
 
   /* --- Vue et forme de la timeline --- */
-  let current = 'radar', suitTo = 'nuit', dive = 0, view = calm ? 0 : 1, viewTo = view, // la scène s'ouvre inclinée, puis se redresse en radar
-    bend = 0, bendTo = 0, az = 0, azTo = 0, W = 1, H = 1, band = 92, narrow = false, dragHead = false, spin = null, tested = '', dip = 0;
+  let band = 92, current = 'radar', suitTo = 'nuit', dive = 0, view = calm ? 0 : 1, viewTo = view, // la scène s'ouvre inclinée, puis se redresse en radar
+    bend = 0, bendTo = 0, az = 0, azTo = 0, W = 1, H = 1, narrow = false, dragHead = false, spin = null, tested = '', dip = 0;
   const redraw = () => { if (calm) frame(0, now); };
   $$('[data-air-view]').forEach(i => i.addEventListener('change', () => { show(i.value); redraw(); }));
   $$('[data-air-shape]').forEach(i => i.addEventListener('change', () => { bendTo = i.value === 'circle' ? 1 : 0; if (calm) bend = bendTo; root.classList.toggle('is-circle', !!bendTo); redraw(); }));
@@ -162,16 +162,18 @@ export async function mount(root, { still = false } = {}) {
 
   /* --- Messages --- */
   const msgs = MESSAGES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'air__msg' + (m.on ? ' is-freq' : ''); const put = t => t.replaceAll('{me}', ME), plain = put(FR ? m.fr : m.en); b.textContent = m.from; b.setAttribute('aria-label', `${m.from}, ${plain}`); time.append(b); return { ...m, plain, text: put(m.text), el: b, src: planes.find(p => p.id === m.from), dst: planes.find(p => p.id === m.to) }; });
-  let call = null, seek = null, hold = 0, pace = FAST, last = 0; // seek : trajet du curseur ; hold : temps restant en vitesse réelle, pendant qu'on parle
+  let call = null, heard = null, eyed = false, seek = null, hold = 0, pace = FAST, last = 0; // seek : trajet du curseur ; hold : temps restant en vitesse réelle, pendant qu'on parle
   const wavePath = m => { call = { t: 0, src: m.src, dst: m.to === 'sim' ? own : m.dst, all: !m.to }; };
+  const ahead = m => (slide && !bendTo ? within(m.t - clock, edge()) : m.t - clock); // chemin jusqu'au message, tel qu'on le voit
   function fire(m) {
+    heard = m;
     said.innerHTML = '<b></b><span></span><q lang="en"></q>'; said.firstChild.textContent = `${m.from} ${m.f}${m.to ? ' → ' + (m.to === 'sim' ? ME : m.to) : ''}`; said.children[1].textContent = m.plain; said.lastChild.textContent = m.text; said.classList.toggle('is-freq', !!m.on); msgs.forEach(q => q.el.classList.toggle('is-now', q === m));
     wavePath(m);
   }
   /* Clic : le curseur rejoint le moment du message, on l'entend en vitesse réelle, puis l'avion exécute */
   function play(m) {
     const p = m.dst || m.src; fire(m); call = null; live.textContent = m.plain; if (p) p.free = false;
-    seek = { from: clock, to: m.t, t: calm ? 1 : 0, m, p }; hold = 1.5;
+    seek = { from: clock, to: clock + ahead(m) + 0.006, t: calm ? 1 : 0, m, p }; hold = 1.5;
     if ('speechSynthesis' in window) {
       const id = ++last, text = spoken(m.text), u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 1.08; u.pitch = m.src ? 0.85 : 1.05;
       hold = 2 + text.split(' ').length * 0.42; // durée de secours, si le navigateur ne signale pas la fin
@@ -181,24 +183,45 @@ export async function mount(root, { still = false } = {}) {
   }
   msgs.forEach(m => m.el.addEventListener('click', () => play(m)));
 
-  /* --- Timeline : une droite qui s'enroule --- */
-  const track = $$('[data-air-track]'), head = $('[data-air-head]'); let ringR = 0;
+  /* --- Timeline : une droite qui s'enroule ---
+     Un bloc commence à l'instant de son message : le curseur l'atteint quand on l'entend.
+     Sous 1200 px, les blocs ne tiennent pas dans la largeur : le curseur reste en place et la frise avance, toujours sur une ligne. --- */
+  const track = $$('[data-air-track]'), head = $('[data-air-head]'), STRIP = 1320; let ringR = 0, slide = false, base = 0;
+  const within = (d, a) => ((d - a) % 1 + 1) % 1 + a, spot = () => W * 0.3, edge = () => (slide ? -(spot() + 110) / STRIP : -0.5); // la frise boucle : un bloc sorti à gauche revient par la droite, hors du cadre
   const curve = t => {
-    ringR = Math.min((H - (narrow ? 250 : 0)) / 2, W / 2) - band / 2 - (narrow ? 4 : 14);
-    const rad = ringR, len = lerp(W, 2 * Math.PI * rad, t), k = t * 2 * Math.PI / len, th = Math.PI * t, my = lerp(H - band / 2, H / 2 + rad + (narrow ? 10 : 0), t);
-    return u => { const s = (u - 0.5) * len; if (k < 1e-5) return [W / 2 + s, my, 0]; const g = th + k * s; return [W / 2 + (Math.sin(g) - Math.sin(th)) / k, my - (Math.cos(g) - Math.cos(th)) / k, g]; };
+    band = lerp(92, narrow ? 76 : 92, t);
+    const rad = ringR = Math.min((H - (narrow ? 250 : 0)) / 2, W / 2) - band / 2 - (narrow ? 4 : 14), full = 2 * Math.PI, a = edge();
+    if (t === 0 || t === 1) base = clock > 0.5 ? clock - 1 : clock;
+    const u0 = slide ? base + within(clock - base, -0.5) : 0.5, len = lerp(slide ? STRIP : W, full * rad, t), k = t * full / len, th = full * u0 * t; // point d'ancrage : le curseur, ou le milieu
+    const x0 = lerp(slide ? spot() : W / 2, W / 2 + rad * Math.sin(full * u0), t), y0 = lerp(H - band / 2, H / 2 + (narrow ? 10 : 0) - rad * Math.cos(full * u0), t);
+    return { a, of: u => within(u - u0, a), at: (d, dx = 0) => { const s = d * len + dx; if (k < 1e-5) return [x0 + s, y0, 0]; const g = th + k * s; return [x0 + (Math.sin(g) - Math.sin(th)) / k, y0 - (Math.cos(g) - Math.cos(th)) / k, g]; } };
   };
   let drawn = -1;
   function layout(t) {
-    const c = curve(t);
-    if (drawn !== t) {
-      let d = ''; for (let i = 0; i <= 96; i++) { const [x, y] = c(i / 96); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } track.forEach(p => p.setAttribute('d', d)); track[0].style.strokeWidth = band;
-      msgs.forEach((m, i) => { const [x, y, g] = c(m.t), off = W < 1200 ? (i % 2 ? 1 : -1) * lerp(narrow ? 23 : 21, narrow ? 15 : 0, t) : 0, half = m.el.offsetWidth / 2 + 3, X = lerp(clamp(x, half, W - half), x, t); m.el.style.transform = `translate(${(X - Math.sin(g) * off).toFixed(1)}px, ${(y + Math.cos(g) * off).toFixed(1)}px) translate(-50%, -50%)`; }); drawn = t;
-    }
-    const [x, y, g] = c(clock); head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g / RAD).toFixed(2)})`);
+    const c = curve(t), moved = drawn !== t;
+    if (moved) { let d = ''; for (let i = 0; i <= 96; i++) { const [x, y] = c.at(c.a + i / 96); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } track.forEach(p => p.setAttribute('d', d)); track[0].style.strokeWidth = band; msgs.forEach(m => { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }); drawn = t; }
+    if (moved || (slide && t < 1)) msgs.forEach(m => { const d = c.of(m.t), half = dx => { const g = c.at(d, dx)[2]; return Math.abs(Math.cos(g)) * m.w / 2 + Math.abs(Math.sin(g)) * m.h / 2; }, [x, y] = c.at(d, half(half(0))); m.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; });
+    const [x, y, g] = c.at(c.of(clock)); head.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g / RAD).toFixed(2)}) scale(1 ${(band / 92).toFixed(3)})`);
   }
+  /* Glisser la frise du doigt : le temps avance ou recule, le trafic suit */
+  let scrub = null, skip = false;
+  root.addEventListener('pointerdown', e => { skip = false; scrub = slide && !bend && !bendTo && !e.button && e.clientY - root.getBoundingClientRect().top > H - band ? { x: e.clientX, from: clock, on: false } : null; }, true);
+  root.addEventListener('pointermove', e => {
+    if (!scrub) return; const dx = e.clientX - scrub.x;
+    if (!scrub.on) { if (Math.abs(dx) < 6) return; scrub.on = true; root.setPointerCapture(e.pointerId); seek = null; hold = 0; last++; window.speechSynthesis?.cancel(); }
+    clock = within(scrub.from - dx / STRIP, 0); planes.forEach(p => { if (!p.free) p.seen = 0; });
+    const m = msgs.filter(q => q.t <= clock).pop() || msgs[msgs.length - 1]; if (m !== heard) fire(m); redraw();
+  });
+  for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { skip = !!scrub?.on; scrub = null; });
+  root.addEventListener('click', e => { if (skip) { skip = false; e.preventDefault(); e.stopPropagation(); } }, true); // un glissé n'est pas un clic
+  /* Au clavier, la frise amène le bloc choisi dans le cadre et l'y garde */
+  msgs.forEach(m => {
+    m.el.addEventListener('focus', () => { eyed = m.el.matches(':focus-visible'); if (!eyed || !slide || bendTo) return; const x = spot() + ahead(m) * STRIP; if (x < 0 || x + m.w > W) { seek = { from: clock, to: clock + ahead(m), t: calm ? 1 : 0 }; redraw(); } });
+    m.el.addEventListener('blur', () => { eyed = false; });
+  });
+  root.addEventListener('scroll', () => { root.scrollLeft = root.scrollTop = 0; });
   function aim(wrap, e, near = 0) {
-    const V = look.view, el = lerp(89.9, narrow ? V.el + 12 : V.el, e) * RAD, a = (V.az + az) * e, usable = H - lerp(narrow ? 260 : band + 8, narrow ? 250 : 8, wrap), size = V.w || 11, cy = V.y * e, cz = V.z || 0;
+    const V = look.view, el = lerp(89.9, narrow ? V.el + 12 : V.el, e) * RAD, a = (V.az + az) * e, usable = H - lerp(narrow ? 248 : band + 8, narrow ? 250 : 8, wrap), size = V.w || 11, cy = V.y * e, cz = V.z || 0;
     const dist = Math.max(size * H / usable, (narrow ? size * 0.97 : size) / camera.aspect) / Math.tan(13 * RAD) * lerp(1, narrow ? 1 : V.fit, e) * lerp(1, 0.2, near);
     v.set(0, cy, cz); if (near) v.lerp(mark.set(own.x, own.y, own.z).applyMatrix4(world.matrixWorld), near);
     camera.position.set(v.x + Math.sin(a) * Math.cos(el) * dist, v.y + Math.sin(el) * dist, v.z + Math.cos(a) * Math.cos(el) * dist); camera.lookAt(v);
@@ -215,14 +238,14 @@ export async function mount(root, { still = false } = {}) {
   /* --- Gestes : tourner la vue, tirer le cap --- */
   const v = new Vector3(), mark = new Vector3(), project = (x, y, z) => { v.set(x, y, z).applyMatrix4(world.matrixWorld); const w = look.win, inside = !w || (Math.abs(v.x) < w - 0.2 && v.z < w - 0.2 && v.z - 1.15 * v.y > 0.2 - w); v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, inside]; };
   const steer = e => { const b = canvas.getBoundingClientRect(), p = picked, y = v.set(p.x, p.y, p.z).applyMatrix4(world.matrixWorld).y; v.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, 0.5).unproject(camera).sub(camera.position); const k = (y - camera.position.y) / v.y; v.multiplyScalar(k).add(camera.position); world.worldToLocal(v); take(p); p.to = Math.round((Math.atan2(v.x - p.x, p.z - v.z) / RAD + 360) % 360); if (calm) { p.h = p.to; redraw(); } fill(); };
-  canvas.addEventListener('pointerdown', e => { spin = { x: e.clientX, az: azTo }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { if (scrub) return; spin = { x: e.clientX, az: azTo }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { const m = look.view.azMax; if (spin && m) { azTo = clamp(spin.az - (e.clientX - spin.x) * 0.006, -m, m); if (calm) az = azTo; redraw(); } });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { spin = null; });
   handle.addEventListener('pointerdown', e => { dragHead = true; handle.setPointerCapture(e.pointerId); e.preventDefault(); });
   handle.addEventListener('pointermove', e => { if (dragHead && picked) steer(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.addEventListener(n, () => { dragHead = false; });
 
-  function resize() { W = root.clientWidth; H = root.clientHeight; narrow = W < 760; band = narrow ? 104 : 92; drawn = -1; renderer.setSize(W, H, false); camera.aspect = W / H; time.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`); }
+  function resize() { W = root.clientWidth; H = root.clientHeight; narrow = W < 760; slide = W < 1200; drawn = -1; renderer.setSize(W, H, false); camera.aspect = W / H; time.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`); }
   new ResizeObserver(() => { resize(); if ((calm || still) && look) frame(0, now); }).observe(root); resize();
 
   function place(p, k) {
@@ -232,10 +255,10 @@ export async function mount(root, { still = false } = {}) {
   const write = (p, a, b) => { const c = p.el.children; if (p.s !== a) c[0].textContent = p.s = a; if (p.q !== b) c[2].textContent = p.q = b; };
 
   function frame(dt, t) {
-    now = t; if (!seek) hold = Math.max(0, hold - dt); pace = seek || hold ? 1 : damp(pace, FAST, 3, dt);
+    now = t; if (eyed && slide && !bendTo) hold = Math.max(hold, 0.2); if (!seek) hold = Math.max(0, hold - dt); pace = seek || hold ? 1 : damp(pace, FAST, 3, dt);
     const real = (calm ? 0 : dt) * pace, jump = seek, was = clock;
-    if (seek) { seek.t = Math.min(1, seek.t + dt / 0.7); clock = lerp(seek.from, seek.to, smooth(0, 1, seek.t)); planes.forEach(p => { if (!p.free) p.seen = 0; }); if (seek.t === 1) seek = null; }
-    else clock = (clock + real / T) % 1;
+    if (seek) { seek.t = Math.min(1, seek.t + dt / 0.7); clock = within(lerp(seek.from, seek.to, smooth(0, 1, seek.t)), 0); planes.forEach(p => { if (!p.free) p.seen = 0; }); if (seek.t === 1) seek = null; }
+    else if (!scrub?.on) clock = (clock + real / T) % 1;
     view = damp(view, viewTo, 2.6, dt); if (Math.abs(view - viewTo) < 0.0005) view = viewTo; az = damp(az, azTo, 6, dt);
     bend = bend < bendTo ? Math.min(bendTo, bend + dt / 1.25) : Math.max(bendTo, bend - dt / 1.25); const wrap = smooth(0, 1, bend), e = smooth(0, 1, view);
 
@@ -285,7 +308,7 @@ export async function mount(root, { still = false } = {}) {
       else if (A && B) { const mid = Math.max(A[1], B[1]) + 0.9; wave.visible = true; for (let i = 0; i < DOTS; i++) { const u = i / (DOTS - 1), g = Math.exp(-(((c.t * 0.95 - 0.1 - u) / 0.16) ** 2)), w = 1 - u; obj.position.set(w * A[0] + u * B[0], w * w * A[1] + 2 * w * u * mid + u * u * B[1], w * A[2] + u * B[2]); obj.scale.setScalar(!look.symbols || project(...obj.position)[2] ? 0.3 + g * 1.5 : 0); obj.updateMatrix(); wave.setMatrixAt(i, obj.matrix); } wave.instanceMatrix.needsUpdate = true; }
       if (c.t > 3) call = null;
     }
-    if (jump && !seek) { wavePath(jump.m); if (jump.p?.seen > 0.5 && !jump.p.el.hidden) select(jump.p); }
+    if (jump?.m && !seek) { wavePath(jump.m); if (jump.p?.seen > 0.5 && !jump.p.el.hidden) select(jump.p); }
     if (real && !jump) for (const m of msgs) if (was <= clock ? was < m.t && clock >= m.t : m.t > was || m.t <= clock) fire(m);
     layout(wrap); renderer.render(scene, camera);
   }

@@ -51,7 +51,7 @@
 .air__band { fill: none; stroke: #15161d; }
 .air__axis { fill: none; stroke: #3a3c4b; stroke-width: 1; }
 .air__msg {
-  position: absolute; left: 0; top: 0; min-width: 90px; padding: 12px 10px; border: 1px solid #343645; border-radius: var(--radius-sm); background: #1e1f29; color: #c6c9da; pointer-events: auto; cursor: pointer; white-space: nowrap;
+  position: absolute; left: 0; top: 0; min-width: 90px; padding: 12px 10px; border: 1px solid #343645; border-radius: var(--radius-sm); background: #1e1f29; color: #c6c9da; pointer-events: auto; cursor: pointer; white-space: nowrap; touch-action: pan-y; -webkit-user-select: none; user-select: none;
   font: 700 11px/1.2 var(--font-mono); letter-spacing: .03em; transition: background .2s, border-color .2s, color .2s;
 }
 .air__msg.is-freq { border-color: #6d55cf; background: #35297a; color: #f0ecff; }
@@ -103,10 +103,10 @@
   .air__set span { padding: 10px 12px; }
   .air__note { font-size: 13px; }
   .air__panel { display: none; }
-  .air__said { left: 16px; right: 16px; bottom: 116px; max-width: none; font-size: 14px; }
+  .air__said { left: 16px; right: 16px; bottom: 104px; max-width: none; font-size: 14px; }
   .air.is-circle .air__said { bottom: 14px; }
-  .air__msg { min-width: 0; padding: 12px 7px; font-size: 10px; letter-spacing: 0; }
+  .air.is-circle .air__msg { min-width: 0; padding: 12px 7px; font-size: 10px; letter-spacing: 0; }
   .air__tag { font-size: 10px; margin-top: -52px; }
 }
-@media (max-width: 380px) { .air__msg { padding: 12px 3px; } }
+@media (max-width: 380px) { .air.is-circle .air__msg { padding: 12px 3px; } }
 @media (prefers-reduced-motion: reduce) { .air__canvas, .air__poster { transition: none; } }

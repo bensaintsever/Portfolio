@@ -1,0 +1,63 @@
+/* ============================================================
+   Petites scènes 3D de l'étude IBAT : scan de devis, chantier
+   ============================================================ */
+.pl {
+  position: relative; left: 50%; width: min(1240px, 100vw - 2 * var(--px)); height: clamp(560px, 72vh, 700px); margin: 0 0 14px; transform: translateX(-50%); overflow: hidden;
+  border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: #0c0c0f; --pl: #7e8cff;
+}
+.pl__canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity .5s; }
+.pl.is-ready .pl__canvas { opacity: 1; }
+/* Image fixe : le temps du chargement, et à la place de la scène si WebGL manque */
+.pl__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity .5s; }
+.pl.is-ready .pl__poster { opacity: 0; }
+.pl:not(.is-ready) > :not(.pl__canvas, .pl__poster) { visibility: hidden; }
+
+.pl__bar { position: absolute; left: 24px; top: 22px; max-width: 300px; display: grid; gap: 14px; justify-items: start; }
+.pl__set { display: flex; gap: 2px; margin: 0; padding: 4px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: rgba(14,14,20,.86); }
+.pl__set legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pl__set label { position: relative; cursor: pointer; }
+.pl__set input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pl__set span { display: block; padding: 10px 15px; border-radius: var(--radius-pill); font-size: 13px; line-height: 1; color: #a5a7b4; transition: color .2s, background .2s; }
+.pl__set label:hover span { color: var(--c-text); }
+.pl__set input:checked + span { color: #fff; background: #2c2d3a; }
+.pl__set input:focus-visible + span { outline: 2px solid var(--pl); outline-offset: 1px; }
+
+/* Une phrase à la fois, en bas à gauche */
+.pl__say { position: absolute; left: 24px; bottom: 24px; max-width: 450px; margin: 0; padding: 12px 18px 13px; border-radius: var(--radius-md); background: rgba(14,14,20,.92); font-size: 16px; line-height: 1.4; color: var(--c-text); text-wrap: pretty; pointer-events: none; }
+.pl__say:empty { display: none; }
+.pl__act { position: absolute; right: 24px; bottom: 24px; display: flex; gap: 10px; }
+.pl__btn { padding: 13px 20px; border: 1px solid #343645; border-radius: var(--radius-pill); background: rgba(22,23,31,.92); color: var(--c-text); font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; transition: background .2s, border-color .2s; }
+.pl__btn:hover { background: #2c2d3a; border-color: #565970; }
+.pl__btn:focus-visible { outline: 2px solid var(--pl); outline-offset: 2px; }
+.pl__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.pl__btn.is-main { border-color: transparent; background: var(--pl); color: var(--pl-ink, #fff); }
+.pl__btn.is-main:hover { filter: brightness(1.1); }
+
+/* Boutons posés sur les fiches du catalogue */
+.pl__hit { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
+.pl__hit:focus-visible { outline: 3px solid var(--pl); outline-offset: 2px; }
+.pl__hit[aria-disabled="true"] { cursor: default; }
+
+/* Invitation discrète à changer d'option */
+.pl__set[data-hint="0"] input[value="0"] + span, .pl__set[data-hint="1"] input[value="1"] + span { color: #fff; animation: pl-hint 1.5s ease-in-out infinite; }
+@keyframes pl-hint { 50% { background: var(--pl); } }
+
+/* Scène plus basse, légende sous les lignes lues */
+.pl--court { height: clamp(470px, 60vh, 580px); }
+.pl--court .pl__say { left: 50%; }
+
+/* Le rouge d'IBAT */
+.pl--ibat { --pl: #d3222a; --pl-ink: #fff; }
+.pl--suite { margin-top: 40px; }
+
+@media (max-width: 760px) {
+  .pl { height: 620px; }
+  .pl__bar { left: 12px; right: 12px; top: 12px; max-width: none; }
+  .pl--court { height: clamp(560px, 72vh, 700px); }
+  .pl--court .pl__poster { object-position: 14% 50%; }
+  [data-chantier] .pl__poster { object-position: 30% 50%; }
+  .pl__say, .pl--court .pl__say { left: 12px; right: 12px; bottom: 72px; max-width: none; padding: 11px 14px; font-size: 15px; }
+  .pl__act { left: 12px; right: 12px; bottom: 14px; }
+  .pl__act .pl__btn { flex: 1; padding: 14px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .pl__canvas, .pl__poster { transition: none; } .pl__set span { animation: none !important; } }

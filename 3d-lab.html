@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prototypes 3D · Hustle Up et IBAT</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="3d/plateau.css">
+<style>
+  .lab { max-width: var(--max-w-content); margin: 0 auto; padding: 72px var(--px) 90px; }
+  .lab h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 52px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
+  .lab h2 { margin: 84px 0 8px; font-size: clamp(24px, 3.4vw, 34px); font-weight: 600; letter-spacing: -.02em; }
+  .lab p.lead { margin: 0 0 26px; max-width: 680px; font-size: 17px; line-height: 1.55; color: var(--c-text-secondary); }
+</style>
+</head>
+<body>
+<main class="lab">
+  <h1>Trois scènes à départager</h1>
+  <p class="lead">Une pour Hustle Up, deux pour IBAT. Chacune illustre un arbitrage déjà raconté dans l'étude.</p>
+
+  <h2>Le poids du regard</h2>
+  <p class="lead">Hustle Up, redesign du header. Plus un élément est contrasté, plus il pèse sur la page. Le regard est une bille.</p>
+  <div class="pl pl--regard" data-regard>
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <div class="pl__bar">
+      <fieldset class="pl__set"><legend>Version du header</legend>
+        <label><input type="radio" autocomplete="off" name="regard" value="0" data-pl-mode checked><span>Avant</span></label>
+        <label><input type="radio" autocomplete="off" name="regard" value="1" data-pl-mode><span>Après</span></label>
+      </fieldset>
+    </div>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="pl__act"><button type="button" class="pl__btn" data-pl-again>Relancer la bille</button></div>
+  </div>
+  <p class="study__caption">D'après mon analyse du parcours de l'œil, pas une mesure d'eye-tracking. Attrapez la bille et lâchez-la où vous voulez.</p>
+
+  <h2>Le chantier sans réseau</h2>
+  <p class="lead">IBAT Achat mobile. Sur un chantier, le réseau tombe. L'application est conçue pour continuer sans lui.</p>
+  <div class="pl pl--ibat" data-chantier>
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <div class="pl__bar">
+      <fieldset class="pl__set"><legend>Réseau mobile</legend>
+        <label><input type="radio" autocomplete="off" name="reseau" value="1" data-pl-net checked><span>Réseau</span></label>
+        <label><input type="radio" autocomplete="off" name="reseau" value="0" data-pl-net><span>Réseau coupé</span></label>
+      </fieldset>
+    </div>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="pl__act"><button type="button" class="pl__btn is-main" data-pl-order>Commander</button></div>
+  </div>
+  <p class="study__caption">Chantier imaginaire. Le principe est celui de l'application : commander sans réseau, puis synchroniser à son retour.</p>
+
+  <h2>Du papier au panier</h2>
+  <p class="lead">IBAT, scan de devis. Refaites la tâche du test : retrouvez et validez les trois lignes du devis, dans la page puis en modale.</p>
+  <div class="pl pl--ibat" data-devis>
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <div data-pl-hits></div>
+    <div class="pl__bar">
+      <fieldset class="pl__set"><legend>Version testée</legend>
+        <label><input type="radio" autocomplete="off" name="devis" value="0" data-pl-mode checked><span>Dans la page</span></label>
+        <label><input type="radio" autocomplete="off" name="devis" value="1" data-pl-mode><span>En modale</span></label>
+      </fieldset>
+    </div>
+    <dl class="pl__score"><dt>Dans la page</dt><dd data-pl-time>–</dd><dt>En modale</dt><dd data-pl-time>–</dd></dl>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <div class="pl__act"><button type="button" class="pl__btn" data-pl-again>Rescanner le devis</button></div>
+  </div>
+  <p class="study__caption">Votre temps reste dans cette page. Le vrai test comparait les deux versions à distance, avec un questionnaire SUS.</p>
+</main>
+<script type="module">
+  for (const [name, file] of [['[data-regard]', './3d/regard.js'], ['[data-chantier]', './3d/chantier.js'], ['[data-devis]', './3d/devis.js']]) {
+    const el = document.querySelector(name); if (!el) continue;
+    new IntersectionObserver((e, io) => { if (!e.some(x => x.isIntersecting)) return; io.disconnect(); import(file).then(m => m.mount(el)).catch(err => console.warn('Scène 3D indisponible :', err)); }, { rootMargin: '500px' }).observe(el);
+  }
+</script>
+</body>
+</html>

@@ -28,14 +28,14 @@ const WEIGHT = [
 /* Le trajet : les points du schéma d'origine pour l'avant */
 const PATH = [
   { at: [[142, 98], [512, 70], [474, 360], [480, 532], [818, 112], [1300, 152]], say: FR
-    ? ["L'œil se pose sur la date, pas sur le titre.", "Le bloc sombre, très contrasté, l'aspire.", 'Il en ressort par le contenu.', "Il y cherche encore où il est.", 'Il remonte vers le coach, à l’autre bout du bloc.', 'Et finit sur un deuxième réglage d’affichage.']
+    ? ["L'œil se pose sur la date, pas sur le titre.", "Le bloc sombre, très contrasté, l'aspire.", 'Il en ressort par le contenu.', "Il y cherche encore où il est.", "Il remonte vers le coach, à l'autre bout du bloc.", "Et finit sur un deuxième réglage d'affichage."]
     : ['The eye lands on the date, not on the title.', 'The dark, high-contrast block pulls it in.', 'It leaves through the content.', 'Still looking for where it is.', 'It climbs back up to the coach, across the block.', 'And ends on a second display control.'] },
   { at: [[384, 43], [588, 112], [1064, 112], [226, 330]], say: FR
     ? ["Le titre d'abord : on sait où l'on est.", "Puis ce qui règle l'affichage, regroupé au même endroit.", 'Puis les actions.', 'Et la semaine, sans détour.']
     : ['The title first: you know where you are.', 'Then the display controls, all in one place.', 'Then the actions.', 'And the week, with no detour.'] }
 ];
 const FREE = FR
-  ? ['Lâchez-la où vous voulez : elle finit dans le bloc sombre.', 'Plus rien ne l’aspire : elle glisse doucement vers le titre.']
+  ? ['Lâchez-la où vous voulez : elle finit dans le bloc sombre.', "Plus rien ne l'aspire : elle glisse doucement vers le titre."]
   : ['Drop it anywhere: it ends up in the dark block.', 'Nothing pulls it in any more: it drifts towards the title.'];
 
 /* --- Le relief --- */
@@ -102,12 +102,14 @@ export async function mount(root, { still = false } = {}) {
   }), { scene, camera } = S;
 
   /* --- Toile : deux reliefs précalculés, mélangés par une vague de gauche à droite --- */
-  const NX = 220, NZ = 154, geo = new PlaneGeometry(TW, TD, NX, NZ); geo.rotateX(-Math.PI / 2);
+  const NX = 136, NZ = 95, geo = new PlaneGeometry(TW, TD, NX, NZ); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, N = geo.attributes.normal, C = P.count, pre = [0, 1].map(n => { const a = new Float32Array(C * 3), e = 0.03; for (let i = 0; i < C; i++) { const x = P.getX(i), z = P.getZ(i); a[i * 3] = relief(n, x, z); a[i * 3 + 1] = (relief(n, x + e, z) - relief(n, x - e, z)) / 2 / e; a[i * 3 + 2] = (relief(n, x, z + e) - relief(n, x, z - e)) / 2 / e; } return a; });
   const U = { b: { value: print(1) }, k: { value: 0 } }, cloth = new MeshStandardMaterial({ color: '#e2e3ea', map: print(0), roughness: 0.58, envMapIntensity: 0.34 });
   cloth.onBeforeCompile = s => {
     s.uniforms.uB = U.b; s.uniforms.uK = U.k;
-    s.fragmentShader = 'uniform sampler2D uB; uniform float uK;\n' + s.fragmentShader.replace('#include <map_fragment>', 'float q = uK * 1.3 - vMapUv.x; diffuseColor *= mix(texture2D(map, vMapUv), texture2D(uB, vMapUv), smoothstep(0.0, 0.05, q)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.88, 0.05), 0.75 * step(0.001, uK) * step(uK, 0.999) * smoothstep(-0.02, 0.012, q) * smoothstep(0.075, 0.02, q));');
+    s.fragmentShader = 'uniform sampler2D uB; uniform float uK;\n' + s.fragmentShader.replace('#include <map_fragment>', `if (uK < 0.001) diffuseColor *= texture2D(map, vMapUv);
+    else if (uK > 0.999) diffuseColor *= texture2D(uB, vMapUv);
+    else { float q = uK * 1.3 - vMapUv.x; diffuseColor *= mix(texture2D(map, vMapUv), texture2D(uB, vMapUv), smoothstep(0.0, 0.05, q)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.88, 0.05), 0.75 * smoothstep(-0.02, 0.012, q) * smoothstep(0.075, 0.02, q)); }`);
   };
   const sheet = new Mesh(geo, cloth); sheet.receiveShadow = sheet.castShadow = true; sheet.frustumCulled = false; scene.add(sheet);
   let mode = 0, k = 0, laid = -1;
@@ -137,7 +139,7 @@ export async function mount(root, { still = false } = {}) {
   function trace() { trail.count = marks.length; marks.forEach(([x, z, r], i) => { obj.position.set(x, at(x, z) + r * 0.15, z); obj.scale.set(r, r * 0.35, r); obj.updateMatrix(); trail.setMatrixAt(i, obj.matrix); }); trail.instanceMatrix.needsUpdate = true; }
 
   /* --- Le parcours : une bille sur un fil, avec des arrêts --- */
-  const p = { x: 0, z: 0, vx: 0, vz: 0, lx: 0, lz: 1 }; let step = 0, wait = 0, speed = 0, free = 0, held = false, last = null, rest = 0;
+  const p = { x: 0, z: 0, vx: 0, vz: 0, lx: 0, lz: 1 }; let step = 0, wait = 0, speed = 0, free = 0, held = false, last = null, rest = 0, hand = null;
   const goal = i => { const q = PATH[mode].at[i]; return [X(q[0]), Z(q[1])]; }, tell = t => { if (say.textContent !== t) say.textContent = t; };
   function start() { const [x, z] = goal(0); Object.assign(p, { x, z, vx: 0, vz: 0 }); step = 0; wait = 1.5; speed = 0; free = 0; rest = 0; marks = []; mark(x, z, 0.15); last = [x, z]; tell(PATH[mode].say[0]); }
   const drop = () => { if (Math.hypot(p.x - last[0], p.z - last[1]) > 0.17) { last = [p.x, p.z]; mark(p.x, p.z, 0.055); } };
@@ -151,7 +153,8 @@ export async function mount(root, { still = false } = {}) {
   function roll(dt) { // lâchée : seule la pente décide
     for (let i = 0; i < 3; i++) {
       const h = dt / 3, e = 0.07, gx = (at(p.x + e, p.z, 0) - at(p.x - e, p.z, 0)) / 2 / e, gz = (at(p.x, p.z + e, 0) - at(p.x, p.z - e, 0)) / 2 / e;
-      p.vx += (-gx * 15 - p.vx * 0.85) * h; p.vz += (-gz * 15 - p.vz * 0.85) * h; p.x += p.vx * h; p.z += p.vz * h;
+      const [ux, uz] = mode ? goal(0) : [-2.2, -2.6], px = ux - p.x, pz = uz - p.z, tilt = 1.9 / Math.max(1, Math.hypot(px, pz)); // la page penche un peu : vers le bloc sombre avant, vers le titre après
+      p.vx += (-gx * 15 + px * tilt - p.vx * 0.85) * h; p.vz += (-gz * 15 + pz * tilt - p.vz * 0.85) * h; p.x += p.vx * h; p.z += p.vz * h;
       const lx = TW / 2 - R * 1.6, lz = TD / 2 - R * 1.6; if (Math.abs(p.x) > lx) { p.x = Math.sign(p.x) * lx; p.vx *= -0.5; } if (Math.abs(p.z) > lz) { p.z = Math.sign(p.z) * lz; p.vz *= -0.5; }
     }
     drop(); rest = Math.hypot(p.vx, p.vz) < 0.16 ? rest + dt : 0; free += dt; if (rest > 1.6 || free > 11) start();
@@ -160,8 +163,8 @@ export async function mount(root, { still = false } = {}) {
   /* --- Gestes --- */
   const canvas = root.querySelector('[data-pl-canvas]'), close = e => { const b = canvas.getBoundingClientRect(), [x, y] = S.project(ball.position.x, ball.position.y, ball.position.z); return Math.hypot(e.clientX - b.left - x, e.clientY - b.top - y) < 44; };
   const carry = e => { const [o, d] = S.ray(e); let t = (0.3 - o.y) / d.y; for (let i = 0; i < 24; i++) { const y = at(clamp(o.x + d.x * t, -TW / 2, TW / 2), clamp(o.z + d.z * t, -TD / 2, TD / 2)) + R * 2.4; t += (y - (o.y + d.y * t)) / d.y * 0.6; } p.x = clamp(o.x + d.x * t, -TW / 2 + 0.5, TW / 2 - 0.5); p.z = clamp(o.z + d.z * t, -TD / 2 + 0.5, TD / 2 - 0.5); };
-  canvas.addEventListener('pointerdown', e => { if (!close(e)) return; held = true; canvas.setPointerCapture(e.pointerId); root.classList.add('is-held'); marks = []; p.vx = p.vz = 0; tell(FREE[mode]); });
-  canvas.addEventListener('pointermove', e => { if (held) { const x = p.x, z = p.z; carry(e); p.vx = lerp(p.vx, (p.x - x) * 14, 0.3); p.vz = lerp(p.vz, (p.z - z) * 14, 0.3); } else root.classList.toggle('is-grab', close(e)); });
+  canvas.addEventListener('pointerdown', e => { if (!close(e)) return; held = true; canvas.setPointerCapture(e.pointerId); root.classList.add('is-held'); marks = []; p.vx = p.vz = 0; hand = null; tell(FREE[mode]); });
+  canvas.addEventListener('pointermove', e => { if (held) carry(e); else root.classList.toggle('is-grab', close(e)); });
   canvas.addEventListener('touchmove', e => { if (held) e.preventDefault(); }, { passive: false });
   const letGo = () => { if (!held) return; held = false; root.classList.remove('is-held'); const v = Math.hypot(p.vx, p.vz), m = Math.min(1, 6 / (v || 1)); p.vx *= m; p.vz *= m; free = 0.001; rest = 0; last = [p.x, p.z]; };
   canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
@@ -180,6 +183,7 @@ export async function mount(root, { still = false } = {}) {
 
   function frame(dt) {
     if (k !== mode) { k = mode ? Math.min(1, k + dt / 1.5) : Math.max(0, k - dt / 1.5); if (calm) k = mode; }
+    if (held && dt) { hand ||= [p.x, p.z]; p.vx = damp(p.vx, (p.x - hand[0]) / dt, 16, dt); p.vz = damp(p.vz, (p.z - hand[1]) / dt, 16, dt); hand = [p.x, p.z]; } // vitesse de la main : nulle si elle s'arrête
     lay(); if (!held && !calm && (k === mode || wait > 1.2)) { if (free) roll(dt); else walk(dt); }
     const y = at(p.x, p.z) + R * (held ? 2.4 : 0.98); ball.position.set(p.x, held ? damp(ball.position.y, y, 12, dt) : damp(ball.position.y || y, y, dt ? 30 : 1e4, dt || 1), p.z);
     const [gx, gz] = goal(Math.min(step + 1, PATH[mode].at.length - 1)), f = free || held, tx = f ? p.vx : gx - p.x, tz = f ? p.vz : gz - p.z, l = Math.hypot(tx, tz); if (l > 0.05) { p.lx = damp(p.lx, tx / l, 7, dt); p.lz = damp(p.lz, tz / l, 7, dt); }

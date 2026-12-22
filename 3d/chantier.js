@@ -100,22 +100,22 @@ export async function mount(root, { still = false } = {}) {
   const fence = []; for (let x = -9.9; x < 4.4; x += 1.75) { fence.push(tube(0.035, 1.25, x, 0.62, -6.35, 8), box(1.75, 0.03, 0.03, x + 0.87, 1.2, -6.35), box(1.75, 0.03, 0.03, x + 0.87, 0.2, -6.35)); for (let i = 1; i < 9; i++) fence.push(box(0.014, 1, 0.014, x + i * 0.194, 0.7, -6.35)); } scene.add(solid(fence, M.steel));
   const heap = new LatheGeometry([[0, 0.95], [0.3, 0.82], [0.8, 0.42], [1.25, 0.1], [1.5, 0]].reverse().map(([x, y]) => new Vector2(x, y)), 26); heap.translate(-8.4, 0, -4.4); scene.add(solid([heap], std('#a5865c', 1)));
   const cones = []; for (const [x, z] of [[-2.7, 3.2], [-2.7, 5.5], [0.2, 2.75], [4.1, 2.75]]) cones.push(tube(0.15, 0.42, x, 0.25, z, 16, 0.03), box(0.36, 0.05, 0.36, x, 0.03, z)); scene.add(solid(cones, M.pvc));
-  const tower = [tube(0.06, 5.2, -9.4, 2.6, -0.6, 10), box(1.2, 0.08, 0.08, -9.4, 5.2, -0.6)], heads = [box(0.42, 0.34, 0.12, -9.75, 5.38, -0.52, 0.5), box(0.42, 0.34, 0.12, -9.05, 5.38, -0.52, 0.5)]; scene.add(solid(tower, M.steel), new Mesh(merge(heads), M.lamp));
+  const tower = [tube(0.06, 6.4, -6.9, 3.2, -5.9, 10), box(1.2, 0.08, 0.08, -6.9, 6.4, -5.9)], heads = [box(0.42, 0.34, 0.12, -7.25, 6.58, -5.82, 0.5), box(0.42, 0.34, 0.12, -6.55, 6.58, -5.82, 0.5)]; scene.add(solid(tower, M.steel), new Mesh(merge(heads), M.lamp));
   const flood = new SpotLight('#ffcf94', 340, 30, 0.72, 0.75, 1.8); flood.position.set(-9.4, 6.2, 3.4); flood.target.position.set(-0.6, 1.4, 0.4); scene.add(flood, flood.target);
 
   /* --- Chef de chantier, en miniature --- */
   const man = new Group(), ell = (rx, ry, rz, x, y, z) => { const g = new SphereGeometry(1, 20, 14); g.scale(rx, ry, rz); g.translate(x, y, z); return g; };
   man.add(solid([tube(0.09, 0.5, -0.1, 0.27, 0, 12, 0.11), tube(0.09, 0.5, 0.1, 0.27, 0, 12, 0.11)], M.jean), solid([ell(0.23, 0.31, 0.17, 0, 0.74, 0), strut([-0.2, 0.9, 0], [-0.25, 0.62, 0.16], 0.1), strut([0.2, 0.9, 0], [0.22, 0.66, 0.2], 0.1)], M.vest), solid([ell(0.15, 0.17, 0.15, 0, 1.16, 0), ell(0.055, 0.055, 0.055, -0.2, 0.62, 0.24), ell(0.055, 0.055, 0.055, 0.15, 0.68, 0.28)], M.skin), solid([ell(0.19, 0.15, 0.2, 0, 1.25, -0.01), tube(0.23, 0.025, 0, 1.22, 0.03, 22)], M.helmet), solid([ell(0.236, 0.022, 0.178, 0, 0.74, 0), ell(0.228, 0.022, 0.172, 0, 0.62, 0)], M.line));
-  man.position.set(-5.75, 0, 4.1); man.rotation.y = 0.25; man.scale.setScalar(1.12); scene.add(man);
+  man.position.set(-5.35, 0, 4.2); man.rotation.y = 0.25; man.scale.setScalar(1.12); scene.add(man);
 
   /* --- Camion --- */
   const truck = new Group(), wheels = []; for (const x of [-1.35, 0.75, 1.35]) for (const z of [-0.5, 0.5]) { const g = new CylinderGeometry(0.27, 0.27, 0.2, 22); g.rotateX(Math.PI / 2); g.translate(x, 0.27, z); wheels.push(g); }
   const cab = slab(0.95, 1.22, 0.14, 1.15, 0.08, 6); cab.translate(-1.45, 0.36, 0); truck.add(solid([cab], M.red), solid([box(3.6, 0.14, 0.9, 0, 0.42, 0), ...wheels], M.dark), solid([box(2.55, 0.08, 1.24, 0.68, 0.55, 0)], M.steel), solid([box(0.02, 0.42, 0.98, -1.93, 1.12, 0), box(0.5, 0.36, 1.24, -1.52, 1.14, 0)], M.glass)); const lights = new Mesh(merge([box(0.03, 0.12, 0.2, -1.94, 0.58, -0.42), box(0.03, 0.12, 0.2, -1.94, 0.58, 0.42)]), M.lamp); truck.add(lights); truck.position.set(HOME, 0.05, DROP[1]); scene.add(truck);
 
   /* --- Téléphone : l'écran est redessiné à chaque changement --- */
-  const phone = new Group(), PH = 6.1, PWD = 3, shell = slab(PWD, PH, 0.42, 0.3, 0.09, 12); shell.rotateX(Math.PI / 2); shell.translate(0, PH / 2, -0.15); phone.add(solid([shell], std('#14151b', 0.3, 0.6)));
+  const phone = new Group(), PH = 7.5, PWD = 3.7, shell = slab(PWD, PH, 0.42, 0.3, 0.09, 12); shell.rotateX(Math.PI / 2); shell.translate(0, PH / 2, -0.15); phone.add(solid([shell], std('#14151b', 0.3, 0.6)));
   const sc2 = document.createElement('canvas'), SW = 560, SH = Math.round(SW * (PH - 0.24) / (PWD - 0.24)); sc2.width = SW; sc2.height = SH; const g2 = sc2.getContext('2d'), stex = new CanvasTexture(sc2); stex.colorSpace = SRGBColorSpace; stex.anisotropy = 8; const screen = new Mesh(new PlaneGeometry(PWD - 0.24, PH - 0.24), new MeshBasicMaterial({ map: stex, toneMapped: false })); screen.position.set(0, PH / 2, 0.156); phone.add(screen);
-  phone.position.set(-8, 0.02, 3.6); phone.rotation.set(-0.12, 0.34, 0, 'YXZ'); scene.add(phone);
+  phone.position.set(-8.05, 0.02, 3.3); phone.rotation.set(-0.12, 0.34, 0, 'YXZ'); scene.add(phone);
 
   /* --- Commandes : d'abord un fantôme près du téléphone, puis une vraie palette --- */
   const real = goods(M), ghostMat = new MeshStandardMaterial({ color: '#ffb347', emissive: '#ff9a1f', emissiveIntensity: 0.75, transparent: true, opacity: 0.42, roughness: 0.4, depthWrite: false });
@@ -141,9 +141,9 @@ export async function mount(root, { still = false } = {}) {
   function order() { if (orders.length >= 6) return reset(); const o = { i: orders.length, s: 'wait', t: 0, k: 0 }; orders.push(o); idle = 0; tell(online ? T.hello : T.kept(waiting())); if (orders.length === 6) btn.disabled = true; return o; }
   function reset() { orders = []; finished = 0; tk.load = []; cr.job = null; cr.from = null; bays.forEach(b => { b.g.visible = false; b.k = 0; b.pane.material.emissiveIntensity = 0; }); real.concat(ghosts, packs).forEach(g => { g.visible = false; }); btn.textContent = T.order; btn.disabled = false; tell(T.try); idle = 0; }
   function network(on) { if (on === online) return; online = on; idle = 0; played = true; nets.forEach(i => { i.checked = (i.value === '1') === on; }); tell(on ? T.back(waiting()) : waiting() ? T.kept(waiting()) : T.cut); }
-  const A0 = new Vector3(-7.7, 6.5, 3.2), A1 = new Vector3(AX, AH + 1, AZ), A2 = new Vector3(DX, 1.4, DZ + 1), q = new Vector3(), obj = new Object3D();
+  const A0 = new Vector3(-7.7, 7.9, 3), A1 = new Vector3(AX, AH + 1, AZ), A2 = new Vector3(DX, 1.4, DZ + 1), q = new Vector3(), obj = new Object3D();
   const flight = u => { if (u < 0.62) { const k = u / 0.62; q.lerpVectors(A0, A1, k); q.y += Math.sin(k * Math.PI) * 2.6; } else q.lerpVectors(A1, A2, (u - 0.62) / 0.38); return q; };
-  const pile = o => { const k = orders.filter(x => x.s === 'wait' && x.i < o.i).length; return [-4.2 + (k % 2) * 1.45, Math.floor(k / 2) * 1.12, 4.5]; };
+  const pile = o => { const k = orders.filter(x => x.s === 'wait' && x.i < o.i).length; return [-3.95 + (k % 2) * 1.4, Math.floor(k / 2) * 1.12, 4.5]; };
 
   function live(dt) {
     let gap = 0; const sending = orders.find(o => o.s === 'air' && o.t < 0.28);
@@ -173,9 +173,9 @@ export async function mount(root, { still = false } = {}) {
     idle += dt; if (!played && idle > 7 && !finished && orders.length && orders.every(o => o.s === 'done')) { tell(T.try); idle = 0; }
   }
 
-  const drag = drift(root), cam = { x: 0, y: 0, f: -4.6 }, look = new Vector3(), green = new Color('#4be08c'), amber = new Color('#ff4a3a');
+  const drag = drift(root), cam = { x: 0, y: 0, f: -5.7 }, look = new Vector3(), green = new Color('#4be08c'), amber = new Color('#ff4a3a');
   /* petit écran : la caméra suit l'action, du téléphone à l'antenne, puis au camion et à la grue */
-  const focus = () => { const a = orders.find(o => o.s === 'air'); if (a) return clamp(flight(clamp(a.t / 1.7)).x, -4.6, 5.2); if (waiting()) return -5; if (cr.job) return -0.6; if (tk.load.length) return clamp(tk.x - 2.2, -0.6, 4.6); return finished ? -1.8 : orders.length ? -3.2 : -5; };
+  const focus = () => { const a = orders.find(o => o.s === 'air'); if (a) return clamp(flight(clamp(a.t / 1.7)).x, -4.6, 5.2); if (waiting()) return -5.7; if (cr.job) return -0.6; if (tk.load.length) return clamp(tk.x - 2.2, -0.6, 4.6); return finished ? -1.8 : orders.length ? -3.2 : -5.7; };
   function aim(dt) {
     cam.x = damp(cam.x, drag.x, 3, dt); cam.y = damp(cam.y, drag.y, 3, dt); const n = S.narrow, wide = n ? 11.6 : 25.5, dist = Math.max(wide / camera.aspect, n ? 18 : 15.9) / 2 / Math.tan(12 * Math.PI / 180), el = (n ? 32 : 25) * Math.PI / 180 + cam.y * 0.05, az = 0.2 + cam.x * 0.13;
     if (n) cam.f = damp(cam.f, focus(), 1.7, dt); look.set(n ? cam.f : 0.3, n ? 2.6 : 3.95, 0.2); camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(az) * Math.cos(el) * dist); camera.lookAt(look);

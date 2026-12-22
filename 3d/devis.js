@@ -14,7 +14,7 @@ const T = FR ? {
   mine: [['Ciment 25 kg', '40 sacs', '312,00 €'], ['Parpaing creux 20', '120', '186,00 €'], ['Treillis soudé ST25', '10', '274,50 €']],
   other: [['Ciment prompt 5 kg', '6 sacs', '54,00 €'], ['Parpaing plein 15', '80', '148,00 €'], ['Treillis à enduire', '4', '92,40 €'], ['Sable 0/4', '2 t', '78,00 €'], ['Tube PVC 100', '24', '132,00 €']],
   title: 'Transformez votre devis en panier', page: ['Panier', 'Précisions', 'Validation'], list: 'Liste des articles', scan: 'Analyse de document', files: ['devis_1841.pdf', 'plan_R+2.pdf', 'facture_07.pdf'], tabs: ['Commander', 'Réceptionner', 'Suivre', 'Gérer'], quote: ['DEVIS', 'Fournisseur B', 'Désignation', 'Qté', 'Total HT', 'Total', '772,50 €'],
-  read: 'Le devis est lu, ligne par ligne.', task: 'Validez les 3 lignes du devis.', left: n => n > 1 ? `Encore ${n} lignes du devis.` : 'Encore une ligne du devis.', not: 'Celle-ci n’est pas sur le devis.', done: s => `Validé en ${s} s.`, other_: ['Essayez en modale.', 'Essayez dans la page.'], win: 'La modale isole la tâche : c’est elle qui a été retenue.', lose: 'Cette fois, la page a gagné. En test, c’est la modale.', check: n => `Valider ${n}`, s: ' s'
+  read: 'Le devis est lu, ligne par ligne.', task: 'Validez les 3 lignes du devis.', left: n => n > 1 ? `Encore ${n} lignes du devis.` : 'Encore une ligne du devis.', not: "Celle-ci n'est pas sur le devis.", done: s => `Validé en ${s} s.`, other_: ['Essayez en modale.', 'Essayez dans la page.'], win: "La modale isole la tâche : c'est elle qui a été retenue.", lose: "Cette fois, la page a gagné. En test, c'est la modale.", check: n => `Valider ${n}`, s: ' s'
 } : {
   mine: [['Cement 25 kg', '40 bags', '€312.00'], ['Hollow block 20', '120', '€186.00'], ['Welded mesh ST25', '10', '€274.50']],
   other: [['Fast cement 5 kg', '6 bags', '€54.00'], ['Solid block 15', '80', '€148.00'], ['Render mesh', '4', '€92.40'], ['Sand 0/4', '2 t', '€78.00'], ['PVC pipe 100', '24', '€132.00']],
@@ -24,7 +24,7 @@ const T = FR ? {
 const RED = '#d3222a', INK = '#16181f', SW = 3.2, SH = 4.5, RW = 6.4, RH = 0.66, LINES = [0.42, 0.02, -0.38];
 /* Places : large puis étroit. Page = au milieu des autres lignes, modale = seules */
 const PLACE = {
-  wide: { page: [15.6, 8.2, 0.1], x: 0.15, first: 1.22, gap: 0.76, sheet: [[-5.95, -0.55, 0.35, 0.74, 0.2], [-3.55, -0.2, 1.75, 1.02, 0.14]], rows: [[0, 1.22], [1.98, 0.85]], basket: [[6.15, -2.35, 1], [5.35, -2.5, 2.6]], modal: [12.4, 6.7, 0.35, 0] },
+  wide: { page: [15.6, 8.2, -0.1], x: 0.15, first: 1.5, gap: 0.7, sheet: [[-5.95, -0.75, 0.35, 0.74, 0.2], [-3.35, -0.25, 1.7, 1.04, 0.16]], rows: [[0, 1.5], [2.35, 1.6]], basket: [[5.75, -1.75, 1], [2.9, -2.3, 1.9]], modal: [12.6, 7, 0.15, -0.05] },
   tall: { page: [7.5, 12.4, -0.6], x: 0, first: 1.35, gap: 0.76, sheet: [[-1.75, 3.55, 0.35, 0.62, 0.16], [-1.35, 2.7, 1.2, 0.86, 0.12]], rows: [[0, 1.35], [0, -0.45]], basket: [[1.9, 2.75, 0.6], [2.05, 1.55, 1.7]], modal: [7, 9.4, 0, 0.75] }
 };
 
@@ -76,8 +76,8 @@ export async function mount(root, { still = false } = {}) {
   await fontsReady();
   const $ = s => root.querySelector(s), say = $('[data-pl-say]'), score = [...root.querySelectorAll('[data-pl-time]')], hits = $('[data-pl-hits]'), tell = t => { if (say.textContent !== t) say.textContent = t; };
   const S = createStage(root, {
-    fov: 24, ambient: 0x15161d, exposure: 0.94, sky: ['#eef0ff', '#3a3338', 0.7], key: { power: 2.5, from: [-5, 8, 11], half: 9.5 },
-    panels: [{ pos: [0, 8, 6], size: [12, 3], color: '#ffffff', power: 3 }, { pos: [-9, 2, 5], size: [3, 6], color: '#ffffff', power: 3 }, { pos: [9, 0, 3], size: [3, 6], color: '#ff5a4a', power: 2.4 }]
+    fov: 24, ambient: 0x17181d, exposure: 0.95, sky: ['#f2f4ff', '#3a3a42', 0.85], key: { power: 2.45, from: [-3.2, 6.5, 13], half: 9.5 },
+    panels: [{ pos: [0, 8, 6], size: [12, 3], color: '#ffffff', power: 3 }, { pos: [-9, 2, 5], size: [3, 6], color: '#ffffff', power: 3 }, { pos: [9, 0, 3], size: [3, 6], color: '#ffd9d2', power: 1.6 }]
   }), { scene, camera } = S;
   let mode = 0, m = 0, L = PLACE.wide;
 
@@ -102,7 +102,7 @@ export async function mount(root, { still = false } = {}) {
 
   /* --- Déroulé --- */
   let phase = 'scan', t = 0, clock = 0, left = 3; const times = [0, 0];
-  const show = () => score.forEach((o, i) => { o.textContent = times[i] ? times[i].toFixed(1).replace('.', FR ? ',' : '.') + T.s : '–'; });
+  const show = () => { score[0].parentNode.classList.toggle('has-time', times.some(Boolean)); score.forEach((o, i) => { o.textContent = times[i] ? times[i].toFixed(1).replace('.', FR ? ',' : '.') + T.s : '–'; }); };
   function start() { phase = 'scan'; t = -0.55; clock = 0; left = 3; mine.forEach(r => { r.st = 'off'; r.t = 0; r.on = 0; }); others.forEach(r => { r.shake = 0; }); tell(T.read); }
   function press(r) {
     if (phase !== 'task') return; if (!r.own) { r.shake = 1; tell(T.not); return; } if (r.st !== 'rest') return;
@@ -110,10 +110,10 @@ export async function mount(root, { still = false } = {}) {
     phase = 'done'; times[mode] = Math.max(0.1, clock); show(); const s = times[mode].toFixed(1).replace('.', FR ? ',' : '.');
     tell(times[0] && times[1] ? (times[1] < times[0] ? T.win : T.lose) : `${T.done(s)} ${T.other_[mode]}`);
   }
-  const green = new Color('#3f9b46'), grey = new Color('#c5c8d2'), a = new Vector3(), b = new Vector3(), c = new Vector3(), qa = new Quaternion(), qb = new Quaternion(), flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -1.35), mix = (u, v, k) => u.map((x, i) => lerp(x, v[i], k)), put = o => o.g.scale;
+  const green = new Color('#3f9b46'), grey = new Color('#c5c8d2'), a = new Vector3(), b = new Vector3(), c = new Vector3(), qa = new Quaternion(), qb = new Quaternion(), flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.7), mix = (u, v, k) => u.map((x, i) => lerp(x, v[i], k)), put = o => o.g.scale;
   function live(dt) {
     t += dt; m = calm ? mode : damp(m, mode, 5.5, dt); if (Math.abs(m - mode) < 0.002) m = mode; const e = m, P = L.page, SC = 1.75;
-    backs.position.z = -7.5 * e; backs.position.y = 0.5 * e; veil.position.z = backs.position.z + 1; veil.material.opacity = 0.74 * e; const M = modal(L === PLACE.wide ? 'wide' : 'tall'); M.position.set(L.modal[2], L.modal[3] - (1 - e) * 11, 0.9); M.visible = e > 0.01;
+    backs.position.z = -7.5 * e; backs.position.y = 0.5 * e; veil.position.z = backs.position.z + 1; veil.material.opacity = 0.74 * e; veil.visible = e > 0.01; const M = modal(L === PLACE.wide ? 'wide' : 'tall'); M.position.set(L.modal[2], L.modal[3] - (1 - e) * 11, 0.9); M.visible = e > 0.01;
     const [sx, sy, sz, ss, sr] = mix(...L.sheet, e); sheet.position.set(sx, sy, sz + 0.2); sheet.scale.setScalar(ss); sheet.rotation.set(-0.04, sr, 0); sheet.updateMatrixWorld();
     const [bx, by, bz] = mix(...L.basket, e); bin.position.set(bx, by, bz + 0.6); bin.rotation.set(0.2, -0.42, 0);
     /* le faisceau descend, chaque ligne se détache à son passage */
@@ -122,11 +122,11 @@ export async function mount(root, { still = false } = {}) {
     if (phase === 'task') clock += dt;
     const X = lerp(L.x + L.rows[0][0], L.rows[1][0], e);
     for (const r of mine) {
-      r.t += dt; const page0 = L.first - SLOT.mine[r.i] * L.gap, y = lerp(page0, L.rows[1][1] - r.i * 1, e), z = lerp(0.14, 1.12, e); r.g.visible = r.st !== 'off'; if (!r.g.visible) continue;
+      r.t += dt; const page0 = L.first - SLOT.mine[r.i] * L.gap, y = lerp(page0, L.rows[1][1] - r.i * 0.88, e), z = lerp(0.14, 1.12, e); r.g.visible = r.st !== 'off'; if (!r.g.visible) continue;
       r.lift = damp(r.lift, r.over && phase === 'task' ? 1 : 0, 12, dt); b.set(X, y, z + r.lift * 0.14); let s = 1; qb.identity();
       if (r.st === 'fly') { const k = smooth(0, 0.95, r.t); a.set(0, LINES[r.i], 0.1).applyMatrix4(sheet.matrixWorld); c.lerpVectors(a, b, k); c.z += Math.sin(k * Math.PI) * 1.9; s = lerp(ss * (SW - 0.4) / RW, 1, k); qa.copy(sheet.quaternion); r.g.quaternion.slerpQuaternions(qa, qb, k); if (k >= 1) r.st = 'rest'; r.g.position.copy(c); }
       else if (r.st === 'rest') { r.g.position.copy(b); r.g.quaternion.copy(qb); }
-      else { const k = smooth(0.28, 1.1, r.t), h = smooth(0.95, 1.25, r.t); a.set(bx - 0.05 + r.n * 0.05, by - 0.45 + r.n * 0.17, bz + 0.62); c.lerpVectors(b, a, k); c.y += Math.sin(k * Math.PI) * 1.7 + Math.sin(h * Math.PI) * 0.12; c.z += Math.sin(k * Math.PI) * 1.2; s = lerp(1, 0.31, k); qa.copy(bin.quaternion).multiply(flat); r.g.quaternion.slerpQuaternions(qb, qa, k); r.g.position.copy(c); }
+      else { const k = smooth(0.28, 1.1, r.t), h = smooth(0.95, 1.25, r.t); a.set(bx + 0.02, by - 0.5 + r.n * 0.3, bz + 0.72 - r.n * 0.05); c.lerpVectors(b, a, k); c.y += Math.sin(k * Math.PI) * 1.7 + Math.sin(h * Math.PI) * 0.12; c.z += Math.sin(k * Math.PI) * 1.2; s = lerp(1, 0.31, k); qa.copy(bin.quaternion).multiply(flat); r.g.quaternion.slerpQuaternions(qb, qa, k); r.g.position.copy(c); }
       r.g.scale.setScalar(s); r.on = damp(r.on, r.st === 'drop' ? 1 : 0, 16, dt);
     }
     for (const r of others) { r.shake = Math.max(0, r.shake - dt * 2); r.lift = damp(r.lift, r.over && phase === 'task' ? 1 : 0, 12, dt); r.g.position.set(L.x + L.rows[0][0] + Math.sin(r.shake * 22) * 0.12 * r.shake, L.first - SLOT.other[r.i] * L.gap, 0.14 + r.lift * 0.14); }
@@ -136,14 +136,14 @@ export async function mount(root, { still = false } = {}) {
   function place() { for (const r of all) { const ok = phase === 'task' && (r.own ? r.st === 'rest' : mode === 0 && m < 0.05); r.b.hidden = !ok; if (!ok) continue; r.g.getWorldPosition(a); const [x0, y0] = S.project(a.x - RW / 2, a.y + RH / 2, a.z), [x1, y1] = S.project(a.x + RW / 2, a.y - RH / 2, a.z), h = Math.max(y1 - y0, 30); Object.assign(r.b.style, { width: `${x1 - x0}px`, height: `${h}px`, transform: `translate(${x0}px, ${(y0 + y1 - h) / 2}px)` }); } }
 
   const drag = drift(root), cam = { x: 0, y: 0 };
-  function aim(dt) { cam.x = damp(cam.x, drag.x, 3, dt); cam.y = damp(cam.y, drag.y, 3, dt); const n = S.narrow, dist = Math.max((n ? 7.7 : 17.2) / camera.aspect, n ? 12.6 : 8.9) / 2 / Math.tan(12 * Math.PI / 180), az = (n ? 0.06 : 0.13) + cam.x * 0.09, el = 0.05 - cam.y * 0.05, y = n ? -0.25 : 0; camera.position.set(Math.sin(az) * dist, y + el * dist, Math.cos(az) * dist); camera.lookAt(0, y, 0); }
+  function aim(dt) { cam.x = damp(cam.x, drag.x, 3, dt); cam.y = damp(cam.y, drag.y, 3, dt); const n = S.narrow, dist = Math.max((n ? 7.9 : 17.6) / camera.aspect, n ? 12.8 : 9.1) / 2 / Math.tan(12 * Math.PI / 180), az = (n ? 0.1 : 0.24) + cam.x * 0.12, el = 0.09 - cam.y * 0.06, y = n ? -0.25 : 0; camera.position.set(Math.sin(az) * dist, y + el * dist, Math.cos(az) * dist); camera.lookAt(0, y, 0); }
   S.sizes.push(() => { const n = S.narrow ? 'tall' : 'wide'; L = PLACE[n]; page(n); modal(n); for (const k in pages) pages[k].visible = k === n; for (const k in modals) modals[k].visible = false; });
   function frame(dt) { live(dt); aim(dt); camera.updateMatrixWorld(); place(); S.draw(); }
 
   root.querySelectorAll('[data-pl-mode]').forEach(i => i.addEventListener('change', () => { mode = +i.value; start(); if (calm) skip(); }));
   $('[data-pl-again]').addEventListener('click', () => { start(); if (calm) skip(); });
   function skip() { for (let i = 0; i < 80; i++) live(0.05); frame(0); }
-  show(); start(); if (calm) S.sizes.push(() => {});
+  show(); start();
   if (still) { S.resize(); root.classList.add('is-ready'); return { go(n, sec, picks = [], after = 0) { mode = m = n; times[0] = times[1] = 0; start(); for (let i = 0; i < sec; i += 0.02) live(0.02); picks.forEach(k => { press(mine[k]); for (let i = 0; i < 0.5; i += 0.02) live(0.02); }); for (let i = 0; i < after; i += 0.02) live(0.02); frame(0.02); return [phase, say.textContent, [...hits.children].filter(x => !x.hidden).length, S.renderer.info.render.calls]; }, half(k) { m = k; mode = 1; const d = mode; mode = k; live(0); mode = d; m = k; aim(1); S.draw(); } }; }
   if (calm) { S.resize(); skip(); }
   S.run(frame);

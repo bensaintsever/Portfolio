@@ -36,6 +36,7 @@
 .pl__hit { position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .pl__hit:focus-visible { outline: 3px solid var(--pl); outline-offset: 2px; }
 .pl__score { position: absolute; right: 24px; top: 22px; display: grid; grid-template-columns: auto auto; gap: 4px 16px; margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: rgba(14,14,20,.92); font-size: 13px; line-height: 1.35; color: var(--c-text-secondary); }
+.pl__score:not(.has-time) { display: none; }
 .pl__score dt, .pl__score dd { margin: 0; }
 .pl__score dd { text-align: right; font: 700 13px/1.35 var(--font-mono); color: #fff; }
 
@@ -49,7 +50,8 @@
   .pl { height: 620px; }
   .pl__bar { left: 12px; right: 12px; top: 12px; max-width: none; }
   .pl__say { left: 12px; right: 12px; bottom: 72px; max-width: none; padding: 11px 14px; font-size: 15px; }
-  .pl__score { right: 12px; top: 12px; padding: 7px 11px; gap: 0 10px; font-size: 12px; }
+  .pl__score { left: 12px; right: auto; top: 62px; grid-template-columns: repeat(4, auto); padding: 7px 12px; gap: 0 8px; font-size: 12px; }
+  .pl__score dt:nth-of-type(2) { margin-left: 8px; }
   .pl__score dd { font-size: 12px; }
   .pl__act { left: 12px; right: 12px; bottom: 14px; }
   .pl__act .pl__btn { flex: 1; padding: 14px 8px; }

@@ -1,7 +1,7 @@
 /* ============================================================
    La box, ce matin
-   Une salle miniature se remplit au fil de la journée. Quand la
-   lumière baisse, des poursuites ne gardent que les personnes à
+   Une salle miniature se remplit au fil de la journée. À chaque cours
+   la lumière baisse : des poursuites ne gardent que les personnes à
    voir : les essais, et les absents, silhouettes à leur place vide.
    Un absent relancé dans la journée revient au dernier cours.
    ============================================================ */
@@ -19,13 +19,13 @@ const T = FR ? {
   wall: 'LA BOX', wod: ['WOD', '10 thrusters', '10 tractions', '10 box jumps', '200 m rameur'],
   open: 'La salle est vide, la journée commence.', fill: [n => `10 h : ${n} athlètes arrivent.`, n => `12 h 15 : ${n} athlètes sur la pause de midi.`, n => `17 h 30 : ${n} athlètes après le travail.`, n => `18 h 30 : ${n} athlètes, dernier cours du jour.`],
   trial: n => `${n} fait sa première séance.`, gone: a => `${list(a, 'et')} ne ${a.length > 1 ? 'viennent' : 'vient'} plus.`, hail: n => `Le gérant accueille ${n}.`, send: n => `Un message part vers ${n}.`, soon: n => `${n} reviendra ce soir.`, back: a => `${list(a, 'et')} ${a.length > 1 ? 'sont' : 'est'} de retour.`,
-  end: n => `${n} passages, 4 personnes à voir : le dashboard montre d'abord celles-là.`, miss: n => n > 1 ? `Fin de journée : ${n} personnes à voir sont passées inaperçues.` : 'Fin de journée : 1 personne à voir est passée inaperçue.',
+  end: n => `${n} passages, 4 personnes à voir : le dashboard montre d'abord celles-là.`, left: a => `Fin de journée. Encore à voir : ${list(a, 'et')}.`, ask: 'Où agir ?',
   first: '1re séance', since: (d, f) => `Absent${f ? 'e' : ''} depuis ${d} jours`, doTrial: 'Accueillir', doGone: 'Relancer', going: ['Accueil en cours', 'Message en route'], okTrial: f => `Accueilli${f ? 'e' : ''}`, okGone: 'Message envoyé', slot: (h, n) => `${h}, ${n} athlètes`, hours: ['10 h', '12 h 15', '17 h 30', '18 h 30']
 } : {
   wall: 'THE BOX', wod: ['WOD', '10 thrusters', '10 pull-ups', '10 box jumps', '200 m row'],
   open: 'The gym is empty, the day begins.', fill: [n => `10:00: ${n} athletes arrive.`, n => `12:15: ${n} athletes on their lunch break.`, n => `17:30: ${n} athletes after work.`, n => `18:30: ${n} athletes, last class of the day.`],
   trial: n => `${n} is here for a first session.`, gone: a => `${list(a, 'and')} stopped coming.`, hail: n => `The owner welcomes ${n}.`, send: n => `A message goes out to ${n}.`, soon: n => `${n} will be back tonight.`, back: a => `${list(a, 'and')} ${a.length > 1 ? 'are' : 'is'} back.`,
-  end: n => `${n} visits, 4 people to see: the dashboard shows those first.`, miss: n => n > 1 ? `End of the day: ${n} people to see went unnoticed.` : 'End of the day: 1 person to see went unnoticed.',
+  end: n => `${n} visits, 4 people to see: the dashboard shows those first.`, left: a => `End of the day. Still to see: ${list(a, 'and')}.`, ask: 'Where do I act?',
   first: 'First session', since: d => `Away for ${d} days`, doTrial: 'Welcome', doGone: 'Reach out', going: ['Welcoming', 'On its way'], okTrial: () => 'Welcomed', okGone: 'Message sent', slot: (h, n) => `${h}, ${n} athletes`, hours: ['10:00', '12:15', '17:30', '18:30']
 };
 const VIOLET = '#7b61ff', AMBER = '#ff9a3c';
@@ -52,7 +52,7 @@ const look = i => outfit({ cut: CUTS[i * 3 % 7], skin: SKIN[i * 5 % 6], hair: HA
 
 export async function mount(root, { still = false } = {}) {
   await fontsReady();
-  const $ = s => root.querySelector(s), say = $('[data-pl-say]'), modes = [...root.querySelectorAll('[data-box-light]')], slots = [...root.querySelectorAll('[data-box-slot]')], tags = $('[data-box-tags]'), again = $('[data-box-again]'), day = $('.box__day'), tell = t => { if (say.textContent !== t) say.textContent = t; };
+  const $ = s => root.querySelector(s), say = $('[data-pl-say]'), slots = [...root.querySelectorAll('[data-box-slot]')], tags = $('[data-box-tags]'), again = $('[data-box-again]'), day = $('.box__day'), tell = t => { if (say.textContent !== t) say.textContent = t; };
   const S = createStage(root, {
     fov: 24, ambient: 0x12131a, exposure: 1.06, sky: ['#e4e6ff', '#6a5f78', 2.1], key: { color: '#fff0dc', power: 2.6, from: [-7, 9, 8], half: 11 },
     panels: [{ pos: [0, 10, 4], size: [14, 4], color: '#dfe3ff', power: 2.4 }, { pos: [-10, 4, 6], size: [4, 6], color: '#ffffff', power: 2.2 }, { pos: [10, 3, 4], size: [3, 6], color: '#9a86ff', power: 2.4 }]
@@ -127,25 +127,25 @@ export async function mount(root, { still = false } = {}) {
     j.s = j.t = 0; const b = j.b = document.createElement('button'); b.type = 'button'; b.className = 'box__tag'; b.dataset.kind = j.trial ? 'trial' : 'gone'; b.hidden = true; const w = j.trial ? T.first : T.since(j.days, j.f); b.innerHTML = `<b>${j.name}</b><span>${w}</span><i></i>`; b.setAttribute('aria-label', `${j.trial ? T.doTrial : T.doGone} ${j.name}, ${w.toLowerCase()}`); j.i = b.lastChild;
     b.addEventListener('click', () => { if (j.s || b.getAttribute('aria-disabled') === 'true') return; user = true; idle = over = 0; queue(j); if (calm) quick(() => jobs.some(k => k.s === 1)); }); b.addEventListener('pointerenter', () => { over = 1; }); b.addEventListener('pointerleave', () => { over = 0; }); tags.append(b);
   });
-  let people = [], cls = -1, ph = 'open', t = 0, mode = 0, held = false, user = false, over = 0, idle = 0, dim = 0, hour = 9.5, from = 9.5, night = 0, visits = 0, wait = [];
+  let people = [], cls = -1, ph = 'open', t = 0, mode = 0, user = false, over = 0, idle = 0, dim = 0, hour = 9.5, from = 9.5, night = 0, visits = 0, wait = [];
   const enter = (st, look, delay, job) => { const p = { st, look, job, d: 0, wait: delay, s: 'in', k: 0, g: 0, h: H, x: DOOR[0][0], z: DOOR[0][1], u: st.i * 0.83, size: 0.94 + (st.i * 7 % 5) * 0.026, way: st.way, len: st.len }; people.push(p); visits++; return p; };
   const leave = (p, delay) => { if (p.s === 'out') return; p.wait = p.s === 'in' && p.wait > 0 ? 99 : delay; if (p.wait === 99) visits--; p.way = [...p.st.way].reverse(); p.d = p.s === 'in' ? Math.max(0, p.len - p.d) : 0; p.s = 'out'; };
   const open = () => jobs.filter(j => !j.s && (j.trial ? j.c === cls : j.c <= cls)), busy = () => jobs.some(j => j.s === 1);
 
   function begin(c) {
     people.forEach((p, i) => leave(p, (p.st.len - 6) * 0.045 + (i % 3) * 0.12)); people = people.filter(p => p.wait !== 99);
-    cls = c; ph = 'in'; t = 0; from = hour; idle = 0; night = 0; boss.job = null; wait = []; jobs.forEach(j => { if (j.s === 1) j.s = 0; }); if (boss.way || boss.five >= 0) stroll(DESK);
+    cls = c; ph = 'in'; mode = t = 0; from = hour; idle = 0; night = 0; boss.job = null; wait = []; jobs.forEach(j => { if (j.s === 1) j.s = 0; }); if (boss.way || boss.five >= 0) stroll(DESK);
     const come = CAST[c].map(i => ({ st: places[i], job: jobs.find(j => j.trial && j.c === c && j.at === i) })); if (c === 3) jobs.forEach(j => { if (!j.trial && j.s === 2) come.push({ st: places[j.at], job: j }); });
     come.sort((a, b) => b.st.len - a.st.len).forEach(({ st, job }, i) => enter(st, job?.look || look(c * 5 + st.i), (people.some(p => p.s === 'out') ? 1.1 : 0.1) + i * 0.21, job)); tell(T.fill[c](come.length)); ui();
   }
-  function brief() { const a = open(), gone = a.filter(j => !j.trial).map(j => j.name), back = jobs.filter(j => !j.trial && j.s === 2).map(j => j.name); const say = [cls === 3 && back.length && T.back(back), ...(mode ? a.filter(j => j.trial).map(j => T.trial(j.name)) : []), mode && gone.length && T.gone(gone)].filter(Boolean); if (say.length) tell(say.join(' ')); }
-  function light(on) { if (on === mode) return; mode = on; idle = 0; t = Math.min(t, 1); modes.forEach(i => { i.checked = +i.value === on; }); if (ph === 'work') brief(); ui(); }
+  function brief() { const a = open(), gone = a.filter(j => !j.trial).map(j => j.name), back = jobs.filter(j => !j.trial && j.s === 2).map(j => j.name); const say = [cls === 3 && back.length && T.back(back), mode && a.length && T.ask, ...(mode ? a.filter(j => j.trial).map(j => T.trial(j.name)) : []), mode && gone.length && T.gone(gone)].filter(Boolean); if (say.length) tell(say.join(' ')); }
+  function light(on) { if (on === mode) return; mode = on; idle = 0; t = Math.min(t, 1); if (ph === 'work') brief(); ui(); }
   function queue(j) { if (j.s) return; j.s = 1; j.v = 0; wait.push(j); j.i.textContent = T.going[j.trial ? 0 : 1]; if (!boss.job) next(); }
   function next() { const j = boss.job = wait.shift(); if (!j) return; j.v = 0; stroll(j.trial ? [places[j.at].x - 0.6, places[j.at].z + 0.27] : DESK); }
   function stroll([x, z]) { boss.way = [boss.x, boss.z, x, z]; boss.d = 0; boss.five = -1; boss.s = 0; }
   function done(j) { j.s = 2; j.t = 0; idle = 0; j.i.textContent = j.trial ? T.okTrial(j.f) : T.okGone; boss.job = null; if (!j.trial) { if (cls === 3) { enter(places[j.at], j.look, 0.3, j); tell(T.back([j.name])); } else tell(T.soon(j.name)); } ui(); next(); }
-  function finish() { ph = 'end'; t = 0; from = hour; people.forEach((p, i) => leave(p, 0.4 + (p.st.len - 6) * 0.05 + (i % 3) * 0.15)); const n = jobs.filter(j => !j.s).length; tell(n ? T.miss(n) : T.end(visits)); if (!held) light(0); stroll(DESK); ui(); }
-  function replay() { jobs.forEach(j => { j.s = 0; }); visits = 0; hour = 9.5; held = user = false; light(0); begin(0); }
+  function finish() { ph = 'end'; t = 0; from = hour; people.forEach((p, i) => leave(p, 0.4 + (p.st.len - 6) * 0.05 + (i % 3) * 0.15)); const n = jobs.filter(j => !j.s).map(j => j.name); tell(n.length ? T.left(n) : T.end(visits)); light(0); stroll(DESK); ui(); }
+  function replay() { jobs.forEach(j => { j.s = 0; }); visits = 0; hour = 9.5; user = false; begin(0); }
   function ui() {
     slots.forEach((b, i) => { b.setAttribute('aria-current', i === cls && ph !== 'end' ? 'true' : 'false'); b.classList.toggle('is-past', i < cls || ph === 'end'); if (i === 3) { const n = 10 + jobs.filter(j => !j.trial && j.s === 2).length; b.querySelector('[data-box-n]').textContent = n; b.setAttribute('aria-label', T.slot(T.hours[3], n)); } jobs.filter(j => j.c === i).forEach((j, k) => { const d = b.querySelectorAll('[data-box-dot]')[k]; if (d) d.className = `box__dot is-${j.trial ? 'trial' : 'gone'}${j.s === 2 ? ' is-ok' : ''}`; }); });
     again.hidden = ph !== 'end'; jobs.forEach(j => { if (!j.s) j.i.textContent = j.trial ? T.doTrial : T.doGone; });
@@ -204,10 +204,11 @@ export async function mount(root, { still = false } = {}) {
     if (ph === 'in' && !people.some(p => p.s !== 'work') && t > 1) { ph = 'work'; t = 0; idle = 0; brief(); }
     if (ph === 'work' && !calm) {
       const a = open();
-      if (!mode && !held && a.length && t > 1.3) light(1);
+      if (!mode && a.length && t > 1.3) light(1);
       else if (mode && a.length && !busy() && idle > (user ? 6.5 : 2)) queue(a[0]);
-      if (!busy() && (!a.length || (!mode && held))) { if (mode && !held && idle > 1.5) light(0); if (idle > (a.length ? 5 : mode && !held ? 99 : cls === 3 ? 4.8 : 3.2) && people.every(p => p.s === 'work')) cls < 3 ? begin(cls + 1) : finish(); }
+      if (!busy() && !a.length) { if (mode && idle > 1.5) light(0); if (!mode && idle > (cls === 3 ? 4.8 : 3.2) && people.every(p => p.s === 'work')) cls < 3 ? begin(cls + 1) : finish(); }
     }
+    if (ph === 'work' && calm && !busy()) light(open().length ? 1 : 0); // sans animation : l'état éclairé, tout de suite
     jobs.forEach(j => { if (j.s === 2) j.t += dt; });
     const goal = ph === 'open' ? 9.5 : ph === 'end' ? 20.25 : HOURS[cls]; hour = ph === 'in' || ph === 'end' ? lerp(from, goal, smooth(0, 2.6, t)) : ph === 'work' ? goal + Math.min(0.7, t / 26) : hour; night = damp(night, ph === 'end' && !people.length ? 1 : 0, 2, dt); dim = damp(dim, mode && ph === 'work' ? 1 : 0, mode ? 3.4 : 4.5, dt);
     crowd.begin(); places.forEach(s => { s.now = 0; }); people = people.filter(p => { const r = act(p, dt); if (r) draw(p); return r !== null; }); places.forEach(s => { if (!s.now) s.set(s.k = 0); }); chief(dt); crowd.end();
@@ -236,12 +237,11 @@ export async function mount(root, { still = false } = {}) {
   function frame(dt, now) { live(dt); daylight(); follow(dt || 0.001, now); absent(now); sparks(dt); aim(dt); camera.updateMatrixWorld(); overlay(); S.draw(); }
   const run = sec => { for (let i = 0; i < sec; i += 0.04) { live(0.04); follow(0.04, 1); sparks(0.04); aim(0.04); } }, quick = more => { let n = 0; do { run(0.4); } while (more() && ++n < 60); run(1.6); pop.t = 9; frame(0.001, 1); }, settled = () => ph !== 'work';
 
-  modes.forEach(i => i.addEventListener('change', () => { if (!i.checked) return; user = held = true; light(+i.value); if (calm) quick(() => false); }));
   slots.forEach((b, i) => b.addEventListener('click', () => { user = true; if (ph === 'end') { jobs.forEach(j => { j.s = 0; }); visits = 0; } begin(i); if (calm) quick(settled); }));
   again.addEventListener('click', () => { replay(); slots[0].focus({ preventScroll: true }); if (calm) quick(settled); });
 
   S.resize(); cam.f = S.narrow ? -4.4 : 0; digits(hour); tell(T.open); ui();
-  if (still) { root.classList.add('is-ready'); return { play(steps) { for (const s of steps) { if (typeof s === 'number') run(s); else if (s[0] === 'c') begin(+s[1]); else if (s === 'lit') { held = true; light(1); } else if (s === 'full') { held = true; light(0); } else { user = true; queue(jobs.find(j => j.id === s)); } } frame(0.001, 1.3); return [ph, cls, +t.toFixed(1), people.length, shown, say.textContent, S.renderer.info.render.calls, S.renderer.info.render.triangles].join(' | '); } }; }
-  if (calm) { begin(0); mode = 1; held = true; modes.forEach(i => { i.checked = i.value === '1'; }); quick(settled); mode = 0; light(1); }
+  if (still) { root.classList.add('is-ready'); return { play(steps) { for (const s of steps) { if (typeof s === 'number') run(s); else if (s[0] === 'c') begin(+s[1]); else if (s === 'lit') light(1); else { user = true; queue(jobs.find(j => j.id === s)); } } frame(0.001, 1.3); return [ph, cls, +t.toFixed(1), people.length, shown, say.textContent, S.renderer.info.render.calls, S.renderer.info.render.triangles].join(' | '); } }; }
+  if (calm) { begin(0); quick(settled); }
   S.run(frame);
 }

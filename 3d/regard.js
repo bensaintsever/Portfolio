@@ -6,7 +6,7 @@
    On peut l'attraper et la lâcher : elle roule alors toute seule.
    ============================================================ */
 import {
-  Group, Mesh, InstancedMesh, Object3D, PlaneGeometry, SphereGeometry, CylinderGeometry, ExtrudeGeometry, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3, Quaternion
+  Mesh, InstancedMesh, Object3D, PlaneGeometry, SphereGeometry, CylinderGeometry, ExtrudeGeometry, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3, Quaternion
 } from './three.min.js';
 import { clamp, lerp, smooth, damp, roundedShape, merge, fontsReady } from './kit.js';
 import { createStage, drift, calm, FR } from './plateau.js';

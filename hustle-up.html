@@ -27,6 +27,7 @@
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="3d/plateau.css">
 <script src="ptr-head-guard.js"></script>
 </head>
 <body>
@@ -397,6 +398,29 @@
     <p>Après des interviews d'owners, un constat : pour piloter leur salle au quotidien, il leur faut des informations centralisées qu'ils n'avaient pas, ou seulement distillées dans plusieurs endroits du produit : présences, remplissage des cours, engagement, et l'aspect financier. Le problème n'était pas un manque de données, mais <strong>leur dispersion</strong>. Aucun endroit ne répondait à la question du matin : ma salle tourne-t-elle bien aujourd'hui, et où dois-je agir ?</p>
   </div>
 
+  <!-- 3D : la box, ce matin -->
+  <div class="pl pl--box pl--suite" data-box>
+    <img class="pl__poster" src="3d/la-box.webp" alt="Une salle de sport miniature dans la pénombre : deux faisceaux éclairent une nouvelle venue et la silhouette d'une athlète absente." width="1240" height="700" loading="lazy">
+    <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+    <div data-box-tags></div>
+    <div class="pl__bar">
+      <fieldset class="pl__set"><legend>Lumière</legend>
+        <label><input type="radio" autocomplete="off" name="lumiere" value="0" data-box-light checked><span>Toute la salle</span></label>
+        <label><input type="radio" autocomplete="off" name="lumiere" value="1" data-box-light><span>Où agir ?</span></label>
+      </fieldset>
+      <button type="button" class="pl__btn is-main" data-box-again hidden>Rejouer la journée</button>
+    </div>
+    <p class="pl__say" data-pl-say role="status"></p>
+    <ol class="box__day" aria-label="La journée">
+      <li><button type="button" class="box__slot" data-box-slot aria-label="10 h, 6 athlètes"><b>10 h</b><span><span data-box-n>6</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-trial" data-box-dot></i><i class="box__dot is-gone" data-box-dot></i></span></button></li>
+      <li><button type="button" class="box__slot" data-box-slot aria-label="12 h 15, 8 athlètes"><b>12 h 15</b><span><span data-box-n>8</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-gone" data-box-dot></i></span></button></li>
+      <li><button type="button" class="box__slot" data-box-slot aria-label="17 h 30, 10 athlètes"><b>17 h 30</b><span><span data-box-n>10</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-trial" data-box-dot></i></span></button></li>
+      <li><button type="button" class="box__slot" data-box-slot aria-label="18 h 30, 10 athlètes"><b>18 h 30</b><span><span data-box-n>10</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"></span></button></li>
+    </ol>
+  </div>
+  <p class="study__caption">Salle et athlètes imaginaires, logique réelle : le dashboard fait ressortir les essais et les absents, le reste est à un clic.</p>
+  <!-- /3D -->
+
   <div data-reveal class="study__block">
     <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
     <ul class="study__list">
@@ -485,5 +509,6 @@
 </script>
 <script src="transition.js" defer></script>
 <script src="study-extras.js" defer></script>
+<script type="module" src="3d/boot.js"></script>
 </body>
 </html>

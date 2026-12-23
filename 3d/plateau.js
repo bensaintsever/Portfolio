@@ -23,7 +23,7 @@ export function createStage(root, { fov = 26, panels, ambient = 0x0b0c12, key = 
   const v = new Vector3();
   /* point de la scène -> pixels dans le cadre */
   S.project = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * S.W, (1 - v.y) / 2 * S.H, v.z < 1]; };
-  S.resize = () => { S.W = root.clientWidth; S.H = root.clientHeight; S.narrow = S.W < 760; renderer.setSize(S.W, S.H, false); camera.aspect = S.W / S.H; S.sizes.forEach(f => f()); camera.updateProjectionMatrix(); };
+  S.resize = () => { S.W = root.clientWidth; S.H = root.clientHeight; S.narrow = S.W < 760; renderer.setSize(S.W, S.H, false); camera.aspect = S.W / S.H; const d = +getComputedStyle(root).getPropertyValue('--shift'); if (d) camera.setViewOffset(S.W, S.H, -d * S.W, 0, S.W, S.H); else camera.clearViewOffset(); S.sizes.forEach(f => f()); camera.updateProjectionMatrix(); };
   S.run = frame => {
     S.resize(); frame(0, 0);
     new ResizeObserver(() => { S.resize(); frame(0, performance.now() / 1000); }).observe(root);

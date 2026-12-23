@@ -228,7 +228,13 @@ export async function mount(root, { still = false } = {}) {
     cam.x = damp(cam.x, drag.x, 3, dt); cam.y = damp(cam.y, drag.y, 3, dt); const n = S.narrow, asp = camera.aspect, tan = 2 * Math.tan(12 * Math.PI / 180), dist = Math.max((n ? 8.3 : 20.4) / asp, n ? 12 : 10.9) / tan, el = (n ? 31 : 27) * Math.PI / 180 + cam.y * 0.05, az = 0.36 + cam.x * 0.14; cam.f = damp(cam.f, n ? focus() : 0, 2.2, dt);
     eye.set(n ? cam.f : -0.1, n ? -0.2 : 0.62, 0); camera.position.set(eye.x + Math.sin(az) * Math.cos(el) * dist, eye.y + Math.sin(el) * dist, eye.z + Math.cos(az) * Math.cos(el) * dist); camera.lookAt(eye);
   }
-  function overlay() {
+  /* sur l'accueil : un faisceau relie l'écran du bureau à l'aperçu du vrai dashboard */
+  const beam = root.querySelector('[data-box-beam]'), real = beam && root.parentNode.querySelector('.real'), corner = (x, y) => { const p = glow.localToWorld(new Vector3(x, y, 0)); return S.project(p.x, p.y, p.z).slice(0, 2); };
+  function project() {
+    if (!beam.offsetWidth) return; const l = real.offsetLeft, r = l + real.offsetWidth, y = real.offsetTop + 8, a = corner(-0.47, -0.29), b = corner(0.47, -0.29);
+    beam.style.clipPath = 'polygon(' + [a, b, [r - 8, y], [l + 8, y]].map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')'; beam.style.setProperty('--top', a[1].toFixed(0) + 'px'); beam.style.setProperty('--end', y + 'px');
+  }
+  function overlay() { if (beam) project();
     for (const j of jobs) {
       const on = dim > 0.55 && ph === 'work' && (j.trial ? j.c === cls : j.c <= cls) && (j.s < 2 || j.t < 1.5); if (j.b.hidden === on) { if (!on) { over = 0; if (document.activeElement === j.b) slots[cls]?.focus({ preventScroll: true }); } j.b.hidden = !on; } if (!on) continue; j.b.setAttribute('aria-disabled', !!j.s); j.b.classList.toggle('is-ok', j.s === 2);
       const s = places[j.at], low = s.z > 1, [x, y] = low ? S.project(s.x, 0, s.z + 1.02) : S.project(s.x, 1.72, s.z), w = j.b.offsetWidth / 2 + 8; j.b.style.transform = `translate(${clamp(x, w, S.W - w).toFixed(1)}px, ${(low ? Math.min(y, day.offsetTop - 10 - j.b.offsetHeight) : Math.max(y, 118)).toFixed(1)}px) translate(-50%, ${low ? 0 : -100}%)`;

@@ -94,7 +94,7 @@
 .air-src h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 600; color: var(--c-text); }
 .air-src ul { margin: 0; padding-left: 18px; }
 .air-src li { margin: 0 0 5px; }
-.air-src a { color: var(--c-accent-light); }
+.air-src a { color: var(--c-accent-light); text-decoration: underline; text-underline-offset: 3px; }
 .air__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 760px) {

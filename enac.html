@@ -37,7 +37,7 @@
 <div id="cursor"></div>
 
 <!-- NAV -->
-<nav class="nav">
+<nav class="nav" aria-label="Principale">
   <div class="nav-left">
     <a href="index.html" class="nav-logo">Benjamin Saint-Sever</a>
     <span class="nav-location">TOULOUSE</span>
@@ -74,11 +74,14 @@
 <!-- ETUDE: SIMULATEUR DE VOL -->
 <section class="study" style="padding-top:140px;">
   <a href="index.html#work" class="study__back"><span class="c-purple">‹</span> Retour aux projets</a>
+
   <div data-reveal class="study__header">
     <span class="project-row__num c-purple">10</span>
     <span class="mono-label">ENAC · MASTER 2 IHM</span>
   </div>
+
   <h1 data-reveal class="study__title">Poste de supervision pour simulateur de vol</h1>
+
   <p data-reveal class="study__subtitle">Donner aux instructeurs un contexte aérien réaliste, pensé pour des non-experts.</p>
 
   <div class="tldr">
@@ -123,7 +126,9 @@
     <p class="air__said" data-air-said></p>
     <p class="air__live" data-air-live role="status"></p>
   </div>
+
   <p class="study__caption air-cap">Le poste réinterprété en 3D, d'après nos maquettes. En jaune, SIMU01, l'avion du simulateur. <span>Cliquez un message pour l'entendre (voix en anglais), choisissez un avion et tirez son cap.</span></p>
+
   <details class="air-src"><summary>Ce qui est réel, ce qui est simplifié</summary>
     <h3>Réel</h3>
     <ul>
@@ -139,51 +144,52 @@
       <li>Les messages radio sont écrits pour cette page et raccourcis. Une partie seulement de l'espace aérien est dessinée.</li>
     </ul>
   </details>
-  <!-- /3D -->
 
-  <div data-reveal class="study__image" style="aspect-ratio:16/9;">
-    <img src="assets/images/simu/simu-poster.webp" alt="Poster de synthèse du projet" style="object-fit:cover;" loading="lazy">
-    <span class="study__image-label">POSTER DE SYNTHÈSE</span>
-  </div>
-  <p data-reveal class="study__caption">Le poster du chef d'œuvre, synthèse du projet présenté à l'ENAC.</p>
+  <details class="more">
+    <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">1&nbsp;min de lecture</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p>Les simulateurs de pilotage n'offraient aucun contexte aérien : les communications avec le contrôle et les échanges entre le contrôle et les autres avions du secteur étaient absents. Les pilotes ne les découvraient qu'en vol réel. L'enjeu était d'ajouter ce contexte (des messages ATC réalistes et un environnement vocal) tout en gardant l'outil utilisable par un instructeur qui mène déjà la séance, et sans supposer qu'il maîtrise la phraséologie aéronautique.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <p>Une démarche centrée utilisateur en deux itérations, ancrée dans le terrain et l'état de l'art.</p>
+      <ul class="study__list">
+        <li><strong>Observé deux séances réelles</strong> avec un instructeur de la DFPV, d'une situation simple à une simulation chargée de fin de cycle.</li>
+        <li><strong>Analysé l'état de l'art</strong>, dont l'IIPP (Interface Innovante de Pseudo-Pilotage) conçue par la recherche de l'ENAC. Nous l'avons étudiée pour situer ce qui manquait, sans la reprendre : notre utilisateur et notre besoin étaient différents.</li>
+        <li><strong>Formalisé les besoins</strong> à partir d'un scénario réel de remise de gaz, puis prototypé en basse fidélité plusieurs représentations, confrontées aux clients, avant d'aboutir aux maquettes haute-fidélité.</li>
+      </ul>
+    </div>
+    <!-- /3D -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p>Les simulateurs de pilotage n'offraient aucun contexte aérien : les communications avec le contrôle et les échanges entre le contrôle et les autres avions du secteur étaient absents. Les pilotes ne les découvraient qu'en vol réel. L'enjeu était d'ajouter ce contexte (des messages ATC réalistes et un environnement vocal) tout en gardant l'outil utilisable par un instructeur qui mène déjà la séance, et sans supposer qu'il maîtrise la phraséologie aéronautique.</p>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <p>Une démarche centrée utilisateur en deux itérations, ancrée dans le terrain et l'état de l'art.</p>
-    <ul class="study__list">
-      <li><strong>Observé deux séances réelles</strong> avec un instructeur de la DFPV, d'une situation simple à une simulation chargée de fin de cycle.</li>
-      <li><strong>Analysé l'état de l'art</strong>, dont l'IIPP (Interface Innovante de Pseudo-Pilotage) conçue par la recherche de l'ENAC. Nous l'avons étudiée pour situer ce qui manquait, sans la reprendre : notre utilisateur et notre besoin étaient différents.</li>
-      <li><strong>Formalisé les besoins</strong> à partir d'un scénario réel de remise de gaz, puis prototypé en basse fidélité plusieurs représentations, confrontées aux clients, avant d'aboutir aux maquettes haute-fidélité.</li>
-    </ul>
-  </div>
-
-  <div data-reveal class="gallery" style="margin-bottom:44px;">
-    <div class="gallery__item">
-      <img src="assets/images/simu/simu-phases-controle.webp" alt="Phases du contrôle aérien" loading="lazy">
-      <p class="gallery__caption">Phases du contrôle</p>
-      <p class="gallery__desc">Étude amont des phases du contrôle aérien.</p>
+    <div class="study__image" style="aspect-ratio:16/9;">
+      <img src="assets/images/simu/simu-poster.webp" alt="Poster de synthèse du projet" style="object-fit:cover;" loading="lazy">
+      <span class="study__image-label">POSTER DE SYNTHÈSE</span>
     </div>
-    <div class="gallery__item">
-      <img src="assets/images/simu/simu-maquette-papier.webp" alt="Maquettes papier" loading="lazy">
-      <p class="gallery__caption">Prototypes papier</p>
-      <p class="gallery__desc">Timeline circulaire vs. horizontale, confrontées aux clients.</p>
+    <p class="study__caption">Le poster du chef d'œuvre, synthèse du projet présenté à l'ENAC.</p>
+    <div class="gallery gallery--duo">
+      <div class="gallery__item">
+        <img src="assets/images/simu/simu-phases-controle.webp" alt="Phases du contrôle aérien" loading="lazy">
+        <p class="gallery__caption">Phases du contrôle</p>
+        <p class="gallery__desc">Étude amont des phases du contrôle aérien.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/simu/simu-maquette-papier.webp" alt="Maquettes papier" loading="lazy">
+        <p class="gallery__caption">Prototypes papier</p>
+        <p class="gallery__desc">Timeline circulaire vs. horizontale, confrontées aux clients.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/simu/simu-maquette-nd.webp" alt="Maquette haute-fidélité ND" loading="lazy">
+        <p class="gallery__caption">Vue Navigation Display</p>
+        <p class="gallery__desc">Manipulation directe des avions via le ND connu des instructeurs.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/simu/simu-maquette-carte.webp" alt="Maquette vue carte" loading="lazy">
+        <p class="gallery__caption">Vue carte centrée avion</p>
+        <p class="gallery__desc">Vue d'ensemble du trafic avec la timeline en bas.</p>
+      </div>
     </div>
-    <div class="gallery__item">
-      <img src="assets/images/simu/simu-maquette-nd.webp" alt="Maquette haute-fidélité ND" loading="lazy">
-      <p class="gallery__caption">Vue Navigation Display</p>
-      <p class="gallery__desc">Manipulation directe des avions via le ND connu des instructeurs.</p>
-    </div>
-    <div class="gallery__item">
-      <img src="assets/images/simu/simu-maquette-carte.webp" alt="Maquette vue carte" loading="lazy">
-      <p class="gallery__caption">Vue carte centrée avion</p>
-      <p class="gallery__desc">Vue d'ensemble du trafic avec la timeline en bas.</p>
-    </div>
-  </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
@@ -207,6 +213,7 @@
     <span class="study-next__label">RETOUR</span>
     <span style="display:flex; align-items:center; gap:14px;"><span class="study-next__title">Voir tous les projets</span><span class="study-next__arrow">→</span></span>
   </a>
+
 </section>
 
 <!-- CTA CONTACT (fin d'étude) -->
@@ -218,6 +225,7 @@
     <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer-FR.pdf" data-cv download class="btn-cv">Télécharger le CV</a>
     <a href="https://www.linkedin.com/in/benjaminsaintsever/" class="study-cta__social">LinkedIn</a>
   </div>
+
 </section>
 </main>
 
@@ -249,6 +257,7 @@
   waitFor(function(){ return window.gsap&&window.ScrollTrigger; },function(){
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('[data-reveal]').forEach(function(el){
+      if(el.getBoundingClientRect().top<window.innerHeight) return;
       gsap.from(el,{y:40,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none none'}});
     });
   });

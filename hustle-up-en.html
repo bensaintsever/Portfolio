@@ -35,7 +35,7 @@
 <div id="cursor"></div>
 
 <!-- NAV (global, identique sur toutes les pages) -->
-<nav class="nav">
+<nav class="nav" aria-label="Main">
   <div class="nav-left">
     <a href="index-en.html" class="nav-logo">Benjamin Saint-Sever</a>
     <span class="nav-location">TOULOUSE</span>
@@ -69,7 +69,7 @@
 </div>
 
 <!-- SUBNAV (ancres des études Hustle Up) -->
-<nav class="subnav" style="--accent:var(--c-green);">
+<nav class="subnav" aria-label="Studies on this page" style="--accent:var(--c-green);">
   <div class="subnav__inner">
     <a href="#ia"><span class="subnav__num">01</span> Designing with AI</a>
     <a href="#ds"><span class="subnav__num">02</span> Design system</a>
@@ -83,9 +83,9 @@
 <!-- PROJECT INTRO -->
 <section class="study" style="padding-top:140px;">
   <a href="index-en.html#work" class="study__back"><span class="c-green">‹</span> Back to projects</a>
-  <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;CASE STUDIES · 4 PARTS</div>
+  <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;5 CASE STUDIES · 2024–2026</div>
   <h1 data-reveal style="margin:0 0 18px; font-size:clamp(34px,6vw,72px); font-weight:600; letter-spacing:-.03em; line-height:1;">Hustle Up</h1>
-  <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">A sports &amp; wellness platform for three audiences (athlete, coach, owner). Four design decisions, each told through the choice that shaped it.</p>
+  <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">A sports &amp; wellness platform for three audiences: athletes, coaches and gym owners. Five design decisions, each told through the choice that shaped it.</p>
   <div data-reveal class="study__meta" style="margin-top:32px;">
     <div class="study__meta-item"><label>Company</label><span>Start-up of 10 to 20 people, used in France, the US, Brazil and beyond</span></div>
     <div class="study__meta-item"><label>When I joined</label><span>Live product, interface built without a shared system</span></div>
@@ -93,6 +93,7 @@
     <div class="study__meta-item"><label>Audiences and platforms</label><span>Athletes on the mobile app, coaches and gym owners on the web app</span></div>
     <div class="study__meta-item"><label>Built from scratch</label><span>Design system, gym-owner dashboard, AI workflow, Last Chance Qualifier (co-designed)</span></div>
   </div>
+
 </section>
 
 <!-- ETUDE 01: CONCEVOIR AVEC L'IA -->
@@ -101,7 +102,9 @@
     <span class="project-row__num">01</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Designing with AI</h2>
+
   <p data-reveal class="study__subtitle">Grafting a mockup generation workflow onto the design system, without relinquishing control.</p>
 
   <div class="tldr">
@@ -131,46 +134,49 @@
       </div>
     </div>
   </div>
+
   <p class="study__caption">The workflow, staged: colors come from the design system's tokens, screens are recomposed from the product.</p>
+
   <ul class="at__tools">
     <li class="is-now"><span>Established</span><b>Claude Code, Figma MCP</b><em>Generation and file harmonization</em></li>
     <li class="is-poc"><span>In POC</span><b>Claude Design</b><em>DS mirrored from the repo, prototype refined with Claude Code</em></li>
     <li class="is-out"><span>Tested then dropped</span><b>Bridge</b><em>Too slow, too costly in tokens</em></li>
   </ul>
-  <!-- /atelier -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
-    <p>Once the design system was in place, production remained. Traditional screen-by-screen mockup creation is slow when a product has multiple audiences (athlete, coach, owner) and several themes to adapt. Conversely, asking an AI to generate an interface "in a vacuum" produces generic results: plausible screens but off-system, ignoring components and tokens. Neither approach offered both speed and consistency.</p>
-  </div>
+  <details class="more">
+    <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
+    <!-- /atelier -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
-    <p>I built a workflow where AI never starts from scratch: it generates based on the design system and the product's codebase.</p>
-    <ul class="study__list">
-      <li><strong>The DS as an anchor point</strong>: organized by semantic tokens per theme, ensuring the generated screens are truly grounded in the system, not approximations to be reworked.</li>
-      <li><strong>A refined process with Claude Code</strong>, faithful to real components and tokens. The AI proposes, I refine as a designer, the mockup moves to conception; implementation remains with the developers.</li>
-      <li><strong>Automated Figma file maintenance</strong> via Figma MCP driven by scripts generated with Claude: a repetitive task becomes fast and consistent.</li>
-      <li><strong>Control at every step</strong>: I define the intent and constraints, AI accelerates, I keep the decision-making and quality control.</li>
-    </ul>
-  </div>
-
-  <div data-reveal class="poc-block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:12px;">WHAT I'M EXPLORING NEXT · POC</div>
-    <p>I'm testing interface generation with Claude Design, integrating the design system mirrored from the repo to rely on real components. The goal remains constant (never generate off-system), but the tooling evolves. I present this as an ongoing exploration, not a given: distinguishing the established from what I'm testing is part of my way of working.</p>
-  </div>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
+      <p>Once the design system was in place, production remained. Traditional screen-by-screen mockup creation is slow when a product has multiple audiences (athlete, coach, owner) and several themes to adapt. Conversely, asking an AI to generate an interface "in a vacuum" produces generic results: plausible screens but off-system, ignoring components and tokens. Neither approach offered both speed and consistency.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
+      <p>I built a workflow where AI never starts from scratch: it generates based on the design system and the product's codebase.</p>
+      <ul class="study__list">
+        <li><strong>The DS as an anchor point</strong>: organized by semantic tokens per theme, ensuring the generated screens are truly grounded in the system, not approximations to be reworked.</li>
+        <li><strong>A refined process with Claude Code</strong>, faithful to real components and tokens. The AI proposes, I refine as a designer, the mockup moves to conception; implementation remains with the developers.</li>
+        <li><strong>Automated Figma file maintenance</strong> via Figma MCP driven by scripts generated with Claude: a repetitive task becomes fast and consistent.</li>
+        <li><strong>Control at every step</strong>: I define the intent and constraints, AI accelerates, I keep the decision-making and quality control.</li>
+      </ul>
+    </div>
+    <div class="poc-block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:12px;">WHAT I'M EXPLORING NEXT · POC</div>
+      <p>I'm testing interface generation with Claude Design, integrating the design system mirrored from the repo to rely on real components. The goal remains constant (never generate off-system), but the tooling evolves. I present this as an ongoing exploration, not a given: distinguishing the established from what I'm testing is part of my way of working.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">A TOOL TESTED THEN DISCARDED</div>
+      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Bridge, evaluated then abandoned</h3>
+      <p>I evaluated Bridge to generate directly in Figma. After putting it to the test, I set it aside: production and iteration were too slow, token consumption too high compared to the gain. Testing a tool and deciding not to keep it is part of the job.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">THE CALL I MADE</div>
     <h3 class="arbitrage__title">Anchoring generation on the design system rather than prompting in a vacuum</h3>
     <p>The common reflex is to describe a screen to the AI and hope for a good result. The issue: it's disconnected from the system, everything has to be reworked, and the speed gain vanishes. I made the opposite choice: rely on the already built DS so the AI generates <em>within it, not beside it</em>. This is only possible because the foundation existed and was deeply structured.</p>
     <p>The second stance is the designer's role. AI isn't a substitute, it's a fast executor: the judgment (what's right for the user, what we keep) remains with the designer.</p>
-  </div>
-
-  <div data-reveal class="study__block" style="margin-top:36px;">
-    <div class="mono-label--sm" style="margin-bottom:14px;">A TOOL TESTED THEN DISCARDED</div>
-    <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Bridge, evaluated then abandoned</h3>
-    <p>I evaluated Bridge to generate directly in Figma. After putting it to the test, I set it aside: production and iteration were too slow, token consumption too high compared to the gain. Testing a tool and deciding not to keep it is part of the job.</p>
   </div>
 
   <div data-reveal class="study__block">
@@ -186,12 +192,14 @@
     <span class="project-row__num">02</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Hustle Up design system</h2>
+
   <p data-reveal class="study__subtitle">Systematizing a disparate existing base to support three audiences and multiple themes, without duplicating it.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
-    <p class="tldr__text">Semantic token architecture across 4 themes (Athlete Light/Dark, Owner, Coach). A component never references a color, only a role. The same button changes appearance depending on context without duplication. Integrated with devs via Storybook.</p>
+    <p class="tldr__text">Semantic token architecture across 4 themes (Athlete Light, Athlete Dark, Coach Light, Owner Dark). A component never references a color, only a role. The same button changes appearance depending on context without duplication. Integrated with devs via Storybook.</p>
   </div>
 
   <div data-reveal class="study__meta">
@@ -215,40 +223,42 @@
       <button type="button" class="cut--od" aria-pressed="false">Owner Dark</button>
     </div>
   </div>
+
   <p data-reveal class="study__caption">Anatomy of a component, applied across four themes. Pick a theme to open it.</p>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
-    <p>Hustle Up targets three audiences (athletes, owners, coaches), each with its own theme and accent, on web and mobile, light and dark. The starting point wasn't a blank page: components existed, but were disparate, with no tokens and incomplete color management. The real challenge: making <strong>a single base</strong> support all these contexts without duplicating it, starting from an uneven existing foundation.</p>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
-    <ul class="study__list">
-      <li><strong>A token architecture</strong> where there was none: global colors at the base, then a semantic layer (interactive, surface, feedback) describing intent, not value.</li>
-      <li><strong>Reworked existing components</strong> to remove disparities and complete color management, ensuring everything aligns under the same tokens.</li>
-      <li><strong>Adapted across four themes</strong> (Athlete Light, Athlete Dark, Owner, Coach): the same token points to a different value depending on the theme, without touching the component.</li>
-      <li><strong>Documented in Storybook</strong> and integrated with devs via a shared design ↔ code token system: no manual translation, no gap between mockup and product.</li>
-      <li><strong>Supported the devs on accessibility</strong>: how it renders in the product and the tools to check it.</li>
-    </ul>
-  </div>
-
-  <figure data-reveal class="spec-figure" style="--spec-accent:var(--c-green-light); margin:0 0 16px;">
-    <div class="study__image" style="aspect-ratio:16/9;">
-      <img src="assets/images/hustle-ds/tokens-themes.webp" alt="Semantic token architecture by theme" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
-      <span class="spec-marker" style="left:4%; top:12%;" data-spec="1" aria-hidden="true">01</span>
-      <span class="spec-marker" style="left:34%; top:7.5%;" data-spec="2" aria-hidden="true">02</span>
-      <span class="spec-marker" style="left:21%; top:15%;" data-spec="3" aria-hidden="true">03</span>
-      <span class="spec-marker" style="left:4%; top:60%;" data-spec="4" aria-hidden="true">04</span>
+  <details class="more">
+    <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
+      <p>Hustle Up targets three audiences (athletes, owners, coaches), each with its own theme and accent, on web and mobile, light and dark. The starting point wasn't a blank page: components existed, but were disparate, with no tokens and incomplete color management. The real challenge: making <strong>a single base</strong> support all these contexts without duplicating it, starting from an uneven existing foundation.</p>
     </div>
-    <ol class="spec-legend">
-      <li data-spec="1"><span class="spec-legend__num">01</span><span>Three separate collections: global colors at the base, the semantic layer (Theme) on top.</span></li>
-      <li data-spec="2"><span class="spec-legend__num">02</span><span>One theme per column: the same token points to a different value, without touching the component.</span></li>
-      <li data-spec="3"><span class="spec-legend__num">03</span><span>Intent-based names (interactive / background / primary), never a color: the theme decides.</span></li>
-      <li data-spec="4"><span class="spec-legend__num">04</span><span>Organized by role (surface, interactive, feedback): the shared language between design and code.</span></li>
-    </ol>
-    <figcaption class="study__caption" style="margin-top:12px;">Semantic tokens, applied theme by theme.</figcaption>
-  </figure>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
+      <ul class="study__list">
+        <li><strong>A token architecture</strong> where there was none: global colors at the base, then a semantic layer (interactive, surface, feedback) describing intent, not value.</li>
+        <li><strong>Reworked existing components</strong> to remove disparities and complete color management, ensuring everything aligns under the same tokens.</li>
+        <li><strong>Adapted across four themes</strong> (Athlete Light, Athlete Dark, Coach Light, Owner Dark): the same token points to a different value depending on the theme, without touching the component.</li>
+        <li><strong>Documented 44 components in Storybook</strong>, integrated with devs via a shared design ↔ code token system: no manual translation, no gap between mockup and product.</li>
+        <li><strong>Supported the devs on accessibility</strong>: how it renders in the product and the tools to check it.</li>
+      </ul>
+    </div>
+    <figure class="spec-figure" style="--spec-accent:var(--c-green-light); margin:0 0 16px;">
+      <div class="study__image" style="aspect-ratio:16/9;">
+        <img src="assets/images/hustle-ds/tokens-themes.webp" alt="Semantic token architecture by theme" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
+        <span class="spec-marker" style="left:4%; top:12%;" data-spec="1" aria-hidden="true">01</span>
+        <span class="spec-marker" style="left:34%; top:7.5%;" data-spec="2" aria-hidden="true">02</span>
+        <span class="spec-marker" style="left:21%; top:15%;" data-spec="3" aria-hidden="true">03</span>
+        <span class="spec-marker" style="left:4%; top:60%;" data-spec="4" aria-hidden="true">04</span>
+      </div>
+      <ol class="spec-legend">
+        <li data-spec="1"><span class="spec-legend__num">01</span><span>Three separate collections: global colors at the base, the semantic layer (Theme) on top.</span></li>
+        <li data-spec="2"><span class="spec-legend__num">02</span><span>One theme per column: the same token points to a different value, without touching the component.</span></li>
+        <li data-spec="3"><span class="spec-legend__num">03</span><span>Intent-based names (interactive / background / primary), never a color: the theme decides.</span></li>
+        <li data-spec="4"><span class="spec-legend__num">04</span><span>Organized by role (surface, interactive, feedback): the shared language between design and code.</span></li>
+      </ol>
+      <figcaption class="study__caption" style="margin-top:12px;">Semantic tokens, applied theme by theme.</figcaption>
+    </figure>
+  </details>
 
   <div data-reveal style="margin:8px 0 44px;">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LIVE · TOKEN INSPECTOR</div>
@@ -257,8 +267,8 @@
         <div class="tok-demo__themes">
           <button type="button" class="tok-chip is-active" data-theme="athlete-light">Athlete Light</button>
           <button type="button" class="tok-chip" data-theme="athlete-dark">Athlete Dark</button>
-          <button type="button" class="tok-chip" data-theme="owner">Owner</button>
-          <button type="button" class="tok-chip" data-theme="coach">Coach</button>
+          <button type="button" class="tok-chip" data-theme="coach-light">Coach Light</button>
+          <button type="button" class="tok-chip" data-theme="owner-dark">Owner Dark</button>
         </div>
         <div class="tok-demo__canvas" data-tok-target="surface">
           <button type="button" class="tok-demo__button" data-tok-target="bg"><span data-tok-target="text">Button</span> <span data-tok-target="text" aria-hidden="true">→</span></button>
@@ -285,11 +295,16 @@
 
   <div data-reveal style="margin:8px 0 44px;">
     <div class="mono-label--sm" style="margin-bottom:20px;">SCOPE COVERED</div>
-    <div class="gallery">
+    <div class="gallery gallery--mix">
       <div class="gallery__item">
         <img src="assets/images/hustle-features/suivi-coach.webp" alt="Coach tracking" loading="lazy">
         <p class="gallery__caption">Individual coach tracking</p>
         <p class="gallery__desc">Goals, cycles, injuries, events, and records with their progression.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/hustle-features/vitrine-coach.webp" alt="Coach showcase" loading="lazy">
+        <p class="gallery__caption">Coach showcase</p>
+        <p class="gallery__desc">Highlighting coaches to sell training and tracking.</p>
       </div>
       <div class="gallery__item">
         <img src="assets/images/hustle-features/chrono-bpm.webp" alt="Timer BPM" loading="lazy">
@@ -306,17 +321,12 @@
         <p class="gallery__caption">CrossFit box section</p>
         <p class="gallery__desc">Athlete view: info, slot booking, coach contact, shop. The shop is designed on both sides: the offer set up by the gym owner (memberships, sessions), the athlete's purchase paid through Stripe.</p>
       </div>
-      <div class="gallery__item">
-        <img src="assets/images/hustle-features/vitrine-coach.webp" alt="Coach showcase" loading="lazy">
-        <p class="gallery__caption">Coach showcase</p>
-        <p class="gallery__desc">Highlighting coaches to sell training and tracking.</p>
-      </div>
     </div>
   </div>
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm" style="margin-bottom:14px;">THE OUTCOME</div>
-    <p>Hustle Up has a design system that supports its three audiences and themes on a single base, where adding a universe doesn't break components. Most importantly, it lives within the product thanks to shared design ↔ code tokens and the integration led with the devs on Storybook. And this is the same foundation that later allowed grafting the AI-assisted workflow.</p>
+    <p>Hustle Up has a design system of 44 documented components that supports its three audiences and themes on a single base, where adding a universe doesn't break components. Most importantly, it lives within the product thanks to shared design ↔ code tokens and the integration led with the devs on Storybook. And this is the same foundation that later allowed grafting the AI-assisted workflow.</p>
   </div>
 
 </section>
@@ -327,7 +337,9 @@
     <span class="project-row__num">03</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Programming header redesign</h2>
+
   <p data-reveal class="study__subtitle">Putting the reading of a dense page back in the right order.</p>
 
   <div class="tldr">
@@ -345,22 +357,8 @@
     <img src="assets/images/hustle-features/header-parcours-oeil.webp" alt="Eye's path on the old header" style="object-fit:contain; background:var(--c-surface);" loading="lazy">
     <span class="study__image-label">EYE TRACKING</span>
   </div>
+
   <p data-reveal class="study__caption">The old header: drawn by the contrasted area in the center, the gaze zigzags instead of following the reading flow.</p>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
-    <p style="margin-bottom:4px;">The programming view header accumulated too many elements, and its structure hindered reading. Three problems compounded:</p>
-    <ul class="study__list">
-      <li>The eye scans the page from left to right, yet <strong>the program title was relegated to the center</strong>, lost in the middle rather than at the top.</li>
-      <li>A <strong>high-contrast area right in the middle</strong> short-circuited natural reading.</li>
-      <li>Two places were used to change the visualization: the date on the left, density on the right via a switch—an inconsistent component for toggling between two modes.</li>
-    </ul>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
-    <p>Rather than tweaking the existing layout, I reworked the header starting from the eye's path: the title returns to the top, the high-contrast area is softened, and the visualization control is made coherent instead of being split between a date and a switch.</p>
-  </div>
 
   <figure data-reveal style="margin:0 0 16px;">
     <div class="study__image" style="aspect-ratio:16/9;">
@@ -368,6 +366,23 @@
     </div>
     <figcaption class="study__caption">After: title at the top, softened contrast, and grouped visualization control.</figcaption>
   </figure>
+
+  <details class="more">
+    <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
+      <p style="margin-bottom:4px;">The programming view header accumulated too many elements, and its structure hindered reading. Three problems compounded:</p>
+      <ul class="study__list">
+        <li>The eye scans the page from left to right, yet <strong>the program title was relegated to the center</strong>, lost in the middle rather than at the top.</li>
+        <li>A <strong>high-contrast area right in the middle</strong> short-circuited natural reading.</li>
+        <li>Two places were used to change the visualization: the date on the left, density on the right via a switch—an inconsistent component for toggling between two modes.</li>
+      </ul>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
+      <p>Rather than tweaking the existing layout, I reworked the header starting from the eye's path: the title returns to the top, the high-contrast area is softened, and the visualization control is made coherent instead of being split between a date and a switch.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">THE CALL I MADE</div>
@@ -388,12 +403,14 @@
     <span class="project-row__num">04</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Gym owner dashboard</h2>
+
   <p data-reveal class="study__subtitle">Centralizing the daily management of a gym, with role-adapted access.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
-    <p class="tldr__text">Owner interviews → single management view answering "where do I act today?". Each block = an entry point to details, not the detail itself. Finance segmented by role. Need confirmed in a debrief interview (perceived importance: 5/5); an unused widget removed post-launch.</p>
+    <p class="tldr__text">About six gym-owner interviews → single management view answering "where do I act today?". Each block = an entry point to details, not the detail itself. Finance segmented by role. Need confirmed in a debrief interview (perceived importance: 5/5); an unused widget removed post-launch.</p>
   </div>
 
   <div data-reveal class="study__meta">
@@ -419,12 +436,8 @@
       <li data-spec="4"><span class="spec-legend__num">04</span><span>The KPI and finance section: visible here for the owner, gated by the financial role for others.</span></li>
     </ol>
   </figure>
-  <p data-reveal class="study__caption">The owner's management view, dense but readable: each marker is a decision, not a feature.</p>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
-    <p>After interviewing owners, an observation: to run their gym daily, they need centralized information they either didn't have, or only found scattered across the product: attendance, class fill rates, engagement, and financials. The problem wasn't a lack of data, but <strong>its dispersion</strong>. Nowhere answered the morning question: is my gym running well today, and where should I take action?</p>
-  </div>
+  <p data-reveal class="study__caption">The owner's management view, dense but readable: each marker is a decision, not a feature.</p>
 
   <!-- 3D : la box, ce matin -->
   <div class="pl pl--box pl--suite" data-box>
@@ -442,30 +455,38 @@
       <li><button type="button" class="box__slot" data-box-slot aria-label="18:30, 10 athletes"><b>18:30</b><span><span data-box-n>10</span> <em>athletes</em></span><span class="box__dots" aria-hidden="true"></span></button></li>
     </ol>
   </div>
-  <p class="study__caption">Imaginary gym and athletes, real logic: the dashboard brings out trials and absent members, everything else is one click away.</p>
-  <!-- /3D -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
-    <ul class="study__list">
-      <li><strong>Identified in interviews</strong> the information that matters for daily tracking and grouped the needs on a single view: today's drop-ins, trial sessions, filling classes, engagement, and a KPI section.</li>
-      <li><strong>Centralized in thematic columns</strong> on the owner theme. Each block is a summary, a trend, a key figure, not an exhaustive table.</li>
-      <li><strong>Accounted for roles</strong> from the design phase: finance (on the left) falls under the financial role; athlete info remains accessible to the coach, without viewing rights for finance.</li>
-      <li><strong>Reused the DS unified table model</strong> for detail pages (finances, schedule, members): filters, search, export. The dashboard links to them when the owner wants to dig deeper.</li>
-    </ul>
-  </div>
+  <p class="study__caption">Imaginary gym and athletes, real logic: the dashboard brings out trials and absent members, everything else is one click away.</p>
+
+  <details class="more">
+    <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">THE PROBLEM</div>
+      <p>After about six owner interviews, one observation: to run their gym daily, they need centralized information they either didn't have, or only found scattered across the product: attendance, class fill rates, engagement, and financials. The problem wasn't a lack of data, but <strong>its dispersion</strong>. Nowhere answered the morning question: is my gym running well today, and where should I take action?</p>
+    </div>
+    <!-- /3D -->
+
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">WHAT I DID</div>
+      <ul class="study__list">
+        <li><strong>Identified in interviews</strong> the information that matters for daily tracking and grouped the needs on a single view: today's drop-ins, trial sessions, filling classes, engagement, and a KPI section.</li>
+        <li><strong>Centralized in thematic columns</strong> on the Owner Dark theme. Each block is a summary, a trend, a key figure, not an exhaustive table.</li>
+        <li><strong>Accounted for roles</strong> from the design phase: finance (on the left) falls under the financial role; athlete info remains accessible to the coach, without viewing rights for finance.</li>
+        <li><strong>Reused the DS unified table model</strong> for detail pages (finances, schedule, members): filters, search, export. The dashboard links to them when the owner wants to dig deeper.</li>
+      </ul>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">IN ADDITION</div>
+      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Role-adapted access</h3>
+      <p>One gym, multiple viewing rights. Rather than multiplying screens, the same view modulates according to the role: the coach sees the same structure minus the financial blocks, rearranged to remain readable. Everyone sees what concerns them, sensitive information remains framed by permissions.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">THE CALL I MADE</div>
     <h3 class="arbitrage__title">A management view, not an exhaustive dashboard</h3>
     <p>The temptation with a dashboard is to include everything (every athlete, every transaction) because it all already exists. I decided the opposite: the dashboard only shows what helps to <em>decide</em>. Each block is an entry point to a detail, not the detail itself: you see churn and the few athletes to follow up with, a link leads to the full list.</p>
     <p>On a management interface, value isn't in the quantity displayed but in the decision it triggers. The detail must remain a click away, not right before the eyes.</p>
-  </div>
-
-  <div data-reveal class="study__block" style="margin-top:36px;">
-    <div class="mono-label--sm" style="margin-bottom:14px;">IN ADDITION</div>
-    <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Role-adapted access</h3>
-    <p>One gym, multiple viewing rights. Rather than multiplying screens, the same view modulates according to the role: the coach sees the same structure minus the financial blocks, rearranged to remain readable. Everyone sees what concerns them, sensitive information remains framed by permissions.</p>
   </div>
 
   <div data-reveal class="study__block">
@@ -478,6 +499,7 @@
     <span class="study-next__label">NEXT PROJECT · 05</span>
     <span style="display:flex; align-items:center; gap:14px;"><span class="study-next__title">CrossFit® Last Chance Qualifier</span><span class="study-next__arrow" >→</span></span>
   </a>
+
 </section>
 
 <!-- CONTACT CTA (end of study) -->
@@ -489,6 +511,7 @@
     <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer.pdf" data-cv download class="btn-cv">Download CV</a>
     <a href="https://www.linkedin.com/in/benjaminsaintsever/" class="study-cta__social">LinkedIn</a>
   </div>
+
 </section>
 </main>
 

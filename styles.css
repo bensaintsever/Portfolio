@@ -596,30 +596,6 @@ body:has(.subnav) .nav {
 .fact__t { grid-column: 1 / -1; max-width: 230px; font-size: 16px; line-height: 1.4; color: var(--c-text-secondary); text-wrap: balance; transition: color .2s; }
 .fact:hover .fact__t { color: var(--c-text); text-decoration: underline; text-underline-offset: 4px; }
 
-/* --- GRID CARDS (méthode) --- */
-.grid-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1px;
-  background: var(--c-border);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.grid-card {
-  background: var(--c-surface);
-  padding: 30px 26px 38px;
-}
-.grid-card__num {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--c-text-muted);
-  margin-bottom: 18px;
-}
-.grid-card__num--accent { color: var(--c-accent); }
-.grid-card__title { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
-.grid-card__desc { margin: 0; font-size: 14px; line-height: 1.55; color: var(--c-text-muted); }
-
 /* --- PROJECT CARD (featured) --- */
 .project-featured {
   border: 1px solid var(--c-border);
@@ -1107,7 +1083,6 @@ body:has(.subnav) .nav {
   .section { padding: 60px var(--px) 50px; }
 
   /* Grid */
-  .grid-cards { grid-template-columns: 1fr 1fr; }
 
   /* En bref */
   .facts { grid-template-columns: 1fr 1fr; gap: 34px 0; padding-top: 44px; }
@@ -1155,7 +1130,6 @@ body:has(.subnav) .nav {
 }
 
 @media (max-width: 540px) {
-  .grid-cards { grid-template-columns: 1fr; }
   .about-hobbies { grid-template-columns: 1fr 1fr; }
   .gallery { grid-template-columns: 1fr; }
   .more__title { font-size: 17px; }

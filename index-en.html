@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=f84ec458">
+  <link rel="stylesheet" href="styles.css?v=7ee75744">
   <script>
     (function() {
       try {
@@ -61,6 +61,7 @@
     })();
   </script>
   <!-- 3D -->
+  <link rel="stylesheet" href="duel.css?v=7796ccb7">
   <link rel="stylesheet" href="3d/3d.css?v=a3f7b068">
   <link rel="stylesheet" href="3d/plateau.css?v=cbc740df">
   <script>
@@ -335,27 +336,33 @@
       </div>
       <h2 data-reveal class="method__title">What makes a project isn't the final screen. It's <em>the decision we dared to make</em>.</h2>
 
-      <div class="grid-cards" style="margin-bottom:56px;">
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">01 · FRAME</div>
-          <h3 class="grid-card__title">The problem</h3>
-          <p class="grid-card__desc">Understand the field before the screen: who decides, with what data, under what constraints.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">02 · DO</div>
-          <h3 class="grid-card__title">What I did</h3>
-          <p class="grid-card__desc">Explore several directions, prototype fast, put it in front of users early.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">03 · DECIDE</div>
-          <h3 class="grid-card__title">The decision</h3>
-          <p class="grid-card__desc">Name the tension, pick a side, and be able to defend that choice to the team.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">04 · MEASURE</div>
-          <h3 class="grid-card__title">The outcome</h3>
-          <p class="grid-card__desc">Check what the decision produces in the real product (click tracking, Clarity), and remove what doesn't help.</p>
-        </div>
+      <div data-reveal class="duel" data-duel>
+        <ol class="duel__list">
+          <li data-a="formulaire" data-b="case" data-mine="b" data-tone="#c4161e" data-name="IBAT, time tracking">
+            <h3>Logging a week of hours, standing on a construction site. In a separate form, or straight in the cell?</h3>
+            <p><s>In a form</s> <b>In the cell</b></p>
+            <p class="duel__why">The whole week stays in view, and you correct it right where your eye already is.</p>
+            <a href="ibat-en.html#temps">Read the study <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="valide" data-b="direct" data-mine="a" data-tone="#4a7d0c" data-name="CrossFit, leaderboard" data-who="we">
+            <h3>An athlete types in their score mid-competition. Show it once it's validated, or straight away?</h3>
+            <p><s>Straight away</s> <b>Once it's validated</b></p>
+            <p class="duel__why">Shown as typed, the leaderboard would have been lively, but wrong.</p>
+            <a href="crossfit-lcq-en.html">Read the study <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="panier" data-b="modale" data-mine="b" data-tone="#c4161e" data-name="IBAT, quote scanning">
+            <h3>Checking a scanned quote before ordering. On the cart page, or in a dedicated window?</h3>
+            <p><s>In the cart</s> <b>In a window</b></p>
+            <p class="duel__why">Both versions were tested. In the cart, the task got diluted.</p>
+            <a href="ibat-en.html#scan">Read the study <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="ligne" data-b="cercle" data-mine="a" data-tone="#5b3fc4" data-name="ENAC, flight simulator">
+            <h3>Showing radio messages to a flight instructor. In a line under the radar, or in a circle around it?</h3>
+            <p><s>In a circle</s> <b>In a line</b></p>
+            <p class="duel__why">The circle was elegant, but it took space from the radar.</p>
+            <a href="enac-en.html">Read the study <span aria-hidden="true">→</span></a>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -428,6 +435,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="main.js?v=c6084521" defer></script>
   <script src="transition.js?v=e934a511" defer></script>
+  <script src="duel.js?v=3c2ab7bb" defer></script>
   <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 </body>
 

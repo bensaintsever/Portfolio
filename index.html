@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=f84ec458">
+  <link rel="stylesheet" href="styles.css?v=7ee75744">
   <script>
     (function() {
       try {
@@ -61,6 +61,7 @@
     })();
   </script>
   <!-- 3D -->
+  <link rel="stylesheet" href="duel.css?v=7796ccb7">
   <link rel="stylesheet" href="3d/3d.css?v=a3f7b068">
   <link rel="stylesheet" href="3d/plateau.css?v=cbc740df">
   <script>
@@ -338,27 +339,33 @@
       <h2 data-reveal class="method__title">Ce qui fait un projet, ce n'est pas l'écran final. C'est <em>l'arbitrage
           qu'on a osé trancher</em>.</h2>
 
-      <div class="grid-cards" style="margin-bottom:56px;">
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">01 · CADRER</div>
-          <h3 class="grid-card__title">Le problème</h3>
-          <p class="grid-card__desc">Comprendre le terrain avant l'écran : qui décide, avec quelles données, sous quelles contraintes.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">02 · FAIRE</div>
-          <h3 class="grid-card__title">Ce que j'ai fait</h3>
-          <p class="grid-card__desc">Explorer plusieurs pistes, prototyper vite, confronter aux utilisateurs dès que possible.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">03 · TRANCHER</div>
-          <h3 class="grid-card__title">L'arbitrage</h3>
-          <p class="grid-card__desc">Nommer la tension, choisir un camp, et pouvoir défendre ce choix devant l'équipe.</p>
-        </div>
-        <div data-reveal class="grid-card">
-          <div class="grid-card__num">04 · MESURER</div>
-          <h3 class="grid-card__title">Le résultat</h3>
-          <p class="grid-card__desc">Vérifier ce que la décision produit en réel (suivi des clics, Clarity), et retirer ce qui ne sert pas.</p>
-        </div>
+      <div data-reveal class="duel" data-duel>
+        <ol class="duel__list">
+          <li data-a="formulaire" data-b="case" data-mine="b" data-tone="#c4161e" data-name="IBAT, gestion des temps">
+            <h3>Pointer sa semaine debout, sur un chantier. Dans un formulaire à part, ou directement dans la case ?</h3>
+            <p><s>Dans un formulaire</s> <b>Dans la case</b></p>
+            <p class="duel__why">Toute la semaine reste visible, et on corrige là où l'œil est déjà posé.</p>
+            <a href="ibat.html#temps">Lire l'étude <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="valide" data-b="direct" data-mine="a" data-tone="#4a7d0c" data-name="CrossFit, classement" data-who="we">
+            <h3>Un athlète saisit son score en pleine compétition. L'afficher une fois validé, ou tout de suite ?</h3>
+            <p><s>Tout de suite</s> <b>Une fois validé</b></p>
+            <p class="duel__why">Affiché dès la saisie, le classement aurait été vivant, mais faux.</p>
+            <a href="crossfit-lcq.html">Lire l'étude <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="panier" data-b="modale" data-mine="b" data-tone="#c4161e" data-name="IBAT, scan de devis">
+            <h3>Vérifier un devis scanné avant de commander. Dans la page du panier, ou dans une fenêtre dédiée ?</h3>
+            <p><s>Dans le panier</s> <b>Dans une fenêtre</b></p>
+            <p class="duel__why">Les deux versions ont été testées. Dans le panier, la tâche se diluait.</p>
+            <a href="ibat.html#scan">Lire l'étude <span aria-hidden="true">→</span></a>
+          </li>
+          <li data-a="ligne" data-b="cercle" data-mine="a" data-tone="#5b3fc4" data-name="ENAC, simulateur de vol">
+            <h3>Montrer les messages radio à un instructeur de pilotage. En ligne sous le radar, ou en cercle autour ?</h3>
+            <p><s>En cercle</s> <b>En ligne</b></p>
+            <p class="duel__why">Le cercle était élégant, mais il prenait la place du radar.</p>
+            <a href="enac.html">Lire l'étude <span aria-hidden="true">→</span></a>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -435,6 +442,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="main.js?v=c6084521" defer></script>
   <script src="transition.js?v=e934a511" defer></script>
+  <script src="duel.js?v=3c2ab7bb" defer></script>
   <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 </body>
 

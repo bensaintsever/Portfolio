@@ -62,6 +62,7 @@
   </script>
   <!-- 3D -->
   <link rel="stylesheet" href="3d/3d.css">
+  <link rel="stylesheet" href="3d/plateau.css">
   <script>
     // Set before first paint: the hero height is reserved right away, so nothing jumps later.
     if (matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('x3d-on');
@@ -75,7 +76,7 @@
   <div id="cursor"></div>
 
   <!-- NAV -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Main">
     <div class="nav-left">
       <a href="index-en.html" class="nav-logo">Benjamin Saint-Sever</a>
       <span class="nav-location">TOULOUSE</span>
@@ -176,31 +177,28 @@
   </section>
   </div>
 
-  <!-- POSITIONING / 4 FORCES -->
-  <section class="section">
-    <p data-reveal class="intro-text">Seven years working on demanding B2B and B2C products. No vanity metrics here: each study is read in four steps: <em>the problem, what I did, the decision, the outcome</em>.</p>
-    <div class="grid-cards">
-      <div data-reveal class="grid-card">
-        <div class="grid-card__num">01</div>
-        <h2 class="grid-card__title">AI-assisted workflow</h2>
-        <p class="grid-card__desc">Design accelerated by AI, but always grounded in the design system.</p>
-      </div>
-      <div data-reveal class="grid-card">
-        <div class="grid-card__num">02</div>
-        <h2 class="grid-card__title">Data-dense interfaces</h2>
-        <p class="grid-card__desc">Operator dashboards and business views that remain readable despite the density.</p>
-      </div>
-      <div data-reveal class="grid-card">
-        <div class="grid-card__num">03</div>
-        <h2 class="grid-card__title">End-to-end design systems</h2>
-        <p class="grid-card__desc">From semantic tokens to documentation, multi-audience and multi-theme.</p>
-      </div>
-      <div data-reveal class="grid-card">
-        <div class="grid-card__num">04</div>
-        <h2 class="grid-card__title">Developer collaboration</h2>
-        <p class="grid-card__desc">Right up to integration, via a shared design ↔ code token system.</p>
-      </div>
-    </div>
+  <!-- EN BREF : chaque chiffre est dessiné à l'unité et mène à sa preuve -->
+  <section class="section facts" aria-label="At a glance">
+    <a data-reveal class="fact" href="hustle-up-en.html#ds">
+      <span class="fact__n">44</span>
+      <svg viewBox="0 0 132 46" aria-hidden="true"><rect x="0" y="0" width="9" height="9" rx="2.5"/><rect x="12" y="0" width="9" height="9" rx="2.5"/><rect x="24" y="0" width="9" height="9" rx="2.5"/><rect x="36" y="0" width="9" height="9" rx="2.5"/><rect x="48" y="0" width="9" height="9" rx="2.5"/><rect x="60" y="0" width="9" height="9" rx="2.5"/><rect x="72" y="0" width="9" height="9" rx="2.5"/><rect x="84" y="0" width="9" height="9" rx="2.5"/><rect x="96" y="0" width="9" height="9" rx="2.5"/><rect x="108" y="0" width="9" height="9" rx="2.5"/><rect x="120" y="0" width="9" height="9" rx="2.5"/><rect x="0" y="12" width="9" height="9" rx="2.5"/><rect x="12" y="12" width="9" height="9" rx="2.5"/><rect x="24" y="12" width="9" height="9" rx="2.5"/><rect x="36" y="12" width="9" height="9" rx="2.5"/><rect x="48" y="12" width="9" height="9" rx="2.5"/><rect x="60" y="12" width="9" height="9" rx="2.5"/><rect x="72" y="12" width="9" height="9" rx="2.5"/><rect x="84" y="12" width="9" height="9" rx="2.5"/><rect x="96" y="12" width="9" height="9" rx="2.5"/><rect x="108" y="12" width="9" height="9" rx="2.5"/><rect x="120" y="12" width="9" height="9" rx="2.5"/><rect x="0" y="24" width="9" height="9" rx="2.5"/><rect x="12" y="24" width="9" height="9" rx="2.5"/><rect x="24" y="24" width="9" height="9" rx="2.5"/><rect x="36" y="24" width="9" height="9" rx="2.5"/><rect x="48" y="24" width="9" height="9" rx="2.5"/><rect x="60" y="24" width="9" height="9" rx="2.5"/><rect x="72" y="24" width="9" height="9" rx="2.5"/><rect x="84" y="24" width="9" height="9" rx="2.5"/><rect x="96" y="24" width="9" height="9" rx="2.5"/><rect x="108" y="24" width="9" height="9" rx="2.5"/><rect x="120" y="24" width="9" height="9" rx="2.5"/><rect x="0" y="36" width="9" height="9" rx="2.5"/><rect x="12" y="36" width="9" height="9" rx="2.5"/><rect x="24" y="36" width="9" height="9" rx="2.5"/><rect x="36" y="36" width="9" height="9" rx="2.5"/><rect x="48" y="36" width="9" height="9" rx="2.5"/><rect x="60" y="36" width="9" height="9" rx="2.5"/><rect x="72" y="36" width="9" height="9" rx="2.5"/><rect x="84" y="36" width="9" height="9" rx="2.5"/><rect x="96" y="36" width="9" height="9" rx="2.5"/><rect x="108" y="36" width="9" height="9" rx="2.5"/><rect x="120" y="36" width="9" height="9" rx="2.5"/></svg>
+      <span class="fact__t">documented components, from token to code</span>
+    </a>
+    <a data-reveal class="fact" href="hustle-up-en.html#ds">
+      <span class="fact__n">4</span>
+      <svg viewBox="0 0 132 46" aria-hidden="true"><g class="disc"><circle cx="16" cy="29" r="15" fill="#f2f2f2"/><path d="M16 14a15 15 0 0 1 0 30z" fill="#e2f266"/><circle cx="49" cy="29" r="15" fill="#17171d" stroke="#4a4c5c" stroke-width="1.2"/><path d="M49 14a15 15 0 0 1 0 30z" fill="#e2f266"/><circle cx="82" cy="29" r="15" fill="#f2f2f2"/><path d="M82 14a15 15 0 0 1 0 30z" fill="#6151ed"/><circle cx="115" cy="29" r="15" fill="#17171d" stroke="#4a4c5c" stroke-width="1.2"/><path d="M115 14a15 15 0 0 1 0 30z" fill="#6151ed"/></g></svg>
+      <span class="fact__t">themes on one base, nothing duplicated</span>
+    </a>
+    <a data-reveal class="fact" href="ibat-en.html">
+      <span class="fact__n">3</span>
+      <svg viewBox="0 0 132 46" aria-hidden="true"><path d="M3 12h52a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="#e0913b"/><rect x="68" y="4" width="22" height="40" rx="5" fill="#e0564e"/><rect x="100" y="4" width="22" height="40" rx="5" fill="#e0564e"/><path d="M6 18h20M6 25h46M6 31h46M6 37h30M73 13h12M73 20h12M73 27h12M105 13h12M105 20h12M105 27h12" stroke="#0a0a0b" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span class="fact__t">B2B apps, from the office to the building site</span>
+    </a>
+    <a data-reveal class="fact" href="hustle-up-en.html#ia">
+      <span class="fact__n">1</span>
+      <svg viewBox="0 0 132 46" aria-hidden="true"><path d="M4 6l31 13-13 5-6 13z" fill="#ff7a45" stroke="#ff7a45" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="24" width="74" height="20" rx="10" fill="#ff7a45"/><text x="79" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#14141b">Benjamin</text></svg>
+      <span class="fact__t">AI workflow, always anchored to the system</span>
+    </a>
   </section>
 
   <!-- SELECTED WORK -->
@@ -214,102 +212,110 @@
 
     <!-- FEATURED: HUSTLE UP -->
     <div data-reveal class="project-featured bl-green">
-      <a href="hustle-up-en.html" class="project-featured__hero">
-        <img src="assets/images/hustle-dashboard/dashboard-owner.webp" alt="Dashboard gym owner Hustle Up"
-          loading="lazy">
-        <div class="project-featured__overlay"></div>
-        <span class="project-featured__badge">★ FEATURED PROJECT · SPORTS</span>
-        <div class="project-featured__info">
+      <div class="project-featured__head">
+        <div>
           <div class="project-featured__meta">SPORTS &amp; WELLNESS PLATFORM · 2024–2026</div>
-          <h3 class="project-featured__title">Hustle Up</h3>
+          <h3 class="project-featured__title"><a href="hustle-up-en.html">Hustle Up</a></h3>
         </div>
-      </a>
-      <div class="project-featured__summary">
-        <p>Multi-audience product (athlete, coach, owner). The playground where I grafted an AI workflow onto the design system and designed operator dashboards.</p>
-        <span class="count">5 STUDIES</span>
+        <p>A sports platform for three audiences: athletes, coaches and gym owners. Here, one owner's day: who to welcome, who to win back.</p>
       </div>
-      <div class="project-rows">
-        <a href="hustle-up-en.html#ia" class="project-row">
-          <span class="project-row__num">01</span>
-          <span class="project-row__content"><span class="project-row__title">Designing with AI</span><span
-              class="project-row__tags">AI WORKFLOW · CLAUDE CODE · MCP FIGMA</span></span>
-          <span class="project-row__arrow">→</span>
+      <!-- 3D : la box, ce matin -->
+      <div class="pl pl--box pl--home" data-box>
+        <img class="pl__poster" src="3d/la-box-en.webp" alt="A miniature gym in the dark: two beams light a newcomer and the outline of an athlete who stopped coming." width="1240" height="700" loading="lazy">
+        <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
+        <div data-box-tags></div>
+        <div class="pl__bar">
+          <button type="button" class="pl__btn is-main" data-box-again hidden>Replay the day</button>
+        </div>
+        <p class="pl__say" data-pl-say role="status"></p>
+        <ol class="box__day" aria-label="The day">
+          <li><button type="button" class="box__slot" data-box-slot aria-label="10:00, 6 athletes"><b>10:00</b><span><span data-box-n>6</span> <em>athletes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-trial" data-box-dot></i><i class="box__dot is-gone" data-box-dot></i></span></button></li>
+          <li><button type="button" class="box__slot" data-box-slot aria-label="12:15, 8 athletes"><b>12:15</b><span><span data-box-n>8</span> <em>athletes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-gone" data-box-dot></i></span></button></li>
+          <li><button type="button" class="box__slot" data-box-slot aria-label="17:30, 10 athletes"><b>17:30</b><span><span data-box-n>10</span> <em>athletes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-trial" data-box-dot></i></span></button></li>
+          <li><button type="button" class="box__slot" data-box-slot aria-label="18:30, 10 athletes"><b>18:30</b><span><span data-box-n>10</span> <em>athletes</em></span><span class="box__dots" aria-hidden="true"></span></button></li>
+        </ol>
+      </div>
+      <!-- /3D -->
+      <p class="project-featured__note"><span>Imaginary gym and athletes</span><a href="hustle-up-en.html#dashboard">Read the dashboard study <span aria-hidden="true">→</span></a></p>
+      <div class="tiles">
+        <a href="hustle-up-en.html#ia" class="tile">
+          <img src="assets/images/vignettes/ia.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-green">01</span>
+          <h4 class="tile__title">Designing with AI</h4>
+          <span class="tile__text">It assembles, I decide</span>
         </a>
-        <a href="hustle-up-en.html#ds" class="project-row">
-          <span class="project-row__num">02</span>
-          <span class="project-row__content"><span class="project-row__title">Design system</span><span
-              class="project-row__tags">SEMANTIC TOKENS · 4 THEMES · STORYBOOK</span></span>
-          <span class="project-row__arrow">→</span>
+        <a href="hustle-up-en.html#ds" class="tile">
+          <img src="assets/images/vignettes/ds.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-green">02</span>
+          <h4 class="tile__title">Design system</h4>
+          <span class="tile__text">44 components, 4 themes</span>
         </a>
-        <a href="hustle-up-en.html#header" class="project-row">
-          <span class="project-row__num">03</span>
-          <span class="project-row__content"><span class="project-row__title">Header redesign</span><span
-              class="project-row__tags">READABILITY · EYE TRACKING</span></span>
-          <span class="project-row__arrow">→</span>
+        <a href="hustle-up-en.html#header" class="tile">
+          <img src="assets/images/vignettes/header.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-green">03</span>
+          <h4 class="tile__title">Header redesign</h4>
+          <span class="tile__text">Following the reading order</span>
         </a>
-        <a href="hustle-up-en.html#dashboard" class="project-row">
-          <span class="project-row__num">04</span>
-          <span class="project-row__content"><span class="project-row__title">Gym owner dashboard</span><span
-              class="project-row__tags">DENSE DATA · MANAGEMENT · ROLE-BASED ACCESS</span></span>
-          <span class="project-row__arrow">→</span>
+        <a href="hustle-up-en.html#dashboard" class="tile">
+          <img src="assets/images/vignettes/dashboard.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-green">04</span>
+          <h4 class="tile__title">Gym owner dashboard</h4>
+          <span class="tile__text">Where to act today?</span>
         </a>
-        <a href="crossfit-lcq-en.html" class="project-row">
-          <span class="project-row__num">05</span>
-          <span class="project-row__content"><span class="project-row__title">CrossFit® Last Chance Qualifier</span><span
-              class="project-row__tags">REMOTE JUDGING · SCORE ENTRY · LEADERBOARD</span></span>
-          <span class="project-row__arrow">→</span>
+        <a href="crossfit-lcq-en.html" class="tile">
+          <img src="assets/images/vignettes/lcq.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-green">05</span>
+          <h4 class="tile__title">CrossFit® Last Chance Qualifier</h4>
+          <span class="tile__text">Judging a competition remotely</span>
         </a>
       </div>
     </div>
 
     <!-- OTHER PROJECTS -->
     <div data-reveal class="mono-label" style="margin:0 0 18px;">OTHER PROJECTS</div>
-    <div class="projects-other">
-
-      <div class="project-group-header bl-orange">
-        <span class="project-group-header__name c-orange">ISYBUY</span>
-        <span class="project-group-header__meta">SAME COMPANY · SAAS PROCUREMENT PLATFORM · WHITE LABEL · 2022–2024</span>
+    <div data-reveal class="tiles tiles--groups">
+      <div class="tiles__group bl-orange" style="--n:1">
+        <h3 class="tiles__name c-orange">ISYBUY</h3>
+        <p class="tiles__meta">White label · 2022–2024</p>
+        <a href="ibat-en.html#isybuy" class="tile">
+          <img src="assets/images/vignettes/isybuy.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-orange">06</span>
+          <h4 class="tile__title">Web procurement platform</h4>
+          <span class="tile__text">One base for every client</span>
+        </a>
       </div>
-      <a href="ibat-en.html#isybuy" data-reveal class="project-row project-row--other">
-        <span class="project-row__num c-orange">06</span>
-        <span class="project-row__content"><span class="project-row__title">Web procurement platform</span><span
-            class="project-row__tags">DESIGN SYSTEM · SOURCING · EVIDENCE-BASED DECISION</span></span>
-        <span class="project-row__arrow">→</span>
-      </a>
-
-      <div class="project-group-header bl-red">
-        <span class="project-group-header__name c-red">IBAT</span>
-        <span class="project-group-header__meta">CONSTRUCTION SUITE, WEB &amp; FIELD · 2018–2022 · SAME COMPANY</span>
+      <div class="tiles__group bl-red" style="--n:3">
+        <h3 class="tiles__name c-red">IBAT</h3>
+        <p class="tiles__meta">Construction suite, same company · 2018–2022</p>
+        <a href="ibat-en.html#scan" class="tile">
+          <img src="assets/images/vignettes/scan-en.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-red">07</span>
+          <h4 class="tile__title">Quote scanning</h4>
+          <span class="tile__text">A debate settled by a test</span>
+        </a>
+        <a href="ibat-en.html#achat" class="tile">
+          <img src="assets/images/vignettes/chantier-en.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-red">08</span>
+          <h4 class="tile__title">Mobile procurement</h4>
+          <span class="tile__text">Ordering without a network</span>
+        </a>
+        <a href="ibat-en.html#temps" class="tile">
+          <img src="assets/images/vignettes/temps.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-red">09</span>
+          <h4 class="tile__title">Time tracking</h4>
+          <span class="tile__text">A whole week on one screen</span>
+        </a>
       </div>
-      <a href="ibat-en.html#scan" data-reveal class="project-row project-row--other">
-        <span class="project-row__num c-red">07</span>
-        <span class="project-row__content"><span class="project-row__title">Quote scanning</span><span
-            class="project-row__tags">SUS TEST · MODAL · EVIDENCE-BASED DECISION</span></span>
-        <span class="project-row__arrow">→</span>
-      </a>
-      <a href="ibat-en.html#achat" data-reveal class="project-row project-row--other">
-        <span class="project-row__num c-red">08</span>
-        <span class="project-row__content"><span class="project-row__title">Mobile procurement</span><span
-            class="project-row__tags">FIELDWORK · OFFLINE MODE</span></span>
-        <span class="project-row__arrow">→</span>
-      </a>
-      <a href="ibat-en.html#temps" data-reveal class="project-row project-row--other">
-        <span class="project-row__num c-red">09</span>
-        <span class="project-row__content"><span class="project-row__title">Time tracking</span><span
-            class="project-row__tags">DENSITY · DIRECT MANIPULATION</span></span>
-        <span class="project-row__arrow">→</span>
-      </a>
-
-      <div class="project-group-header bl-purple">
-        <span class="project-group-header__name c-purple">ENAC</span>
-        <span class="project-group-header__meta">MASTER'S IN HCI · TOULOUSE</span>
+      <div class="tiles__group bl-purple" style="--n:1">
+        <h3 class="tiles__name c-purple">ENAC</h3>
+        <p class="tiles__meta">Master's in HCI</p>
+        <a href="enac-en.html" class="tile">
+          <img src="assets/images/vignettes/enac.webp" alt="" width="480" height="300" loading="lazy">
+          <span class="tile__num c-purple">10</span>
+          <h4 class="tile__title">Flight simulator</h4>
+          <span class="tile__text">Following traffic without overload</span>
+        </a>
       </div>
-      <a href="enac-en.html" data-reveal class="project-row project-row--other">
-        <span class="project-row__num c-purple">10</span>
-        <span class="project-row__content"><span class="project-row__title">Flight simulator</span><span
-            class="project-row__tags">INTERACTION DESIGN · CRITICAL WORKSTATION</span></span>
-        <span class="project-row__arrow">→</span>
-      </a>
     </div>
   </section>
 

@@ -19,13 +19,13 @@ hustle-up.html, hustle-up-en.html  4 études de cas Hustle Up
 ibat.html, ibat-en.html            4 études de cas ISYBUY & IBAT
 enac.html, enac-en.html            Étude de cas ENAC (simulateur de vol)
 styles.css                         Styles globaux (variables CSS, thème sombre)
-main.js                            Comportements de l'accueil (hero cinétique, reveals GSAP)
-study-extras.js                    Pages d'études : barre de progression, scroll-spy, email
+main.js                            Comportements de l'accueil (hero cinétique, apparitions au défilement)
+study-extras.js                    Pages d'études : barre de progression, scroll-spy, zoom des images, blocs repliés, email
 transition.js                      Transitions de page (carton coloré par destination)
 ptr-head-guard.js                  Anti-FOUC pour les transitions
-3d/                                Scènes 3D : accueil (interface éclatée, sled push et son athlète), étude ENAC (espace aérien, sources dans `3d/SOURCES.md`) et Three.js allégé
+3d/                                Scènes 3D : accueil (interface éclatée, la box, sled push et son athlète), études Hustle Up et IBAT, étude ENAC (espace aérien, sources dans `3d/SOURCES.md`) et Three.js allégé
 assets/images/                     Visuels des études (WebP)
-assets/cv/                         CV FR et EN (HTML source + PDF)
+assets/cv/                         Les deux CV généraux FR et EN (HTML source + PDF). Les CV ciblés ne sont jamais versionnés : `.gitignore` les bloque
 content/                           Sources Markdown des études de cas
 ```
 

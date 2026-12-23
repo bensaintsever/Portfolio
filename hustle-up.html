@@ -35,7 +35,7 @@
 <div id="cursor"></div>
 
 <!-- NAV (global, identique sur toutes les pages) -->
-<nav class="nav">
+<nav class="nav" aria-label="Principale">
   <div class="nav-left">
     <a href="index.html" class="nav-logo">Benjamin Saint-Sever</a>
     <span class="nav-location">TOULOUSE</span>
@@ -69,7 +69,7 @@
 </div>
 
 <!-- SUBNAV (ancres des études Hustle Up) -->
-<nav class="subnav" style="--accent:var(--c-green);">
+<nav class="subnav" aria-label="Études de cette page" style="--accent:var(--c-green);">
   <div class="subnav__inner">
     <a href="#ia"><span class="subnav__num">01</span> Concevoir avec l'IA</a>
     <a href="#ds"><span class="subnav__num">02</span> Design system</a>
@@ -83,9 +83,9 @@
 <!-- PROJECT INTRO -->
 <section class="study" style="padding-top:140px;">
   <a href="index.html#work" class="study__back"><span class="c-green">‹</span> Retour aux projets</a>
-  <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;ÉTUDES DE CAS · 4 VOLETS</div>
+  <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;5 ÉTUDES DE CAS · 2024–2026</div>
   <h1 data-reveal style="margin:0 0 18px; font-size:clamp(34px,6vw,72px); font-weight:600; letter-spacing:-.03em; line-height:1;">Hustle Up</h1>
-  <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">Une plateforme sport &amp; bien-être pour trois publics (athlète, coach, owner). Quatre décisions de conception, chacune racontée par l'arbitrage qui l'a façonnée.</p>
+  <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">Une plateforme sport &amp; bien-être pour trois publics : athlètes, coachs et gérants de salle (les « owners »). Cinq décisions de conception, chacune racontée par l'arbitrage qui l'a façonnée.</p>
   <div data-reveal class="study__meta" style="margin-top:32px;">
     <div class="study__meta-item"><label>Entreprise</label><span>Start-up de 10 à 20 personnes, utilisée en France, aux États-Unis, au Brésil et ailleurs</span></div>
     <div class="study__meta-item"><label>À mon arrivée</label><span>Produit en ligne, interface construite sans système commun</span></div>
@@ -93,6 +93,7 @@
     <div class="study__meta-item"><label>Publics et plateformes</label><span>Athlètes sur l'app mobile, coachs et gérants sur l'app web</span></div>
     <div class="study__meta-item"><label>Construit de zéro</label><span>Design system, dashboard gérant, workflow IA, Last Chance Qualifier (co-conçu)</span></div>
   </div>
+
 </section>
 
 <!-- ETUDE 01: CONCEVOIR AVEC L'IA -->
@@ -101,7 +102,9 @@
     <span class="project-row__num">01</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Concevoir avec l'IA</h2>
+
   <p data-reveal class="study__subtitle">Greffer un workflow de génération de maquettes sur le design system, sans lâcher la main.</p>
 
   <div class="tldr">
@@ -131,46 +134,49 @@
       </div>
     </div>
   </div>
+
   <p class="study__caption">Mise en scène du workflow : les couleurs viennent des tokens du design system, les écrans sont recomposés d'après le produit.</p>
+
   <ul class="at__tools">
     <li class="is-now"><span>Établi</span><b>Claude Code, MCP Figma</b><em>Génération et harmonisation des fichiers</em></li>
     <li class="is-poc"><span>En POC</span><b>Claude Design</b><em>DS calqué sur le repo, prototype raffiné avec Claude Code</em></li>
     <li class="is-out"><span>Testé puis écarté</span><b>Bridge</b><em>Trop lent, trop coûteux en tokens</em></li>
   </ul>
-  <!-- /atelier -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p>Une fois le design system en place, restait la production. Le maquettage classique, écran par écran, est lent dès qu'un produit a plusieurs publics (athlète, coach, owner) et plusieurs thèmes à décliner. À l'inverse, demander à une IA de générer une interface « à vide » produit du générique : des écrans plausibles mais hors-système, qui ignorent les composants et les tokens. Aucune des deux ne donnait à la fois vitesse <strong>et</strong> cohérence.</p>
-  </div>
+  <details class="more">
+    <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">2&nbsp;min de lecture</span></summary>
+    <!-- /atelier -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <p>J'ai construit un workflow où l'IA ne part jamais de zéro : elle génère en s'appuyant sur le design system et sur la code base du produit.</p>
-    <ul class="study__list">
-      <li><strong>Le DS comme point d'ancrage</strong> : organisé en tokens sémantiques par thème, il fait produire des écrans réellement ancrés dans le système, pas des approximations à reprendre.</li>
-      <li><strong>Un process raffiné avec Claude Code</strong>, fidèle aux composants et tokens réels. L'IA propose, je raffine en designer, la maquette part en conception ; l'implémentation reste aux développeurs.</li>
-      <li><strong>L'entretien des fichiers Figma automatisé</strong> via le MCP Figma piloté par des scripts générés avec Claude : une tâche répétitive devient rapide et homogène.</li>
-      <li><strong>La main à chaque étape</strong> : je définis l'intention et les contraintes, l'IA accélère, je garde l'arbitrage et le contrôle qualité.</li>
-    </ul>
-  </div>
-
-  <div data-reveal class="poc-block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:12px;">CE QUE J'EXPLORE ENSUITE · POC</div>
-    <p>Je teste de générer des interfaces avec Claude Design, en y intégrant le design system calqué sur le repo pour s'appuyer sur les vrais composants. L'objectif reste constant (ne jamais générer hors-système), mais l'outillage évolue. Je le présente comme une exploration en cours, pas un acquis : distinguer l'établi de ce que je teste fait partie de ma façon de travailler.</p>
-  </div>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p>Une fois le design system en place, restait la production. Le maquettage classique, écran par écran, est lent dès qu'un produit a plusieurs publics (athlète, coach, owner) et plusieurs thèmes à décliner. À l'inverse, demander à une IA de générer une interface « à vide » produit du générique : des écrans plausibles mais hors-système, qui ignorent les composants et les tokens. Aucune des deux ne donnait à la fois vitesse <strong>et</strong> cohérence.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <p>J'ai construit un workflow où l'IA ne part jamais de zéro : elle génère en s'appuyant sur le design system et sur la code base du produit.</p>
+      <ul class="study__list">
+        <li><strong>Le DS comme point d'ancrage</strong> : organisé en tokens sémantiques par thème, il fait produire des écrans réellement ancrés dans le système, pas des approximations à reprendre.</li>
+        <li><strong>Un process raffiné avec Claude Code</strong>, fidèle aux composants et tokens réels. L'IA propose, je raffine en designer, la maquette part en conception ; l'implémentation reste aux développeurs.</li>
+        <li><strong>L'entretien des fichiers Figma automatisé</strong> via le MCP Figma piloté par des scripts générés avec Claude : une tâche répétitive devient rapide et homogène.</li>
+        <li><strong>La main à chaque étape</strong> : je définis l'intention et les contraintes, l'IA accélère, je garde l'arbitrage et le contrôle qualité.</li>
+      </ul>
+    </div>
+    <div class="poc-block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:12px;">CE QUE J'EXPLORE ENSUITE · POC</div>
+      <p>Je teste de générer des interfaces avec Claude Design, en y intégrant le design system calqué sur le repo pour s'appuyer sur les vrais composants. L'objectif reste constant (ne jamais générer hors-système), mais l'outillage évolue. Je le présente comme une exploration en cours, pas un acquis : distinguer l'établi de ce que je teste fait partie de ma façon de travailler.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">UN OUTIL TESTÉ PUIS ÉCARTÉ</div>
+      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Bridge, évalué puis abandonné</h3>
+      <p>J'ai évalué Bridge pour générer directement dans Figma. Après l'avoir mis à l'épreuve, je l'ai écarté : production et itération trop lentes, consommation de tokens trop élevée au regard du gain. Tester un outil et décider de ne pas le garder fait partie du travail.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
     <h3 class="arbitrage__title">Ancrer la génération sur le design system plutôt que de prompter à vide</h3>
     <p>Le réflexe courant, c'est de décrire un écran à l'IA et d'espérer un bon résultat. Le souci : il est déconnecté du système, il faut tout reprendre, et le gain de vitesse disparaît. J'ai fait le choix inverse : m'appuyer sur le DS déjà construit pour que l'IA génère <em>dedans, pas à côté</em>. Ce n'est possible que parce que le socle existait et était structuré en profondeur.</p>
     <p>Le second parti pris, c'est la place du designer. L'IA n'est pas un substitut, c'est un exécutant rapide : le jugement (qu'est-ce qui est juste pour l'utilisateur, qu'est-ce qu'on garde) reste côté designer.</p>
-  </div>
-
-  <div data-reveal class="study__block" style="margin-top:36px;">
-    <div class="mono-label--sm" style="margin-bottom:14px;">UN OUTIL TESTÉ PUIS ÉCARTÉ</div>
-    <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Bridge, évalué puis abandonné</h3>
-    <p>J'ai évalué Bridge pour générer directement dans Figma. Après l'avoir mis à l'épreuve, je l'ai écarté : production et itération trop lentes, consommation de tokens trop élevée au regard du gain. Tester un outil et décider de ne pas le garder fait partie du travail.</p>
   </div>
 
   <div data-reveal class="study__block">
@@ -186,12 +192,14 @@
     <span class="project-row__num">02</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Design system Hustle Up</h2>
+
   <p data-reveal class="study__subtitle">Mettre en système un existant disparate pour tenir trois publics et plusieurs thèmes, sans le dupliquer.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
-    <p class="tldr__text">Architecture de tokens sémantiques sur 4 thèmes (Athlete Light/Dark, Owner, Coach). Un composant ne référence jamais une couleur, seulement un rôle. Le même bouton change d'apparence selon le contexte sans duplication. Intégré avec les devs via Storybook.</p>
+    <p class="tldr__text">Architecture de tokens sémantiques sur 4 thèmes (Athlete Light, Athlete Dark, Coach Light, Owner Dark). Un composant ne référence jamais une couleur, seulement un rôle. Le même bouton change d'apparence selon le contexte sans duplication. Intégré avec les devs via Storybook.</p>
   </div>
 
   <div data-reveal class="study__meta">
@@ -215,40 +223,42 @@
       <button type="button" class="cut--od" aria-pressed="false">Owner Dark</button>
     </div>
   </div>
+
   <p data-reveal class="study__caption">Anatomie d'un composant, déclinée sur les quatre thèmes. Choisissez un thème pour l'ouvrir.</p>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p>Hustle Up s'adresse à trois publics (athlètes, owners, coachs), chacun avec son thème et son accent, en web comme en mobile, clair comme sombre. Le point de départ n'était pas une page blanche : des composants existaient, mais disparates, sans tokens, avec une gestion des couleurs incomplète. Le vrai enjeu : faire tenir <strong>une seule base</strong> sous tous ces contextes sans la dupliquer, en repartant d'un existant inégal.</p>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <ul class="study__list">
-      <li><strong>Une architecture de tokens</strong> là où il n'y en avait aucun : couleurs globales à la base, puis une couche sémantique (interactive, surface, feedback) qui décrit l'intention, pas la valeur.</li>
-      <li><strong>Repris les composants existants</strong> pour lever les disparités et compléter la gestion des couleurs, de sorte que tout se range derrière les mêmes tokens.</li>
-      <li><strong>Décliné sur quatre thèmes</strong> (Athlete Light, Athlete Dark, Owner, Coach) : le même token pointe vers une valeur différente selon le thème, sans toucher au composant.</li>
-      <li><strong>Documenté dans Storybook</strong> et intégré avec les devs via un système de tokens commun design ↔ code : pas de traduction manuelle, pas d'écart entre maquette et produit.</li>
-      <li><strong>Accompagné les devs sur l'accessibilité</strong> : le rendu dans le produit et les outils pour le vérifier.</li>
-    </ul>
-  </div>
-
-  <figure data-reveal class="spec-figure" style="--spec-accent:var(--c-green-light); margin:0 0 16px;">
-    <div class="study__image" style="aspect-ratio:16/9;">
-      <img src="assets/images/hustle-ds/tokens-themes.webp" alt="Architecture des tokens sémantiques par thème" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
-      <span class="spec-marker" style="left:4%; top:12%;" data-spec="1" aria-hidden="true">01</span>
-      <span class="spec-marker" style="left:34%; top:7.5%;" data-spec="2" aria-hidden="true">02</span>
-      <span class="spec-marker" style="left:21%; top:15%;" data-spec="3" aria-hidden="true">03</span>
-      <span class="spec-marker" style="left:4%; top:60%;" data-spec="4" aria-hidden="true">04</span>
+  <details class="more">
+    <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">1&nbsp;min de lecture</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p>Hustle Up s'adresse à trois publics (athlètes, owners, coachs), chacun avec son thème et son accent, en web comme en mobile, clair comme sombre. Le point de départ n'était pas une page blanche : des composants existaient, mais disparates, sans tokens, avec une gestion des couleurs incomplète. Le vrai enjeu : faire tenir <strong>une seule base</strong> sous tous ces contextes sans la dupliquer, en repartant d'un existant inégal.</p>
     </div>
-    <ol class="spec-legend">
-      <li data-spec="1"><span class="spec-legend__num">01</span><span>Trois collections séparées : les couleurs globales à la base, la couche sémantique (Theme) au-dessus.</span></li>
-      <li data-spec="2"><span class="spec-legend__num">02</span><span>Un thème par colonne : le même token pointe vers une autre valeur, sans toucher au composant.</span></li>
-      <li data-spec="3"><span class="spec-legend__num">03</span><span>Des noms d'intention (interactive / background / primary), jamais une couleur : c'est le thème qui décide.</span></li>
-      <li data-spec="4"><span class="spec-legend__num">04</span><span>Rangés par rôle (surface, interactive, feedback) : le langage commun entre design et code.</span></li>
-    </ol>
-    <figcaption class="study__caption" style="margin-top:12px;">Les tokens sémantiques, déclinés thème par thème.</figcaption>
-  </figure>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <ul class="study__list">
+        <li><strong>Une architecture de tokens</strong> là où il n'y en avait aucun : couleurs globales à la base, puis une couche sémantique (interactive, surface, feedback) qui décrit l'intention, pas la valeur.</li>
+        <li><strong>Repris les composants existants</strong> pour lever les disparités et compléter la gestion des couleurs, de sorte que tout se range derrière les mêmes tokens.</li>
+        <li><strong>Décliné sur quatre thèmes</strong> (Athlete Light, Athlete Dark, Coach Light, Owner Dark) : le même token pointe vers une valeur différente selon le thème, sans toucher au composant.</li>
+        <li><strong>Documenté 44 composants dans Storybook</strong>, intégrés avec les devs via un système de tokens commun design ↔ code : pas de traduction manuelle, pas d'écart entre maquette et produit.</li>
+        <li><strong>Accompagné les devs sur l'accessibilité</strong> : le rendu dans le produit et les outils pour le vérifier.</li>
+      </ul>
+    </div>
+    <figure class="spec-figure" style="--spec-accent:var(--c-green-light); margin:0 0 16px;">
+      <div class="study__image" style="aspect-ratio:16/9;">
+        <img src="assets/images/hustle-ds/tokens-themes.webp" alt="Architecture des tokens sémantiques par thème" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
+        <span class="spec-marker" style="left:4%; top:12%;" data-spec="1" aria-hidden="true">01</span>
+        <span class="spec-marker" style="left:34%; top:7.5%;" data-spec="2" aria-hidden="true">02</span>
+        <span class="spec-marker" style="left:21%; top:15%;" data-spec="3" aria-hidden="true">03</span>
+        <span class="spec-marker" style="left:4%; top:60%;" data-spec="4" aria-hidden="true">04</span>
+      </div>
+      <ol class="spec-legend">
+        <li data-spec="1"><span class="spec-legend__num">01</span><span>Trois collections séparées : les couleurs globales à la base, la couche sémantique (Theme) au-dessus.</span></li>
+        <li data-spec="2"><span class="spec-legend__num">02</span><span>Un thème par colonne : le même token pointe vers une autre valeur, sans toucher au composant.</span></li>
+        <li data-spec="3"><span class="spec-legend__num">03</span><span>Des noms d'intention (interactive / background / primary), jamais une couleur : c'est le thème qui décide.</span></li>
+        <li data-spec="4"><span class="spec-legend__num">04</span><span>Rangés par rôle (surface, interactive, feedback) : le langage commun entre design et code.</span></li>
+      </ol>
+      <figcaption class="study__caption" style="margin-top:12px;">Les tokens sémantiques, déclinés thème par thème.</figcaption>
+    </figure>
+  </details>
 
   <div data-reveal style="margin:8px 0 44px;">
     <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">EN DIRECT · INSPECTEUR DE TOKENS</div>
@@ -257,8 +267,8 @@
         <div class="tok-demo__themes">
           <button type="button" class="tok-chip is-active" data-theme="athlete-light">Athlete Light</button>
           <button type="button" class="tok-chip" data-theme="athlete-dark">Athlete Dark</button>
-          <button type="button" class="tok-chip" data-theme="owner">Owner</button>
-          <button type="button" class="tok-chip" data-theme="coach">Coach</button>
+          <button type="button" class="tok-chip" data-theme="coach-light">Coach Light</button>
+          <button type="button" class="tok-chip" data-theme="owner-dark">Owner Dark</button>
         </div>
         <div class="tok-demo__canvas" data-tok-target="surface">
           <button type="button" class="tok-demo__button" data-tok-target="bg"><span data-tok-target="text">Button</span> <span data-tok-target="text" aria-hidden="true">→</span></button>
@@ -285,11 +295,16 @@
 
   <div data-reveal style="margin:8px 0 44px;">
     <div class="mono-label--sm" style="margin-bottom:20px;">LE PÉRIMÈTRE COUVERT</div>
-    <div class="gallery">
+    <div class="gallery gallery--mix">
       <div class="gallery__item">
         <img src="assets/images/hustle-features/suivi-coach.webp" alt="Suivi coach" loading="lazy">
         <p class="gallery__caption">Suivi individuel coach</p>
         <p class="gallery__desc">Objectifs, cycles, blessures, événements et records avec leur progression.</p>
+      </div>
+      <div class="gallery__item">
+        <img src="assets/images/hustle-features/vitrine-coach.webp" alt="Vitrine coach" loading="lazy">
+        <p class="gallery__caption">Vitrine coach</p>
+        <p class="gallery__desc">Mise en avant des coachs pour vendre formations et suivi.</p>
       </div>
       <div class="gallery__item">
         <img src="assets/images/hustle-features/chrono-bpm.webp" alt="Chrono BPM" loading="lazy">
@@ -306,17 +321,12 @@
         <p class="gallery__caption">Section box CrossFit</p>
         <p class="gallery__desc">Vue athlète : infos, réservation de créneaux, contact coachs, boutique. La boutique, conçue des deux côtés : l'offre configurée par le gérant (abonnements, séances), l'achat de l'athlète payé via Stripe.</p>
       </div>
-      <div class="gallery__item">
-        <img src="assets/images/hustle-features/vitrine-coach.webp" alt="Vitrine coach" loading="lazy">
-        <p class="gallery__caption">Vitrine coach</p>
-        <p class="gallery__desc">Mise en avant des coachs pour vendre formations et suivi.</p>
-      </div>
     </div>
   </div>
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm" style="margin-bottom:14px;">LE RÉSULTAT</div>
-    <p>Hustle Up dispose d'un design system qui tient ses trois publics et ses thèmes sur une seule base, où ajouter un univers ne casse pas les composants. Surtout, il vit jusque dans le produit grâce aux tokens communs design ↔ code et à l'intégration menée avec les devs sur Storybook. Et c'est ce même socle qui a permis ensuite de greffer le workflow assisté par IA.</p>
+    <p>Hustle Up dispose d'un design system de 44 composants documentés, qui tient ses trois publics et ses thèmes sur une seule base, où ajouter un univers ne casse pas les composants. Surtout, il vit jusque dans le produit grâce aux tokens communs design ↔ code et à l'intégration menée avec les devs sur Storybook. Et c'est ce même socle qui a permis ensuite de greffer le workflow assisté par IA.</p>
   </div>
 
 </section>
@@ -327,7 +337,9 @@
     <span class="project-row__num">03</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Redesign du header de programmation</h2>
+
   <p data-reveal class="study__subtitle">Remettre la lecture d'une page dense dans le bon sens.</p>
 
   <div class="tldr">
@@ -345,22 +357,8 @@
     <img src="assets/images/hustle-features/header-parcours-oeil.webp" alt="Parcours de l'œil sur l'ancien header" style="object-fit:contain; background:var(--c-surface);" loading="lazy">
     <span class="study__image-label">PARCOURS DE L'ŒIL</span>
   </div>
+
   <p data-reveal class="study__caption">L'ancien header : happé par la zone contrastée du centre, le regard zigzague au lieu de suivre la lecture.</p>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p style="margin-bottom:4px;">Le header de la vue de programmation accumulait trop d'éléments, et sa structure gênait la lecture. Trois problèmes se cumulaient :</p>
-    <ul class="study__list">
-      <li>Le regard parcourt la page de gauche à droite, or <strong>le titre du programme était relégué au centre</strong>, perdu au milieu plutôt qu'en tête.</li>
-      <li>Une <strong>zone à fort contraste en plein milieu</strong> court-circuitait la lecture naturelle.</li>
-      <li>Deux endroits servaient à changer la visualisation : la date à gauche, la densité à droite via un switch, un composant peu cohérent pour basculer entre deux modes.</li>
-    </ul>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <p>Plutôt que de réarranger l'existant à la marge, j'ai repris le header en partant du parcours de l'œil : le titre revient en tête, la zone à fort contraste est apaisée, et le contrôle de la visualisation est rendu cohérent au lieu d'être dispersé entre une date et un switch.</p>
-  </div>
 
   <figure data-reveal style="margin:0 0 16px;">
     <div class="study__image" style="aspect-ratio:16/9;">
@@ -368,6 +366,23 @@
     </div>
     <figcaption class="study__caption">Après : le titre en tête, un contraste calmé, et un contrôle de visualisation regroupé.</figcaption>
   </figure>
+
+  <details class="more">
+    <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">1&nbsp;min de lecture</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p style="margin-bottom:4px;">Le header de la vue de programmation accumulait trop d'éléments, et sa structure gênait la lecture. Trois problèmes se cumulaient :</p>
+      <ul class="study__list">
+        <li>Le regard parcourt la page de gauche à droite, or <strong>le titre du programme était relégué au centre</strong>, perdu au milieu plutôt qu'en tête.</li>
+        <li>Une <strong>zone à fort contraste en plein milieu</strong> court-circuitait la lecture naturelle.</li>
+        <li>Deux endroits servaient à changer la visualisation : la date à gauche, la densité à droite via un switch, un composant peu cohérent pour basculer entre deux modes.</li>
+      </ul>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <p>Plutôt que de réarranger l'existant à la marge, j'ai repris le header en partant du parcours de l'œil : le titre revient en tête, la zone à fort contraste est apaisée, et le contrôle de la visualisation est rendu cohérent au lieu d'être dispersé entre une date et un switch.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
@@ -388,12 +403,14 @@
     <span class="project-row__num">04</span>
     <span class="mono-label">HUSTLE UP</span>
   </div>
+
   <h2 data-reveal class="study__title">Dashboard gym owner</h2>
+
   <p data-reveal class="study__subtitle">Centraliser le pilotage quotidien d'une salle, avec des accès adaptés à chaque rôle.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
-    <p class="tldr__text">Interviews owners → vue de pilotage unique répondant à "où dois-je agir aujourd'hui ?" Chaque bloc = une porte d'entrée vers le détail, pas le détail lui-même. Finance segmentée par rôle. Besoin confirmé en entretien de restitution (importance perçue : 5/5) ; un widget non utilisé retiré post-launch.</p>
+    <p class="tldr__text">Environ six interviews de gérants (owners) → vue de pilotage unique répondant à "où dois-je agir aujourd'hui ?" Chaque bloc = une porte d'entrée vers le détail, pas le détail lui-même. Finance segmentée par rôle. Besoin confirmé en entretien de restitution (importance perçue : 5/5) ; un widget non utilisé retiré post-launch.</p>
   </div>
 
   <div data-reveal class="study__meta">
@@ -419,12 +436,8 @@
       <li data-spec="4"><span class="spec-legend__num">04</span><span>La section KPI et finance : visible ici de l'owner, cadrée par le rôle financial pour les autres.</span></li>
     </ol>
   </figure>
-  <p data-reveal class="study__caption">La vue de pilotage de l'owner, dense mais lisible : chaque repère marque une décision, pas une feature.</p>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p>Après des interviews d'owners, un constat : pour piloter leur salle au quotidien, il leur faut des informations centralisées qu'ils n'avaient pas, ou seulement distillées dans plusieurs endroits du produit : présences, remplissage des cours, engagement, et l'aspect financier. Le problème n'était pas un manque de données, mais <strong>leur dispersion</strong>. Aucun endroit ne répondait à la question du matin : ma salle tourne-t-elle bien aujourd'hui, et où dois-je agir ?</p>
-  </div>
+  <p data-reveal class="study__caption">La vue de pilotage de l'owner, dense mais lisible : chaque repère marque une décision, pas une feature.</p>
 
   <!-- 3D : la box, ce matin -->
   <div class="pl pl--box pl--suite" data-box>
@@ -442,30 +455,38 @@
       <li><button type="button" class="box__slot" data-box-slot aria-label="18 h 30, 10 athlètes"><b>18 h 30</b><span><span data-box-n>10</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"></span></button></li>
     </ol>
   </div>
-  <p class="study__caption">Salle et athlètes imaginaires, logique réelle : le dashboard fait ressortir les essais et les absents, le reste est à un clic.</p>
-  <!-- /3D -->
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <ul class="study__list">
-      <li><strong>Identifié en interview</strong> les informations qui comptent pour le suivi quotidien et regroupé le besoin sur une seule vue : drop-in du jour, sessions d'essai, cours qui se remplissent, engagement, et une section KPI.</li>
-      <li><strong>Centralisé en colonnes thématiques</strong> sur le thème owner. Chaque bloc est une synthèse, une tendance, un chiffre clé, pas un tableau exhaustif.</li>
-      <li><strong>Tenu compte des rôles</strong> dès la conception : la finance (à gauche) relève du rôle financial ; les infos athlètes restent accessibles au coach, sans droit de regard sur la finance.</li>
-      <li><strong>Réutilisé le modèle de tableau unifié</strong> du DS pour les pages de détail (finances, planning, membres) : filtres, recherche, export. Le dashboard y renvoie quand l'owner veut creuser.</li>
-    </ul>
-  </div>
+  <p class="study__caption">Salle et athlètes imaginaires, logique réelle : le dashboard fait ressortir les essais et les absents, le reste est à un clic.</p>
+
+  <details class="more">
+    <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">1&nbsp;min de lecture</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p>Après environ six interviews d'owners, un constat : pour piloter leur salle au quotidien, il leur faut des informations centralisées qu'ils n'avaient pas, ou seulement distillées dans plusieurs endroits du produit : présences, remplissage des cours, engagement, et l'aspect financier. Le problème n'était pas un manque de données, mais <strong>leur dispersion</strong>. Aucun endroit ne répondait à la question du matin : ma salle tourne-t-elle bien aujourd'hui, et où dois-je agir ?</p>
+    </div>
+    <!-- /3D -->
+
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <ul class="study__list">
+        <li><strong>Identifié en interview</strong> les informations qui comptent pour le suivi quotidien et regroupé le besoin sur une seule vue : drop-in du jour, sessions d'essai, cours qui se remplissent, engagement, et une section KPI.</li>
+        <li><strong>Centralisé en colonnes thématiques</strong> sur le thème Owner Dark. Chaque bloc est une synthèse, une tendance, un chiffre clé, pas un tableau exhaustif.</li>
+        <li><strong>Tenu compte des rôles</strong> dès la conception : la finance (à gauche) relève du rôle financial ; les infos athlètes restent accessibles au coach, sans droit de regard sur la finance.</li>
+        <li><strong>Réutilisé le modèle de tableau unifié</strong> du DS pour les pages de détail (finances, planning, membres) : filtres, recherche, export. Le dashboard y renvoie quand l'owner veut creuser.</li>
+      </ul>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">EN COMPLÉMENT</div>
+      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Des accès adaptés au rôle</h3>
+      <p>Une même salle, plusieurs droits de regard. Plutôt que de multiplier les écrans, la même vue se module selon le rôle : le coach retrouve la même structure avec les blocs financiers en moins, réagencés pour rester lisibles. Chacun voit ce qui le concerne, l'information sensible reste cadrée par les droits.</p>
+    </div>
+  </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
     <h3 class="arbitrage__title">Une vue de pilotage, pas un tableau de bord exhaustif</h3>
     <p>La tentation, sur un dashboard, c'est de tout mettre (chaque athlète, chaque transaction) parce que tout existe déjà. J'ai tranché dans l'autre sens : le dashboard ne montre que ce qui aide à <em>décider</em>. Chaque bloc est une porte d'entrée vers un détail, pas le détail lui-même : on voit le churn et les quelques athlètes à relancer, un lien mène à la liste complète.</p>
     <p>Sur une interface de pilotage, la valeur n'est pas dans la quantité affichée mais dans la décision qu'elle déclenche. Le détail doit rester à un clic, pas sous les yeux.</p>
-  </div>
-
-  <div data-reveal class="study__block" style="margin-top:36px;">
-    <div class="mono-label--sm" style="margin-bottom:14px;">EN COMPLÉMENT</div>
-    <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Des accès adaptés au rôle</h3>
-    <p>Une même salle, plusieurs droits de regard. Plutôt que de multiplier les écrans, la même vue se module selon le rôle : le coach retrouve la même structure avec les blocs financiers en moins, réagencés pour rester lisibles. Chacun voit ce qui le concerne, l'information sensible reste cadrée par les droits.</p>
   </div>
 
   <div data-reveal class="study__block">
@@ -478,6 +499,7 @@
     <span class="study-next__label">PROJET SUIVANT · 05</span>
     <span style="display:flex; align-items:center; gap:14px;"><span class="study-next__title">Last Chance Qualifier CrossFit®</span><span class="study-next__arrow" >→</span></span>
   </a>
+
 </section>
 
 <!-- CTA CONTACT (fin d'étude) -->
@@ -489,6 +511,7 @@
     <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer-FR.pdf" data-cv download class="btn-cv">Télécharger le CV</a>
     <a href="https://www.linkedin.com/in/benjaminsaintsever/" class="study-cta__social">LinkedIn</a>
   </div>
+
 </section>
 </main>
 
@@ -526,6 +549,7 @@
   waitFor(function(){ return window.gsap&&window.ScrollTrigger; },function(){
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('[data-reveal]').forEach(function(el){
+      if(el.getBoundingClientRect().top<window.innerHeight) return;
       gsap.from(el,{y:40,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none none'}});
     });
   });

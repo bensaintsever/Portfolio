@@ -34,7 +34,7 @@
 <div id="cursor"></div>
 
 <!-- NAV (global, identique sur toutes les pages) -->
-<nav class="nav">
+<nav class="nav" aria-label="Principale">
   <div class="nav-left">
     <a href="index.html" class="nav-logo">Benjamin Saint-Sever</a>
     <span class="nav-location">TOULOUSE</span>
@@ -74,6 +74,7 @@
   <div data-reveal class="mono-label" style="margin-bottom:18px;"><span class="c-green">●</span>&nbsp;&nbsp;ÉTUDE DE CAS 05 · HUSTLE UP × CROSSFIT®</div>
   <h1 data-reveal style="margin:0 0 18px; font-size:clamp(34px,6vw,72px); font-weight:600; letter-spacing:-.03em; line-height:1;">Last Chance Qualifier CrossFit®</h1>
   <p data-reveal style="margin:0; max-width:720px; font-size:18px; line-height:1.55; color:var(--c-text-secondary);">Une compétition de qualification aux CrossFit Games, jugée à distance, dans l'app Hustle Up.</p>
+
 </section>
 
 <section id="lcq" class="study">
@@ -81,6 +82,7 @@
     <img src="assets/images/crossfit-lcq/acces-evenements.webp" alt="Accueil de l'app Hustle Up : cartes d'accès au Last Chance Qualifier et au Golden Ticket, avec compte à rebours" style="width:100%; max-width:375px; height:auto; border-radius:28px; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); object-fit:contain;">
     <span class="study__image-label">L'ACCÈS AUX DEUX ÉVÉNEMENTS</span>
   </div>
+
   <p data-reveal class="study__caption">L'accueil de l'app pendant la compétition : le Last Chance Qualifier et le Golden Ticket, chacun avec son compte à rebours.</p>
 
   <div class="tldr">
@@ -97,57 +99,59 @@
     <div class="study__meta-item"><label>Construit de zéro</label><span>Tout le parcours de l'événement, de l'inscription au classement</span></div>
   </div>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">LE CONTEXTE</div>
-    <p>Le Last Chance Qualifier est une pré-compétition en ligne : la dernière chance, pour des athlètes déjà bien classés, de gagner leur place aux CrossFit Games. Les athlètes admissibles s'inscrivaient, réalisaient les workouts de leur côté, puis postaient leur score avec une vidéo. Des juges revoyaient chaque vidéo avant que le score ne compte.</p>
-    <p>En parallèle, un second événement ouvert à toute la communauté, le Hustle Up Mayhem Golden Ticket, permettait de gagner un billet pour aller voir les CrossFit Games. Une FAQ accompagnait les deux. J'ai co-conçu le projet avec l'autre designer de Hustle Up : lui plutôt sur l'inscription, moi sur le jugement, la saisie et le classement, avec des travaux qui se chevauchent. Le CEO portait le besoin.</p>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">L'INSCRIPTION ET LE WAIVER</div>
-    <p>Avant de concourir, il fallait prouver qu'on avait le droit de le faire. L'inscription, portée surtout par l'autre designer et sur laquelle nos travaux se sont croisés, tient en quatre étapes visibles en tête d'écran : validation, informations, waiver, paiement. La validation vérifie l'admissibilité : l'athlète saisit l'adresse à laquelle il a reçu son invitation, même si elle diffère de son compte Hustle Up, puis le code reçu. Les informations reprennent ce que le classement et les juges utilisent ensuite, catégorie et pays compris.</p>
-    <p>Le waiver est la décharge que chaque athlète devait accepter avant de payer : prise de connaissance des conditions, renonciation au droit de rétractation, et accord pour que ses coordonnées soient transmises à CrossFit® pour organiser sa participation. Chaque engagement a sa case, avec l'aperçu du document au-dessus, plutôt qu'une seule case qui vaudrait pour tout.</p>
-  </div>
-
-  <div data-reveal style="margin:8px 0 44px;">
-    <div class="gallery">
-      <div class="gallery__item">
-        <img src="assets/images/crossfit-lcq/inscription-validation.webp" alt="Validation de l'admissibilité par adresse et code" loading="lazy">
-        <p class="gallery__caption">1 · Validation</p>
-        <p class="gallery__desc">L'adresse de l'invitation et le code reçu prouvent l'admissibilité.</p>
-      </div>
-      <div class="gallery__item">
-        <img src="assets/images/crossfit-lcq/inscription-registration.webp" alt="Vérification des informations de l'athlète" loading="lazy">
-        <p class="gallery__caption">2 · Informations</p>
-        <p class="gallery__desc">Les données dont le classement et les juges ont besoin.</p>
-      </div>
-      <div class="gallery__item">
-        <img src="assets/images/crossfit-lcq/inscription-waiver.webp" alt="Waiver avec aperçu du document et cases d'engagement" loading="lazy">
-        <p class="gallery__caption">3 · Waiver</p>
-        <p class="gallery__desc">Un engagement par case, le document en aperçu, avant le paiement.</p>
-      </div>
-      <div class="gallery__item">
-        <img src="assets/images/crossfit-lcq/inscription-paiement.webp" alt="Paiement de l'inscription via Stripe" loading="lazy">
-        <p class="gallery__caption">4 · Paiement</p>
-        <p class="gallery__desc">Le paiement de l'inscription, par Stripe, en fin de parcours.</p>
+  <details class="more">
+    <summary><span class="more__title">Le contexte, le problème et ma démarche</span><span class="more__time">3&nbsp;min de lecture</span></summary>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">LE CONTEXTE</div>
+      <p>Le Last Chance Qualifier est une pré-compétition en ligne : la dernière chance, pour des athlètes déjà bien classés, de gagner leur place aux CrossFit Games. Les athlètes admissibles s'inscrivaient, réalisaient les workouts de leur côté, puis postaient leur score avec une vidéo. Des juges revoyaient chaque vidéo avant que le score ne compte.</p>
+      <p>En parallèle, un second événement ouvert à toute la communauté, le Hustle Up Mayhem Golden Ticket, permettait de gagner un billet pour aller voir les CrossFit Games. Une FAQ accompagnait les deux. J'ai co-conçu le projet avec l'autre designer de Hustle Up : lui plutôt sur l'inscription, moi sur le jugement, la saisie et le classement, avec des travaux qui se chevauchent. Le CEO portait le besoin.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">L'INSCRIPTION ET LE WAIVER</div>
+      <p>Avant de concourir, il fallait prouver qu'on avait le droit de le faire. L'inscription, portée surtout par l'autre designer et sur laquelle nos travaux se sont croisés, tient en quatre étapes visibles en tête d'écran : validation, informations, waiver, paiement. La validation vérifie l'admissibilité : l'athlète saisit l'adresse à laquelle il a reçu son invitation, même si elle diffère de son compte Hustle Up, puis le code reçu. Les informations reprennent ce que le classement et les juges utilisent ensuite, catégorie et pays compris.</p>
+      <p>Le waiver est la décharge que chaque athlète devait accepter avant de payer : prise de connaissance des conditions, renonciation au droit de rétractation, et accord pour que ses coordonnées soient transmises à CrossFit® pour organiser sa participation. Chaque engagement a sa case, avec l'aperçu du document au-dessus, plutôt qu'une seule case qui vaudrait pour tout.</p>
+    </div>
+    <div>
+      <div class="gallery gallery--phones" style="--n:4">
+        <div class="gallery__item">
+          <img src="assets/images/crossfit-lcq/inscription-validation.webp" alt="Validation de l'admissibilité par adresse et code" loading="lazy">
+          <p class="gallery__caption">1 · Validation</p>
+          <p class="gallery__desc">L'adresse de l'invitation et le code reçu prouvent l'admissibilité.</p>
+        </div>
+        <div class="gallery__item">
+          <img src="assets/images/crossfit-lcq/inscription-registration.webp" alt="Vérification des informations de l'athlète" loading="lazy">
+          <p class="gallery__caption">2 · Informations</p>
+          <p class="gallery__desc">Les données dont le classement et les juges ont besoin.</p>
+        </div>
+        <div class="gallery__item">
+          <img src="assets/images/crossfit-lcq/inscription-waiver.webp" alt="Waiver avec aperçu du document et cases d'engagement" loading="lazy">
+          <p class="gallery__caption">3 · Waiver</p>
+          <p class="gallery__desc">Un engagement par case, le document en aperçu, avant le paiement.</p>
+        </div>
+        <div class="gallery__item">
+          <img src="assets/images/crossfit-lcq/inscription-paiement.webp" alt="Paiement de l'inscription via Stripe" loading="lazy">
+          <p class="gallery__caption">4 · Paiement</p>
+          <p class="gallery__desc">Le paiement de l'inscription, par Stripe, en fin de parcours.</p>
+        </div>
       </div>
     </div>
-  </div>
+    <div class="study__block">
+      <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
+      <p>Une compétition jugée à distance ne tient que si tout le monde lit le même classement de la même façon. Deux choses rendaient ça difficile.</p>
+      <p>D'abord, le classement de CrossFit® ne compte pas des performances mais des places. Sur chaque workout, le premier marque un point, le deuxième deux points, et ainsi de suite ; au général, celui qui a le moins de points mène. Un leaderboard qui mettrait en avant des temps ou des répétitions serait juste, et pourtant illisible pour qui connaît la règle.</p>
+      <p>Ensuite, la saisie. Un workout « for time » se termine soit avant la limite de temps, et l'athlète saisit son temps, soit à la limite, et il saisit alors le nombre de répétitions faites. S'y ajoutent des temps de départage intermédiaires (tie-break) et d'autres formats où l'on compte des tours et des répétitions. Les mêmes écrans devaient accueillir tous ces cas sans que l'athlète, seul devant son téléphone après l'effort, se trompe de champ.</p>
+    </div>
+    <div class="study__block">
+      <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
+      <p>Avant de dessiner, j'ai repris les formats des workouts de l'Open, de 24.1 à 25.3, pour lister les cas de score réels : temps, temps plus répétitions au time cap, tours plus répétitions, temps de départage. La saisie s'adapte ensuite au cas. Tant que le temps saisi reste sous la limite, seul le temps compte ; dès qu'il l'atteint, le temps se fige à la limite et un champ de répétitions apparaît, avec le total possible en regard.</p>
+    </div>
+    <div class="study__block">
+      <p>Côté juge, chaque performance arrive sous forme de carte : le workout, le score déclaré, la vidéo et une action de revue. Le juge regarde la vidéo, signale les erreurs comme un no rep, corrige le score, commente ou disqualifie. Côté athlète et côté public, la même carte dit ce qui s'est passé : score validé, modifié par un juge, ou disqualification, avec le commentaire du juge quand il y en a un. Le leaderboard affiche les places et les points, par workout et au général, avec la recherche par nom et des filtres par catégorie et par pays.</p>
+    </div>
+  </details>
 
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm mono-label--green" style="margin-bottom:14px;">LE PROBLÈME</div>
-    <p>Une compétition jugée à distance ne tient que si tout le monde lit le même classement de la même façon. Deux choses rendaient ça difficile.</p>
-    <p>D'abord, le classement de CrossFit® ne compte pas des performances mais des places. Sur chaque workout, le premier marque un point, le deuxième deux points, et ainsi de suite ; au général, celui qui a le moins de points mène. Un leaderboard qui mettrait en avant des temps ou des répétitions serait juste, et pourtant illisible pour qui connaît la règle.</p>
-    <p>Ensuite, la saisie. Un workout « for time » se termine soit avant la limite de temps, et l'athlète saisit son temps, soit à la limite, et il saisit alors le nombre de répétitions faites. S'y ajoutent des temps de départage intermédiaires (tie-break) et d'autres formats où l'on compte des tours et des répétitions. Les mêmes écrans devaient accueillir tous ces cas sans que l'athlète, seul devant son téléphone après l'effort, se trompe de champ.</p>
-  </div>
-
-  <div data-reveal class="study__block">
-    <div class="mono-label--sm" style="margin-bottom:14px;">CE QUE J'AI FAIT</div>
-    <p>Avant de dessiner, j'ai repris les formats des workouts de l'Open, de 24.1 à 25.3, pour lister les cas de score réels : temps, temps plus répétitions au time cap, tours plus répétitions, temps de départage. La saisie s'adapte ensuite au cas. Tant que le temps saisi reste sous la limite, seul le temps compte ; dès qu'il l'atteint, le temps se fige à la limite et un champ de répétitions apparaît, avec le total possible en regard.</p>
-  </div>
-
-  <div data-reveal style="margin:8px 0 44px;">
-    <div class="gallery">
+  <div data-reveal>
+    <div class="gallery gallery--phones is-wide" style="--n:5">
       <div class="gallery__item">
         <img src="assets/images/crossfit-lcq/saisie-sous-cap.webp" alt="Saisie d'un score terminé avant le time cap" loading="lazy">
         <p class="gallery__caption">Sous le time cap</p>
@@ -158,15 +162,6 @@
         <p class="gallery__caption">Au time cap</p>
         <p class="gallery__desc">Le temps se fige à la limite, les répétitions faites apparaissent face au total possible.</p>
       </div>
-    </div>
-  </div>
-
-  <div data-reveal class="study__block">
-    <p>Côté juge, chaque performance arrive sous forme de carte : le workout, le score déclaré, la vidéo et une action de revue. Le juge regarde la vidéo, signale les erreurs comme un no rep, corrige le score, commente ou disqualifie. Côté athlète et côté public, la même carte dit ce qui s'est passé : score validé, modifié par un juge, ou disqualification, avec le commentaire du juge quand il y en a un. Le leaderboard affiche les places et les points, par workout et au général, avec la recherche par nom et des filtres par catégorie et par pays.</p>
-  </div>
-
-  <div data-reveal style="margin:8px 0 44px;">
-    <div class="gallery">
       <div class="gallery__item">
         <img src="assets/images/crossfit-lcq/juge-revue.webp" alt="Revue d'un score par un juge" loading="lazy">
         <p class="gallery__caption">La revue du juge</p>
@@ -201,6 +196,7 @@
     <span class="study-next__label">PROJET SUIVANT · 06</span>
     <span style="display:flex; align-items:center; gap:14px;"><span class="study-next__title">ISYBUY &amp; IBAT · Plateforme d'achat SaaS</span><span class="study-next__arrow" style="color:var(--c-orange);">→</span></span>
   </a>
+
 </section>
 
 <!-- CTA CONTACT (fin d'étude) -->
@@ -212,6 +208,7 @@
     <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer-FR.pdf" data-cv download class="btn-cv">Télécharger le CV</a>
     <a href="https://www.linkedin.com/in/benjaminsaintsever/" class="study-cta__social">LinkedIn</a>
   </div>
+
 </section>
 </main>
 
@@ -249,6 +246,7 @@
   waitFor(function(){ return window.gsap&&window.ScrollTrigger; },function(){
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('[data-reveal]').forEach(function(el){
+      if(el.getBoundingClientRect().top<window.innerHeight) return;
       gsap.from(el,{y:40,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none none'}});
     });
   });

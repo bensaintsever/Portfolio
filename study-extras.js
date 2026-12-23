@@ -83,10 +83,10 @@
   // --- Token inspector : un composant vivant, 4 thèmes, mêmes tokens ---
   function setupTokenDemos() {
     var THEMES = {
-      'athlete-light': { bg: '#d7f24b', text: '#101014', surface: '#f4f4f2' },
-      'athlete-dark':  { bg: '#d7f24b', text: '#101014', surface: '#17171d' },
-      'owner':         { bg: '#6d5de8', text: '#ffffff', surface: '#17171d' },
-      'coach':         { bg: '#5b54f0', text: '#ffffff', surface: '#f4f4f6' }
+      'athlete-light': { bg: '#e2f266', text: '#111111', surface: '#f2f2f2' },
+      'athlete-dark':  { bg: '#e2f266', text: '#111111', surface: '#111111' },
+      'coach-light':   { bg: '#6151ed', text: '#ffffff', surface: '#f2f2f2' },
+      'owner-dark':    { bg: '#6151ed', text: '#ffffff', surface: '#111111' }
     };
     document.querySelectorAll('.tok-demo').forEach(function (demo) {
       function apply(name) {
@@ -175,14 +175,87 @@
     });
   }
 
+  // --- Agrandir une image : plein écran, défilement libre, flèches entre les images d'une même galerie ---
+  function setupZoom() {
+    var FR = document.documentElement.lang !== 'en', T = FR ? ['Agrandir', 'Fermer', 'Image précédente', 'Image suivante'] : ['Enlarge', 'Close', 'Previous image', 'Next image'];
+    var icon = function (d) { return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    var dlg = document.createElement('dialog');
+    if (!dlg.showModal) return;
+    dlg.className = 'zoom';
+    dlg.innerHTML = '<div class="zoom__bar"><p></p><button type="button" aria-label="' + T[2] + '">' + icon('M12 4l-6 6 6 6') + '</button><button type="button" aria-label="' + T[3] + '">' + icon('M8 4l6 6-6 6') + '</button><button type="button" aria-label="' + T[1] + '">' + icon('M5 5l10 10M15 5L5 15') + '</button></div><div class="zoom__view" tabindex="0"><img alt=""></div>';
+    var text = dlg.querySelector('p'), btn = dlg.querySelectorAll('button'), view = dlg.querySelector('.zoom__view'), big = view.querySelector('img'), group = [], at = 0;
+    function size() {
+      var w = big.naturalWidth, h = big.naturalHeight, vw = view.clientWidth, vh = view.clientHeight - 24;
+      if (!w) return;
+      // écran de téléphone : entier ; vue large sur petit écran : lisible, à faire glisser ; sinon toute la largeur
+      var full = w / h < 0.55 ? Math.min(vh * w / h, vw * 0.92) : vw < 760 && w > h ? Math.min(w, vh * 0.8 * w / h, vw * 2.4) : Math.min(w, vw * 0.94, w < h ? 900 : 1700);
+      if (w / h < 0.4) full = Math.min(w, vw * 0.92);
+      big.style.width = Math.round(full) + 'px';
+    }
+    function show(i) {
+      at = (i + group.length) % group.length;
+      var im = group[at], item = im.closest('.gallery__item'), cap = item && item.querySelector('.gallery__caption');
+      big.style.width = ''; big.alt = im.alt; big.src = im.currentSrc || im.src;
+      text.textContent = cap ? cap.textContent : im.alt;
+      view.scrollTo(0, 0); size();
+    }
+    function open(im) {
+      var g = im.closest('.gallery');
+      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img')) : [im];
+      btn[0].hidden = btn[1].hidden = group.length < 2;
+      dlg.showModal(); show(group.indexOf(im));
+      document.documentElement.style.overflow = 'hidden';
+    }
+    big.addEventListener('load', size);
+    btn[0].addEventListener('click', function () { show(at - 1); });
+    btn[1].addEventListener('click', function () { show(at + 1); });
+    btn[2].addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+    dlg.addEventListener('click', function (e) { if (e.target === view) dlg.close(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (group.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault(); show(at + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    window.addEventListener('resize', function () { if (dlg.open) size(); }, { passive: true });
+    document.body.appendChild(dlg);
+    document.querySelectorAll('.study__image > img, .gallery__item > img').forEach(function (im) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'zoom-btn'; b.innerHTML = icon('M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
+      b.setAttribute('aria-label', T[0] + ' : ' + im.alt);
+      if (im.closest('.gallery__item')) { // le bouton se cale sur l'image, pas sur sa légende
+        var shot = document.createElement('span');
+        shot.className = 'shot'; im.before(shot); shot.appendChild(im);
+      }
+      im.parentNode.classList.add('has-zoom');
+      im.after(b);
+      im.addEventListener('click', function () { b.focus(); open(im); });
+      b.addEventListener('click', function () { open(im); });
+    });
+  }
+
+  // --- Détail replié : la page change de hauteur, les révélations se recalent ---
+  document.addEventListener('toggle', function (e) {
+    if (e.target.matches && e.target.matches('.more') && window.ScrollTrigger) window.ScrollTrigger.refresh();
+  }, true);
+
   document.addEventListener('DOMContentLoaded', function () {
     document.body.appendChild(bar);
+    setupZoom();
     setupSpy();
     setupSpecFigures();
     setupTokenDemos();
     setupCuts();
     update();
   });
+  // Lien direct vers une étude (…#dashboard) : le défilement du navigateur est parfois coupé
+  // pendant le chargement. On se replace une fois la page prête, sauf si le visiteur a déjà bougé.
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { passive: true, once: true }); });
+  window.addEventListener('load', function () {
+    var to = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (to) [60, 600].forEach(function (t) { setTimeout(function () { if (!moved) to.scrollIntoView({ behavior: 'instant' }); }, t); });
+  });
+
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', update, { passive: true });
 })();

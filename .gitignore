@@ -1,1 +1,10 @@
 .DS_Store
+
+# Les CV ciblés (un par candidature) ne vont jamais dans ce dépôt public.
+# Seuls les deux CV généraux proposés sur le site sont versionnés.
+assets/cv/*
+!assets/cv/CV-Benjamin-Saint-Sever-Product-Designer.pdf
+!assets/cv/CV-Benjamin-Saint-Sever-Product-Designer-FR.pdf
+!assets/cv/cv-benjamin-saint-sever.html
+!assets/cv/cv-benjamin-saint-sever-fr.html
+!assets/cv/portrait-cv.jpg

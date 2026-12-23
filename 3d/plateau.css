@@ -61,8 +61,9 @@
   .pl__act .pl__btn { flex: 1; padding: 14px 8px; }
 }
 
-/* --- La box, ce matin (étude Hustle Up) --- */
+/* --- La box, ce matin (étude Hustle Up, et accueil) --- */
 .pl--box { --pl: #7b61ff; height: clamp(580px, 76vh, 740px); }
+.pl--home { left: 0; width: 100%; height: clamp(540px, 70vh, 680px); margin: 0; transform: none; border-width: 1px 0; border-radius: 0; }
 .pl--box .pl__say { max-width: 490px; text-wrap: balance; }
 .box__tag { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; padding: 9px 14px 10px; border: 1px solid var(--tag); border-radius: 14px; background: rgba(14,14,20,.94); color: var(--c-text); font: 400 13px/1.25 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; --tag: #a18eff; }
 .box__tag[data-kind="gone"] { --tag: #ffab5c; }

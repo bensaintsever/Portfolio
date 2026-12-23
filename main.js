@@ -3,7 +3,7 @@
    - Email reveal (anti-spam, with a safe no-JS fallback href)
    - Mobile nav toggle
    - Kinetic hero letters + ambient light + custom cursor ring
-   - GSAP intro timeline + scroll reveals
+   - Scroll reveals (GSAP) ; the hero intro is pure CSS
    ============================================================ */
 (function () {
   // --- Email reveal ---
@@ -82,7 +82,7 @@
     if (a && cursor) { cursor.style.width = '28px'; cursor.style.height = '28px'; cursor.style.background = 'transparent'; }
   });
 
-  // --- GSAP intro + scroll reveals ---
+  // --- Scroll reveals ---
   function waitFor(cond, cb) {
     if (cond()) { cb(); return; }
     var n = 0;
@@ -96,12 +96,8 @@
     var gsap = window.gsap;
     gsap.registerPlugin(window.ScrollTrigger);
 
-    var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('#hero-label', { y: 20, opacity: 0, duration: .8 })
-      .from('#kname [data-kl]', { y: 60, opacity: 0, duration: .7, stagger: 0.02 }, '-=.4')
-      .from('#hero-tag', { y: 24, opacity: 0, duration: .8 }, '-=.5');
-
     gsap.utils.toArray('[data-reveal]').forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return; // déjà à l'écran : on ne le masque pas
       gsap.from(el, {
         y: 40, opacity: 0, duration: 1, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' }

@@ -42,5 +42,6 @@ Un serveur local est nécessaire (plutôt qu'ouvrir les fichiers directement) po
 
 - Animations via GSAP + ScrollTrigger (CDN), avec repli propre : le contenu reste visible si le CDN est bloqué, et `prefers-reduced-motion` est respecté.
 - Scènes 3D en Three.js, modélisées par code et chargées après le contenu. `3d/three.min.js` est un sous-ensemble compilé une fois (commande dans `3d/src/three-entry.mjs`) ; le site reste sans build. Sur petit écran, sans WebGL ou si les animations sont réduites, le hero affiche une image fixe.
+- Cache : GitHub Pages garde chaque fichier dix minutes, séparément. Chaque CSS et JS est donc appelé avec une empreinte de son contenu (`?v=…`, et une import map pour les modules des scènes), pour qu'une page à jour ne se retrouve jamais avec d'anciens styles. Après avoir modifié un CSS ou un JS, lancer `python3 outils/versions.py` avant de committer (`--verifier` pour seulement contrôler).
 - Images en WebP, chargées en `loading="lazy"`, ratios réservés en CSS pour éviter les sauts de mise en page.
 - L'adresse email est assemblée en JavaScript (anti-spam), avec un lien LinkedIn en repli sans JS.

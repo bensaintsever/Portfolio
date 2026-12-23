@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=f84ec458">
   <script>
     (function() {
       try {
@@ -61,14 +61,15 @@
     })();
   </script>
   <!-- 3D -->
-  <link rel="stylesheet" href="3d/3d.css">
-  <link rel="stylesheet" href="3d/plateau.css">
+  <link rel="stylesheet" href="3d/3d.css?v=a3f7b068">
+  <link rel="stylesheet" href="3d/plateau.css?v=cbc740df">
   <script>
     // Posé avant le premier rendu : la hauteur du hero est réservée tout de suite, rien ne saute ensuite.
     if (matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('x3d-on');
   </script>
   <!-- /3D -->
-  <script src="ptr-head-guard.js"></script>
+  <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=7708c8fc","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=dbf429f1","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
+  <script src="ptr-head-guard.js?v=26a88ed9"></script>
 </head>
 
 <body>
@@ -222,6 +223,7 @@
         <p>Une plateforme sport pour trois publics&nbsp;: athlètes, coachs et gérants de salle. Ici, la journée d'un gérant&nbsp;: qui accueillir, qui relancer.</p>
       </div>
       <!-- 3D : la box, ce matin -->
+      <div class="stage">
       <div class="pl pl--box pl--home" data-box>
         <img class="pl__poster" src="3d/la-box.webp" alt="Une salle de sport miniature dans la pénombre : deux faisceaux éclairent une nouvelle venue et la silhouette d'une athlète absente." width="1240" height="700" loading="lazy">
         <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
@@ -236,9 +238,15 @@
           <li><button type="button" class="box__slot" data-box-slot aria-label="17 h 30, 10 athlètes"><b>17 h 30</b><span><span data-box-n>10</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"><i class="box__dot is-trial" data-box-dot></i></span></button></li>
           <li><button type="button" class="box__slot" data-box-slot aria-label="18 h 30, 10 athlètes"><b>18 h 30</b><span><span data-box-n>10</span> <em>athlètes</em></span><span class="box__dots" aria-hidden="true"></span></button></li>
         </ol>
+        <div class="box__beam" data-box-beam aria-hidden="true"></div>
+      </div>
+      <a class="real" href="hustle-up.html#dashboard">
+        <img src="assets/images/vignettes/dashboard-apercu.webp" alt="Le dashboard gérant de Hustle Up : planning du jour, séances d'essai et drop-in de la semaine" width="1320" height="462" loading="lazy">
+        <span class="real__bar"><b>Le dashboard que j'ai conçu</b><span>Lire l'étude <i aria-hidden="true">→</i></span></span>
+      </a>
       </div>
       <!-- /3D -->
-      <p class="project-featured__note"><span>Salle et athlètes imaginaires</span><a href="hustle-up.html#dashboard">Lire l'étude du dashboard <span aria-hidden="true">→</span></a></p>
+      <p class="project-featured__note"><span>La salle est imaginaire, pas le dashboard.</span></p>
       <div class="tiles">
         <a href="hustle-up.html#ia" class="tile">
           <img src="assets/images/vignettes/ia.webp" alt="" width="480" height="300" loading="lazy">
@@ -425,9 +433,9 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="main.js" defer></script>
-  <script src="transition.js" defer></script>
-  <script type="module" src="3d/boot.js"></script>
+  <script src="main.js?v=c6084521" defer></script>
+  <script src="transition.js?v=e934a511" defer></script>
+  <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 </body>
 
 </html>

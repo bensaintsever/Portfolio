@@ -690,11 +690,11 @@ body:has(.subnav) .nav {
   font-weight: 600;
   letter-spacing: -.03em;
   line-height: 1.04;
-  max-width: 880px;
+  max-width: 1120px;
 }
 .method__title { text-wrap: balance; }
+.method__title > span { display: block; } /* une ligne par idée */
 .method__title em { color: var(--c-accent-light); font-style: normal; }
-@media (min-width: 1000px) { .method__title em { white-space: nowrap; } }
 
 /* --- ABOUT --- */
 .about-grid {
@@ -850,6 +850,7 @@ body:has(.subnav) .nav {
   border-color: var(--c-text-dimmer);
 }
 .study__header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+.study__title, .study__subtitle, .arbitrage__title, .study-cta__title, .study h3 { text-wrap: balance; }
 .study__title {
   margin: 0 0 18px;
   font-size: clamp(30px, 5vw, 58px);
@@ -895,6 +896,32 @@ body:has(.subnav) .nav {
   width: 100%; height: 100%;
   object-fit: contain;
 }
+/* IBAT Achat : quatre téléphones posés sur l'image fixe, qui reste dessous pour l'agrandissement */
+.flot { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: #f9d9d5 url(assets/images/ibat-achat/parcours-fond.svg) center / cover; }
+.has-flot picture img { opacity: 0; }
+.flot__tel {
+  position: absolute; width: 29.93%;
+  left: calc(-1.55% + var(--i) * 24.25%); top: var(--haut);
+  opacity: 0; transform: translateY(22%) rotate(var(--penche)) scale(.92);
+  transition: opacity .6s ease-out, transform 1.2s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(.15s + var(--i) * .38s);
+}
+.flot__tel { --haut: 4.23%; --penche: -5deg; --berce: -.7deg; }
+.flot__tel:nth-child(even) { --haut: 11.43%; --penche: 5deg; --berce: .7deg; }
+.flot__tel img { display: block; height: auto; animation: flotte 5.6s ease-in-out calc(1.5s + var(--i) * .38s) infinite; }
+.flot__tel:nth-child(2) img { animation-duration: 6.8s; }
+.flot__tel:nth-child(3) img { animation-duration: 6.2s; }
+.flot__tel:nth-child(4) img { animation-duration: 7.4s; }
+.flot.is-on .flot__tel { opacity: 1; transform: none; }
+.flot:not(.is-on) img, .flot.is-still img { animation-play-state: paused; }
+@keyframes flotte { 50% { transform: translateY(-2.6%) rotate(var(--berce)); } }
+@media (max-width: 860px) {
+  .flot__tel { width: 58.9%; left: -3.45%; --haut: 6.35%; }
+  .flot__tel:nth-child(even) { left: 44.55%; --haut: 9.85%; }
+  .flot__tel:nth-child(3) { --haut: 52.6%; }
+  .flot__tel:nth-child(4) { --haut: 56.1%; }
+}
+@media (prefers-reduced-motion: reduce) { .flot, .flot-btn { display: none; } .has-flot picture img { opacity: 1; } }
 .study__image-label {
   position: absolute;
   top: 14px; left: 14px;
@@ -1027,6 +1054,8 @@ body:has(.subnav) .nav {
 .zoom-btn { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: rgba(14,14,20,.82); color: #fff; cursor: pointer; transition: background .2s; }
 .shot { position: relative; display: block; }
 .gallery .zoom-btn { top: auto; bottom: 10px; right: 10px; }
+.zoom-btn.flot-btn { right: 60px; }
+.zoom-btn[hidden] { display: none; }
 .zoom-btn svg { width: 18px; height: 18px; }
 .zoom-btn:hover { background: var(--c-accent); }
 .zoom-btn:focus-visible, .zoom button:focus-visible { outline: 2px solid var(--c-accent-light); outline-offset: 2px; }

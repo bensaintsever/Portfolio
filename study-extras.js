@@ -234,6 +234,43 @@
     });
   }
 
+  // --- IBAT Achat : les quatre téléphones arrivent dans l'ordre du parcours, puis flottent ---
+  // L'image fixe reste dans la page : elle sert sans animation, en cas d'échec et pour l'agrandissement.
+  function setupFlot() {
+    var fig = document.querySelector('[data-flot]');
+    if (!fig || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var FR = document.documentElement.lang !== 'en', T = FR ? ['Mettre l\'animation en pause', 'Reprendre l\'animation'] : ['Pause the animation', 'Resume the animation'];
+    var layer = document.createElement('div'), btn = document.createElement('button'), ready = false, seen = false, held = false;
+    layer.className = 'flot'; layer.setAttribute('aria-hidden', 'true');
+    var tels = fig.dataset.flot.split(' ').map(function (n, i) {
+      var t = document.createElement('div'), im = new Image(741, 1326);
+      t.className = 'flot__tel'; t.style.setProperty('--i', i);
+      im.alt = ''; im.dataset.src = 'assets/images/ibat-achat/parcours-' + n + '.webp';
+      t.appendChild(im); layer.appendChild(t); return im;
+    });
+    btn.type = 'button'; btn.className = 'zoom-btn flot-btn'; btn.hidden = true;
+    function label() {
+      btn.setAttribute('aria-label', T[held ? 1 : 0]);
+      btn.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="' + (held ? 'M7 4.5v11l8.5-5.5z' : 'M6 4.5h2.8v11H6zM11.2 4.5H14v11h-2.8z') + '"/></svg>';
+    }
+    function run() { layer.classList.toggle('is-still', held || !seen); }
+    function start() { if (ready && seen) { layer.classList.add('is-on'); btn.hidden = false; } }
+    function giveUp() { if (!ready) { fig.classList.remove('has-flot'); layer.remove(); btn.remove(); near.disconnect(); view.disconnect(); } }
+    btn.addEventListener('click', function () { held = !held; label(); run(); });
+    label(); run();
+    fig.querySelector('picture').after(layer); fig.appendChild(btn);
+    fig.classList.add('has-flot');
+    var near = new IntersectionObserver(function (es) { // chargés à l'approche seulement
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      near.disconnect();
+      var late = setTimeout(giveUp, 8000);
+      Promise.all(tels.map(function (im) { im.src = im.dataset.src; return im.decode(); }))
+        .then(function () { clearTimeout(late); ready = true; start(); }, giveUp);
+    }, { rootMargin: '700px 0px' });
+    var view = new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; start(); run(); }, { threshold: 0.3 });
+    near.observe(fig); view.observe(fig);
+  }
+
   // --- Détail replié : la page change de hauteur, les révélations se recalent ---
   document.addEventListener('toggle', function (e) {
     if (e.target.matches && e.target.matches('.more') && window.ScrollTrigger) window.ScrollTrigger.refresh();
@@ -242,6 +279,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     document.body.appendChild(bar);
     setupZoom();
+    setupFlot();
     setupSpy();
     setupSpecFigures();
     setupTokenDemos();

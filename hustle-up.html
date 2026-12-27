@@ -26,9 +26,9 @@
 
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=ac0c757e">
+<link rel="stylesheet" href="styles.css?v=3d0bb375">
 <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
-<script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=3033d614","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=7aadb8c4","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
+<script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=5b4db08d","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=3033d614","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=7aadb8c4","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
 <script src="ptr-head-guard.js?v=26a88ed9"></script>
 </head>
 <body>
@@ -106,7 +106,7 @@
 
   <h2 data-reveal class="study__title">Concevoir avec l'IA</h2>
 
-  <p data-reveal class="study__subtitle">Greffer un workflow de génération de maquettes sur le design system, sans lâcher la main.</p>
+  <p data-reveal class="study__subtitle">Greffer un&nbsp;workflow de&nbsp;génération de&nbsp;maquettes sur&nbsp;le&nbsp;design system, sans&nbsp;lâcher la&nbsp;main.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
@@ -175,7 +175,7 @@
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
-    <h3 class="arbitrage__title">Ancrer la génération sur le design system plutôt que de prompter à vide</h3>
+    <h3 class="arbitrage__title">Ancrer la&nbsp;génération sur&nbsp;le&nbsp;design system plutôt que&nbsp;de&nbsp;prompter à&nbsp;vide</h3>
     <p>Le réflexe courant, c'est de décrire un écran à l'IA et d'espérer un bon résultat. Le souci : il est déconnecté du système, il faut tout reprendre, et le gain de vitesse disparaît. J'ai fait le choix inverse : m'appuyer sur le DS déjà construit pour que l'IA génère <em>dedans, pas à côté</em>. Ce n'est possible que parce que le socle existait et était structuré en profondeur.</p>
     <p>Le second parti pris, c'est la place du designer. L'IA n'est pas un substitut, c'est un exécutant rapide : le jugement (qu'est-ce qui est juste pour l'utilisateur, qu'est-ce qu'on garde) reste côté designer.</p>
   </div>
@@ -196,7 +196,7 @@
 
   <h2 data-reveal class="study__title">Design system Hustle Up</h2>
 
-  <p data-reveal class="study__subtitle">Mettre en système un existant disparate pour tenir trois publics et plusieurs thèmes, sans le dupliquer.</p>
+  <p data-reveal class="study__subtitle">Mettre en&nbsp;système un&nbsp;existant disparate pour&nbsp;tenir trois publics et&nbsp;plusieurs thèmes, sans&nbsp;le&nbsp;dupliquer.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
@@ -289,7 +289,7 @@
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
-    <h3 class="arbitrage__title">Une couche sémantique de tokens plutôt que des couleurs directes</h3>
+    <h3 class="arbitrage__title">Une&nbsp;couche sémantique de&nbsp;tokens plutôt que&nbsp;des&nbsp;couleurs directes</h3>
     <p>Le choix simple aurait été d'attribuer des couleurs directement aux composants, thème par thème. Ça marche au début, et ça devient ingérable dès qu'on ajoute un public ou un mode sombre. J'ai inséré une couche sémantique entre les couleurs globales et les composants : un bouton ne dit pas « je suis violet », il dit <em>« j'utilise la couleur interactive primaire »</em>, et c'est le thème qui décide.</p>
     <p>Ce niveau d'indirection coûte plus de travail en amont, mais c'est exactement ce qui rend le système multi-public tenable, et ce qui a rendu possible le branchement d'un workflow assisté par IA.</p>
   </div>
@@ -339,9 +339,9 @@
     <span class="mono-label">HUSTLE UP</span>
   </div>
 
-  <h2 data-reveal class="study__title">Redesign du header de programmation</h2>
+  <h2 data-reveal class="study__title">Redesign du&nbsp;header de&nbsp;programmation</h2>
 
-  <p data-reveal class="study__subtitle">Remettre la lecture d'une page dense dans le bon sens.</p>
+  <p data-reveal class="study__subtitle">Remettre la&nbsp;lecture d'une page dense dans&nbsp;le&nbsp;bon sens.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
@@ -387,7 +387,7 @@
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
-    <h3 class="arbitrage__title">Faire suivre au header le sens de lecture de la page</h3>
+    <h3 class="arbitrage__title">Faire suivre au&nbsp;header le&nbsp;sens de&nbsp;lecture de&nbsp;la&nbsp;page</h3>
     <p>Sur une page dense, un header n'est pas une barre d'outils à remplir, c'est <em>ce qui donne le point d'entrée du regard</em>. Le titre du programme revient là où l'œil se pose d'abord, la zone contrastée cesse d'interrompre la lecture, et choisir comment on voit la semaine devient une seule logique au lieu de deux. Il doit suivre le sens de lecture, pas le contrarier.</p>
   </div>
 
@@ -407,7 +407,7 @@
 
   <h2 data-reveal class="study__title">Dashboard gym owner</h2>
 
-  <p data-reveal class="study__subtitle">Centraliser le pilotage quotidien d'une salle, avec des accès adaptés à chaque rôle.</p>
+  <p data-reveal class="study__subtitle">Centraliser le&nbsp;pilotage quotidien d'une salle, avec des&nbsp;accès adaptés à&nbsp;chaque&nbsp;rôle.</p>
 
   <div class="tldr">
     <span class="tldr__label">TL;DR</span>
@@ -478,14 +478,14 @@
     </div>
     <div class="study__block">
       <div class="mono-label--sm" style="margin-bottom:14px;">EN COMPLÉMENT</div>
-      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Des accès adaptés au rôle</h3>
+      <h3 style="margin:0 0 14px; font-size:20px; font-weight:600;">Des&nbsp;accès adaptés au&nbsp;rôle</h3>
       <p>Une même salle, plusieurs droits de regard. Plutôt que de multiplier les écrans, la même vue se module selon le rôle : le coach retrouve la même structure avec les blocs financiers en moins, réagencés pour rester lisibles. Chacun voit ce qui le concerne, l'information sensible reste cadrée par les droits.</p>
     </div>
   </details>
 
   <div data-reveal class="arbitrage">
     <div class="mono-label--sm" style="margin-bottom:18px;">L'ARBITRAGE QUE J'AI TRANCHÉ</div>
-    <h3 class="arbitrage__title">Une vue de pilotage, pas un tableau de bord exhaustif</h3>
+    <h3 class="arbitrage__title">Une&nbsp;vue de&nbsp;pilotage, pas&nbsp;un&nbsp;tableau de&nbsp;bord exhaustif</h3>
     <p>La tentation, sur un dashboard, c'est de tout mettre (chaque athlète, chaque transaction) parce que tout existe déjà. J'ai tranché dans l'autre sens : le dashboard ne montre que ce qui aide à <em>décider</em>. Chaque bloc est une porte d'entrée vers un détail, pas le détail lui-même : on voit le churn et les quelques athlètes à relancer, un lien mène à la liste complète.</p>
     <p>Sur une interface de pilotage, la valeur n'est pas dans la quantité affichée mais dans la décision qu'elle déclenche. Le détail doit rester à un clic, pas sous les yeux.</p>
   </div>
@@ -506,7 +506,7 @@
 <!-- CTA CONTACT (fin d'étude) -->
 <section class="study study-cta">
   <div data-reveal class="mono-label" style="margin-bottom:22px;">CONTACT</div>
-  <h2 data-reveal class="study-cta__title">Un poste, un projet ?<br>Parlons-en<span class="dot">.</span></h2>
+  <h2 data-reveal class="study-cta__title">Un&nbsp;poste, un&nbsp;projet ?<br>Parlons-en<span class="dot">.</span></h2>
   <a id="mail" href="https://www.linkedin.com/in/benjaminsaintsever/" data-reveal class="contact__mail"><span id="mailtext">écrivez-moi</span> <span style="color:var(--c-accent-light);">→</span></a>
   <div data-reveal class="study-cta__actions">
     <a href="assets/cv/CV-Benjamin-Saint-Sever-Product-Designer-FR.pdf" data-cv download class="btn-cv">Télécharger le CV</a>
@@ -557,7 +557,7 @@
 })();
 </script>
 <script src="transition.js?v=e934a511" defer></script>
-<script src="study-extras.js?v=4734c638" defer></script>
+<script src="study-extras.js?v=27fb7d55" defer></script>
 <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 </body>
 </html>

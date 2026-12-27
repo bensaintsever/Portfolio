@@ -70,6 +70,8 @@ class Layer {
     }
     return this;
   }
+  /* Pièce posée au ras d'une autre : elle dépasse d'un cheveu, sinon les deux flancs partagent le même plan et grésillent */
+  trim(role, x, y, w, h, r, height, lift) { const e = 0.014; return this.box(role, x - e, y - e, w + e * 2, h + e * 2, r + e, height, lift); }
   disc(role, cx, cy, r, height, lift) { return this.box(role, cx - r, cy - r, r * 2, r * 2, r, height, lift); }
   text(role, str, x, y, size, { lift = 0, align = 'left', variant, ...font } = {}) {
     const g = this.atlas.plane(str, size, font), w = g.userData.w;
@@ -177,7 +179,7 @@ function tokens(L) {
 
 function components(L) {
   // carte de séance
-  L.box('orangeBg', 0.55, 0.55, 4.5, 2.35, 0.22, 0.16).box('orange', 0.55, 0.55, 0.2, 2.35, 0.09, 0.24);
+  L.box('orangeBg', 0.55, 0.55, 4.5, 2.35, 0.22, 0.16).trim('orange', 0.55, 0.55, 0.2, 2.35, 0.09, 0.24);
   L.text('orange', '12:15 - 13:00', 1.05, 1.05, 0.36, { lift: 0.16 }).text('text', 'WOD', 1.05, 1.65, 0.46, { lift: 0.16, weight: 600 });
   L.text('muted', 'Sandra Graham', 1.05, 2.3, 0.34, { lift: 0.16 });
   // sélecteur segmenté
@@ -212,7 +214,7 @@ function screen(L) {
   L.box('panel', 1.35, 1.2, 4.35, 3.3, 0.26, 0.1).text('text', 'Daily schedule', 1.62, 1.55, 0.29, { lift: 0.1, weight: 600 });
   [['orange', 'orange'], ['orange', 'blue'], ['violet', 'orange'], ['violet', 'violet']].forEach((row, r) => row.forEach((c, i) => {
     const x = 1.55 + i * 2.02, y = 1.86 + r * 0.63;
-    L.box(c + 'Bg', x, y, 1.92, 0.54, 0.07, 0.07, 0.09).box(c, x, y, 0.08, 0.54, 0.03, 0.12, 0.09);
+    L.box(c + 'Bg', x, y, 1.92, 0.54, 0.07, 0.07, 0.09).trim(c, x, y, 0.08, 0.54, 0.03, 0.12, 0.09);
     L.text(c, ['12:15', '13:00', '17:30', '18:30'][r], x + 0.17, y + 0.17, 0.17, { lift: 0.16 }).text('text', r > 1 ? 'WOD RX' : 'WOD', x + 0.17, y + 0.38, 0.17, { lift: 0.16 });
     L.box('muted', x + 1.42, y + 0.23, 0.34, 0.06, 0.03, 0.02, 0.16);
   }));
@@ -225,8 +227,8 @@ function screen(L) {
   });
   // KPI : la barre où aboutit le fil
   L.box('panel', 1.35, 4.7, 4.35, 2.25, 0.26, 0.1).text('text', 'KPI', 1.62, 4.98, 0.29, { lift: 0.1, weight: 600 });
-  L.box('track', 1.62, 5.6, 3.8, 0.34, 0.17, 0.05, 0.08).box('primary', 1.62, 5.6, 2.35, 0.34, 0.17, 0.26, 0.08);
-  L.box('track', 1.62, 6.3, 3.8, 0.34, 0.17, 0.05, 0.08).box('faded', 1.62, 6.3, 3.55, 0.34, 0.17, 0.16, 0.08);
+  L.box('track', 1.62, 5.6, 3.8, 0.34, 0.17, 0.05, 0.08).trim('primary', 1.62, 5.6, 2.35, 0.34, 0.17, 0.26, 0.08);
+  L.box('track', 1.62, 6.3, 3.8, 0.34, 0.17, 0.05, 0.08).trim('faded', 1.62, 6.3, 3.55, 0.34, 0.17, 0.16, 0.08);
   // essais et drop-in
   L.box('panel', 5.9, 4.7, 3.85, 2.25, 0.26, 0.1).text('text', 'Trial & drop in', 6.17, 5.05, 0.29, { lift: 0.1, weight: 600 });
   ['1111 11 ', ' 11 11  '].forEach((s, r) => { for (let i = 0; i < 7; i++) {

@@ -35,7 +35,7 @@
   document.querySelectorAll('[data-duel]').forEach(function (el) {
     var items = [].map.call(el.querySelectorAll('.duel__list li'), function (li) {
       var t = function (s) { return li.querySelector(s).textContent.trim(); }, no = t('s'), yes = t('b'), a = li.dataset.mine === 'a';
-      return { q: t('h3'), a: [li.dataset.a, a ? yes : no], b: [li.dataset.b, a ? no : yes], mine: li.dataset.mine, tone: li.dataset.tone, who: li.dataset.who === 'we' ? W.we : W.me, yes: yes, why: t('.duel__why'), to: li.querySelector('a').getAttribute('href'), name: li.dataset.name };
+      return { q: li.querySelector('h3').innerHTML, a: [li.dataset.a, a ? yes : no], b: [li.dataset.b, a ? no : yes], mine: li.dataset.mine, tone: li.dataset.tone, who: li.dataset.who === 'we' ? W.we : W.me, yes: yes, why: t('.duel__why'), to: li.querySelector('a').getAttribute('href'), name: li.dataset.name };
     });
     var game = document.createElement('div');
     game.innerHTML = '<div class="duel__top"><h3 class="duel__q" id="duel-q"></h3><ol class="duel__dots" aria-hidden="true">' + items.map(function () { return '<li></li>'; }).join('') + '</ol></div>'
@@ -49,7 +49,7 @@
     function dot() { dots.forEach(function (o, i) { o.className = i < at ? 'is-done' : i === at ? 'is-now' : ''; }); }
     function draw() {
       var d = items[at]; el.classList.remove('is-cut'); el.dataset.mine = d.mine; el.style.setProperty('--mine', d.tone);
-      q.textContent = d.q; tell('', W.pick); next.hidden = link.hidden = sum.hidden = true; dot();
+      q.innerHTML = d.q; tell('', W.pick); next.hidden = link.hidden = sum.hidden = true; dot();
       ['a', 'b'].forEach(function (k) { side[k].hidden = false; side[k].removeAttribute('aria-disabled'); side[k].querySelector('.duel__pic').innerHTML = svg(d[k][0]); side[k].querySelector('.duel__name').textContent = d[k][1]; });
     }
     function choose(k) {

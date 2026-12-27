@@ -200,8 +200,8 @@
       view.scrollTo(0, 0); size();
     }
     function open(im) {
-      var g = im.closest('.gallery');
-      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img')) : [im];
+      var g = im.closest('.gallery, .parcours');
+      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img, .parcours__tel img')) : [im];
       btn[0].hidden = btn[1].hidden = group.length < 2;
       dlg.showModal(); show(group.indexOf(im));
       document.documentElement.style.overflow = 'hidden';
@@ -232,6 +232,52 @@
       im.addEventListener('click', function () { b.focus(); open(im); });
       b.addEventListener('click', function () { open(im); });
     });
+    document.querySelectorAll('.parcours').forEach(function (fig) { // un seul bouton : il ouvre le téléphone le plus proche du milieu de l'écran
+      var ims = [].slice.call(fig.querySelectorAll('.parcours__tel img')), b = document.createElement('button');
+      var loin = function (im) { var r = im.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+      b.type = 'button'; b.className = 'zoom-btn'; b.innerHTML = icon('M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
+      b.setAttribute('aria-label', FR ? 'Agrandir les écrans' : 'Enlarge the screens');
+      barre(fig).appendChild(b);
+      b.addEventListener('click', function () { open(ims.slice().sort(function (x, y) { return loin(x) - loin(y); })[0]); });
+      ims.forEach(function (im) { im.addEventListener('click', function () { b.focus({ preventScroll: true }); open(im); }); });
+    });
+  }
+
+  // --- IBAT Achat : les téléphones arrivent un par un en descendant la page, puis flottent ---
+  // Sans script ou sans animation, la même composition s'affiche, immobile.
+  function setupParcours() {
+    var fig = document.querySelector('[data-parcours]');
+    if (!fig || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var FR = document.documentElement.lang !== 'en', T = FR ? ['Mettre l\'animation en pause', 'Reprendre l\'animation'] : ['Pause the animation', 'Resume the animation'];
+    var btn = document.createElement('button'), held = false;
+    btn.type = 'button'; btn.className = 'zoom-btn';
+    function label() {
+      btn.setAttribute('aria-label', T[held ? 1 : 0]);
+      btn.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="' + (held ? 'M7 4.5v11l8.5-5.5z' : 'M6 4.5h2.8v11H6zM11.2 4.5H14v11h-2.8z') + '"/></svg>';
+      fig.classList.toggle('is-still', held);
+    }
+    btn.addEventListener('click', function () { held = !held; label(); });
+    label();
+    barre(fig).prepend(btn);
+    fig.classList.add('is-anime');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var pas = e.target.parentNode, im = e.target.querySelector('img');
+        pas.classList.toggle('is-off', !e.isIntersecting); // rien ne tourne hors de l'écran
+        if (e.intersectionRatio < 0.3 || pas.dataset.vu) return;
+        pas.dataset.vu = '1';
+        var go = function () { pas.classList.add('is-in'); };
+        im.decode ? im.decode().then(go, go) : go();
+        setTimeout(go, 2500); // image lente : on montre quand même l'étape
+      });
+    }, { threshold: [0, 0.3] });
+    fig.querySelectorAll('.parcours__tel').forEach(function (t) { io.observe(t); });
+  }
+  // Boutons du parcours : ils suivent la lecture en haut du cadre
+  function barre(fig) {
+    var b = fig.querySelector('.parcours__cmd');
+    if (!b) { b = document.createElement('div'); b.className = 'parcours__cmd'; fig.prepend(b); }
+    return b;
   }
 
   // --- Détail replié : la page change de hauteur, les révélations se recalent ---
@@ -242,6 +288,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     document.body.appendChild(bar);
     setupZoom();
+    setupParcours();
     setupSpy();
     setupSpecFigures();
     setupTokenDemos();

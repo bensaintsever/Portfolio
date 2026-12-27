@@ -28,6 +28,7 @@
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=c27b9574">
 <!-- 3D -->
+<link rel="stylesheet" href="visuels.css?v=e5c296c0">
 <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
 <!-- /3D -->
 <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=5b4db08d","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=3033d614","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=7aadb8c4","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
@@ -124,12 +125,18 @@
     <div class="study__meta-item"><label>Construit</label><span>Le design system de règles génériques, la navigation refondue</span></div>
   </div>
 
-  <div data-reveal class="study__image" style="aspect-ratio:16/10;">
-    <img src="assets/images/ibat-web/isybuy-accueil-dashboard.webp" alt="Écran d'accueil de la plateforme ISYBUY" style="object-fit:contain; background:#f4f4f2;" loading="lazy">
-    <span class="study__image-label">ACCUEIL ISYBUY</span>
-  </div>
-
-  <p data-reveal class="study__caption">L'accueil ISYBUY, la plateforme d'achat déclinée pour l'entreprise.</p>
+  <figure data-reveal style="margin:0 0 56px;">
+    <div class="marque" data-marque>
+      <div class="marque__ecran"><img class="is-on" src="assets/images/ibat-web/isybuy-marque-a.webp" width="2000" height="1250" alt="Écran d'accueil de la plateforme, marque ISYBUY" loading="lazy"></div>
+      <div class="marque__choix" role="group" aria-label="Changer de marque" hidden>
+        <button type="button" aria-pressed="true" style="--p:#0b7f7c">ISYBUY</button>
+        <button type="button" aria-pressed="false" style="--p:#2a5bd7" data-img="assets/images/ibat-web/isybuy-marque-b.webp" data-alt="Écran d'accueil de la plateforme, marque B">Marque B</button>
+        <button type="button" aria-pressed="false" style="--p:#7a45e0" data-img="assets/images/ibat-web/isybuy-marque-c.webp" data-alt="Écran d'accueil de la plateforme, marque C">Marque C</button>
+        <button type="button" aria-pressed="false" style="--p:#d96a12" data-img="assets/images/ibat-web/isybuy-marque-d.webp" data-alt="Écran d'accueil de la plateforme, marque D">Marque D</button>
+      </div>
+    </div>
+    <figcaption class="study__caption">L'accueil ISYBUY. Changez de marque&nbsp;: l'interface reste la même, seule l'identité change. Les marques B, C et D sont des exemples, pas des clients.</figcaption>
+  </figure>
 
   <div data-reveal class="gallery" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
     <figure class="gallery__item" style="margin:0;">
@@ -438,12 +445,6 @@
         <li><strong>Produit une seconde version</strong> améliorée par les tests utilisateurs, en corrigeant ce qui posait problème sur la première.</li>
       </ul>
     </div>
-    <figure style="margin:0 0 16px;">
-      <div class="study__image" style="aspect-ratio:16/9;">
-        <img src="assets/images/ibat-temps/ibat-temps-storyboard.webp" alt="Storyboard du parcours de pointage" style="object-fit:cover; object-position:top;" loading="lazy">
-      </div>
-      <figcaption class="study__caption">Storyboard du parcours de pointage et de saisie.</figcaption>
-    </figure>
   </details>
 
   <div data-reveal class="arbitrage">
@@ -453,6 +454,37 @@
     <p>J'ai conçu la vue pour les concilier malgré tout : la semaine entière d'un seul tenant, où la saisie et la correction se font directement dans la cellule, là où l'œil est déjà posé, sans ouvrir un formulaire à part. La manipulation directe se fait <em>dans</em> la densité, pas à côté d'elle.</p>
     <p>Je ne l'ai pas trouvé du premier coup. L'équilibre est venu par itérations successives, nourries d'allers-retours sur le terrain pour voir ce qui se consultait vraiment et ce qui pouvait rester à un geste.</p>
   </div>
+
+  <figure data-reveal style="margin:0 0 56px;">
+    <div class="route" data-route="Choisir un parcours">
+      <div class="route__un">
+        <h3>Pointer sa journée</h3>
+        <ol role="list" aria-label="Pointer sa journée">
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-accueil.webp" width="756" height="1400" alt="Écran d'accueil" loading="lazy"><i style="left:68.7%;top:29.6%" aria-hidden="true"></i></div><p class="route__mot">L'accueil signale les pointages manquants</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-jour.webp" width="756" height="1400" alt="Pointage du mercredi 8 septembre" loading="lazy"><i style="left:69.1%;top:29.4%" aria-hidden="true"></i></div><p class="route__mot">La journée arrive déjà remplie par le prévisionnel</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-absence.webp" width="756" height="1400" alt="Panneau d'ajout d'une absence" loading="lazy"><i style="left:78.0%;top:79.2%" aria-hidden="true"></i></div><p class="route__mot">On ajoute une absence sans quitter l'écran</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-complet.webp" width="756" height="1400" alt="Pointage complet, 6 h de travail et 2 h d'absence" loading="lazy"><i style="left:78.3%;top:80.8%" aria-hidden="true"></i></div><p class="route__mot">Tout est compté, il reste à confirmer</p></li>
+        </ol>
+      </div>
+      <div class="route__un">
+        <h3>Poser une absence</h3>
+        <ol role="list" aria-label="Poser une absence">
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-cal.webp" width="756" height="1400" alt="Calendrier vide" loading="lazy"><i style="left:43.1%;top:53.4%" aria-hidden="true"></i></div><p class="route__mot">Le calendrier s'ouvre</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-periode.webp" width="756" height="1400" alt="Calendrier, du 6 au 13 octobre" loading="lazy"><i style="left:81.7%;top:86.6%" aria-hidden="true"></i></div><p class="route__mot">On choisit la période</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-confirme.webp" width="756" height="1400" alt="Récapitulatif de la demande" loading="lazy"><i style="left:70.6%;top:79.0%" aria-hidden="true"></i></div><p class="route__mot">On vérifie les dates et le type</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-envoye.webp" width="756" height="1400" alt="Accueil, avec la confirmation d'envoi" loading="lazy"></div><p class="route__mot">La demande part en validation</p></li>
+        </ol>
+      </div>
+      <div class="route__un">
+        <h3>Voir son planning</h3>
+        <ol role="list" aria-label="Voir son planning">
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-accueil.webp" width="756" height="1400" alt="Écran d'accueil" loading="lazy"><i style="left:62.4%;top:86.6%" aria-hidden="true"></i></div><p class="route__mot">Depuis l'accueil</p></li>
+          <li><div class="route__tel"><img src="assets/images/ibat-temps/etape-planning.webp" width="756" height="1400" alt="Planning de la semaine" loading="lazy"></div><p class="route__mot">La semaine, chantier par chantier</p></li>
+        </ol>
+      </div>
+    </div>
+    <figcaption class="study__caption">Trois parcours tirés du storyboard, écrans remis au propre. Prénoms, dates et soldes sont des exemples.</figcaption>
+  </figure>
 
   <div data-reveal class="study__block">
     <div class="mono-label--sm" style="margin-bottom:14px;">LE RÉSULTAT</div>
@@ -514,7 +546,8 @@
 })();
 </script>
 <script src="transition.js?v=e934a511" defer></script>
-<script src="study-extras.js?v=51c3916f" defer></script>
+<script src="visuels.js?v=119cedcd" defer></script>
+<script src="study-extras.js?v=99e36d53" defer></script>
 <!-- 3D -->
 <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 <!-- /3D -->

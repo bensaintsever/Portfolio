@@ -21,6 +21,7 @@ enac.html, enac-en.html            Étude de cas ENAC (simulateur de vol)
 styles.css                         Styles globaux (variables CSS, thème sombre)
 main.js                            Comportements de l'accueil (hero cinétique, apparitions au défilement)
 duel.css, duel.js                  Section Méthode de l'accueil : « À vous de trancher » (textes dans la page, dessins et jeu dans le script)
+visuels.css, visuels.js            Visuels à manipuler des études : parcours IBAT Temps, marques ISYBUY, header Hustle Up avant/après
 study-extras.js                    Pages d'études : barre de progression, scroll-spy, zoom des images, blocs repliés, email
 transition.js                      Transitions de page (carton coloré par destination)
 ptr-head-guard.js                  Anti-FOUC pour les transitions

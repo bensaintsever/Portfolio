@@ -194,14 +194,14 @@
     }
     function show(i) {
       at = (i + group.length) % group.length;
-      var im = group[at], item = im.closest('.gallery__item'), cap = item && item.querySelector('.gallery__caption');
-      big.style.width = ''; big.alt = im.alt; big.src = im.currentSrc || im.src;
+      var im = group[at], item = im.closest('.gallery__item, .route li'), cap = item && item.querySelector('.gallery__caption, .route__mot');
+      big.style.width = ''; big.alt = im.alt; big.src = im.dataset.grand || im.currentSrc || im.src;
       text.textContent = cap ? cap.textContent : im.alt;
       view.scrollTo(0, 0); size();
     }
     function open(im) {
-      var g = im.closest('.gallery, .parcours');
-      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img, .parcours__tel img')) : [im];
+      var g = im.closest('.gallery, .parcours, .route__un, .marque, .avap');
+      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img, .parcours__tel img, .route__tel img, .marque__ecran img, .avap img')) : [im];
       btn[0].hidden = btn[1].hidden = group.length < 2;
       dlg.showModal(); show(group.indexOf(im));
       document.documentElement.style.overflow = 'hidden';
@@ -231,6 +231,14 @@
       bloc.after(b);
       im.addEventListener('click', function () { b.focus(); open(im); });
       b.addEventListener('click', function () { open(im); });
+    });
+    document.querySelectorAll('.route, .marque, .avap').forEach(function (fig) { // visuels.js : le bouton ouvre ce qui est affiché
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'zoom-btn'; b.innerHTML = icon('M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
+      b.setAttribute('aria-label', FR ? 'Agrandir' : 'Enlarge');
+      (fig.querySelector('.marque__choix') || fig).appendChild(b);
+      b.addEventListener('click', function () { open(fig.querySelector('.route__un:not([hidden]) img, .marque__ecran img.is-on, .avap img')); });
+      fig.querySelectorAll('.route__tel img, .marque__ecran img').forEach(function (im) { im.addEventListener('click', function () { b.focus({ preventScroll: true }); open(im); }); });
     });
     document.querySelectorAll('.parcours').forEach(function (fig) { // un seul bouton : il ouvre le téléphone le plus proche du milieu de l'écran
       var ims = [].slice.call(fig.querySelectorAll('.parcours__tel img')), b = document.createElement('button');

@@ -26,7 +26,7 @@
 
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3d0bb375">
+<link rel="stylesheet" href="styles.css?v=c27b9574">
 <!-- 3D -->
 <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
 <!-- /3D -->
@@ -312,15 +312,29 @@
     <div class="study__meta-item"><label>Période</label><span>2018–2022</span></div>
   </div>
 
-  <div data-reveal class="study__image study__image--tall" data-flot="accueil photo analyse panier" style="aspect-ratio:16/10;">
-    <picture>
-      <source media="(max-width: 860px)" srcset="assets/images/ibat-achat/ibat-achat-parcours-mobile.webp" width="1200" height="1600">
-      <img src="assets/images/ibat-achat/ibat-achat-parcours.webp" width="2400" height="1500" alt="IBAT Achat : le parcours, de l'accueil à la commande" style="object-fit:cover;" loading="lazy">
-    </picture>
+  <div class="parcours" data-parcours>
     <span class="study__image-label">APP IBAT ACHAT</span>
+    <ol role="list">
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-accueil.webp" width="864" height="1632" alt="IBAT Achat : l'accueil de l'application" loading="lazy"></div>
+        <div class="parcours__mot"><h3>L'accueil</h3><p>Articles, fournisseurs, favoris, ou&nbsp;un&nbsp;devis à&nbsp;scanner.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-photo.webp" width="864" height="1632" alt="IBAT Achat : la photo du devis papier" loading="lazy"></div>
+        <div class="parcours__mot"><h3>La&nbsp;photo du&nbsp;devis</h3><p>Le&nbsp;devis papier est pris en&nbsp;photo depuis le&nbsp;téléphone.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-analyse.webp" width="864" height="1632" alt="IBAT Achat : l'analyse du devis et ses articles" loading="lazy"></div>
+        <div class="parcours__mot"><h3>L'analyse</h3><p>Les&nbsp;articles sont reconnus. Il&nbsp;reste à&nbsp;les valider.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-panier.webp" width="864" height="1632" alt="IBAT Achat : le panier avant la commande" loading="lazy"></div>
+        <div class="parcours__mot"><h3>Le&nbsp;panier</h3><p>Quantités, dates et&nbsp;montant, à&nbsp;vérifier avant de&nbsp;commander.</p></div>
+      </li>
+    </ol>
   </div>
 
-  <p data-reveal class="study__caption">Du devis papier à la commande : l'accueil, la photo du devis, l'analyse, puis le panier.</p>
+  <p data-reveal class="study__caption">Du devis papier à la commande, en quatre écrans.</p>
 
   <details class="more">
     <summary><span class="more__title">Le problème et ma démarche</span><span class="more__time">1&nbsp;min de lecture</span></summary>
@@ -500,7 +514,7 @@
 })();
 </script>
 <script src="transition.js?v=e934a511" defer></script>
-<script src="study-extras.js?v=27fb7d55" defer></script>
+<script src="study-extras.js?v=51c3916f" defer></script>
 <!-- 3D -->
 <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 <!-- /3D -->

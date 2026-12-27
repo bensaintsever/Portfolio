@@ -26,7 +26,7 @@
 
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3d0bb375">
+<link rel="stylesheet" href="styles.css?v=c27b9574">
 <!-- 3D -->
 <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
 <!-- /3D -->
@@ -312,15 +312,29 @@
     <div class="study__meta-item"><label>Period</label><span>2018–2022</span></div>
   </div>
 
-  <div data-reveal class="study__image study__image--tall" data-flot="accueil photo analyse panier" style="aspect-ratio:16/10;">
-    <picture>
-      <source media="(max-width: 860px)" srcset="assets/images/ibat-achat/ibat-achat-parcours-mobile.webp" width="1200" height="1600">
-      <img src="assets/images/ibat-achat/ibat-achat-parcours.webp" width="2400" height="1500" alt="IBAT Achat: the journey from home screen to order" style="object-fit:cover;" loading="lazy">
-    </picture>
+  <div class="parcours" data-parcours>
     <span class="study__image-label">IBAT ACHAT APP</span>
+    <ol role="list">
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-accueil.webp" width="864" height="1632" alt="IBAT Achat: the app's home screen" loading="lazy"></div>
+        <div class="parcours__mot"><h3>The&nbsp;home screen</h3><p>Items, suppliers, favourites, or&nbsp;a&nbsp;quote to&nbsp;scan.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-photo.webp" width="864" height="1632" alt="IBAT Achat: the photo of the paper quote" loading="lazy"></div>
+        <div class="parcours__mot"><h3>The&nbsp;photo of&nbsp;the&nbsp;quote</h3><p>The&nbsp;paper quote is&nbsp;photographed from the&nbsp;phone.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-analyse.webp" width="864" height="1632" alt="IBAT Achat: the quote analysis and its items" loading="lazy"></div>
+        <div class="parcours__mot"><h3>The&nbsp;analysis</h3><p>Items are recognised. All&nbsp;that's left is&nbsp;to&nbsp;approve them.</p></div>
+      </li>
+      <li class="parcours__pas">
+        <div class="parcours__tel"><img src="assets/images/ibat-achat/parcours-panier.webp" width="864" height="1632" alt="IBAT Achat: the basket before ordering" loading="lazy"></div>
+        <div class="parcours__mot"><h3>The&nbsp;basket</h3><p>Quantities, dates and&nbsp;amount, to&nbsp;check before ordering.</p></div>
+      </li>
+    </ol>
   </div>
 
-  <p data-reveal class="study__caption">From paper quote to order: the home screen, the photo of the quote, its analysis, then the basket.</p>
+  <p data-reveal class="study__caption">From paper quote to order, in four screens.</p>
 
   <details class="more">
     <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
@@ -469,7 +483,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="main.js?v=c6084521" defer></script>
 <script src="transition.js?v=e934a511" defer></script>
-<script src="study-extras.js?v=27fb7d55" defer></script>
+<script src="study-extras.js?v=51c3916f" defer></script>
 <!-- 3D -->
 <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 <!-- /3D -->

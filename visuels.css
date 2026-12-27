@@ -1,0 +1,76 @@
+/* ============================================================
+   Visuels à manipuler des pages d'étude (avec visuels.js)
+   - .route  : IBAT Temps, un parcours à la fois
+   - .marque : ISYBUY, la même interface en plusieurs marques
+   - .avap   : Hustle Up, le header avant et après, superposés
+   Sans script, chaque visuel reste lisible : listes l'une sous
+   l'autre, écran ISYBUY seul, deux captures l'une sous l'autre.
+   ============================================================ */
+.route, .marque, .avap { position: relative; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
+.route [hidden], .marque [hidden] { display: none; }
+
+/* --- Un parcours à la fois --- */
+.route { color: #33100c; background: radial-gradient(circle at 94% 6%, rgba(255,255,255,.45) 0 22%, transparent 22.1%), radial-gradient(circle at 0 96%, rgba(179,32,23,.08) 0 20%, transparent 20.1%), linear-gradient(165deg, #fde8e5, #f4c8c2); }
+.route__choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 26px 64px 0; }
+.route__choix button { min-height: 44px; padding: 0 20px; border: 1px solid rgba(110,20,10,.22); border-radius: 22px; background: rgba(255,255,255,.55); color: #5c1c15; font: 500 15px/1.2 var(--font-body, inherit); cursor: pointer; transition: background .25s, color .25s; }
+.route__choix button:hover { background: #fff; }
+.route__choix button[aria-pressed=true] { background: #b11d14; border-color: #b11d14; color: #fff; }
+.route__choix button:focus-visible, .marque__choix button:focus-visible, .route ol:focus-visible { outline: 2px solid #3038c9; outline-offset: 3px; }
+.route__un h3 { margin: 26px 24px 0; font-size: 20px; font-weight: 600; text-align: center; }
+.route.is-on .route__un h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.route ol { display: flex; justify-content: center; list-style: none; margin: 0; padding: 14px 24px 32px; counter-reset: etape; }
+.route li { position: relative; flex: 0 0 25%; min-width: 0; counter-increment: etape; }
+.route__tel { position: relative; width: 122%; margin: 0 -11% -4%; }
+.route__tel img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.route__tel i { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2.5px solid #fff; border-radius: 50%; background: rgba(177,29,20,.5); box-shadow: 0 0 0 1.5px rgba(177,29,20,.8), 0 4px 12px rgba(80,0,0,.35); pointer-events: none; }
+.route li p { max-width: 200px; margin: 0 auto; font-size: 15px; line-height: 1.35; font-weight: 500; text-align: center; text-wrap: balance; }
+.route li p::before { content: counter(etape); display: block; margin-bottom: 3px; font: 13px var(--font-mono); color: #a81a12; }
+
+/* --- Une interface, plusieurs marques --- */
+.marque { --c: #0b7f7c; padding: 6.4% 7% 0; background: var(--c); background: color-mix(in srgb, var(--c) 78%, #000); transition: background .8s; }
+.marque__ecran { position: relative; aspect-ratio: 2000 / 1250; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.25); }
+.marque__ecran img { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; }
+.marque__choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 24px 0 26px; }
+.marque__choix button:not(.zoom-btn) { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 22px; background: rgba(0,0,0,.26); color: #fff; font: 500 15px/1.2 var(--font-body, inherit); cursor: pointer; }
+.marque__choix button:not(.zoom-btn)::before { content: ''; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: var(--p); }
+.marque__choix button[aria-pressed=true] { background: #fff; border-color: #fff; color: #17171b; }
+.marque__choix button:focus-visible { outline-color: #fff; }
+
+/* --- Avant et après, superposés --- */
+.avap { background: #fff; }
+.avap img { display: block; width: 100%; height: auto; }
+.avap__mot, .avap__barre { display: none; }
+.avap.is-on { --p: 55%; aspect-ratio: 1728 / 690; user-select: none; -webkit-user-select: none; }
+.avap.is-on img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 12% 0; }
+.avap.is-on img:first-of-type { z-index: 1; clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.avap.is-on .avap__barre { display: block; position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--p); width: 3px; margin-left: -1.5px; background: var(--c-accent); pointer-events: none; }
+.avap__barre svg { position: absolute; top: 58%; left: 50%; width: 48px; height: 48px; margin: -24px; padding: 13px; border-radius: 50%; background: var(--c-accent); color: #fff; box-shadow: 0 8px 22px rgba(20,20,80,.4); }
+.avap.is-on .avap__mot { display: block; position: absolute; z-index: 2; bottom: 14px; padding: 6px 13px; border-radius: 16px; background: rgba(12,12,16,.86); color: #fff; font-size: 14px; line-height: 1.3; pointer-events: none; }
+.avap__mot:first-of-type { left: 14px; }
+.avap__mot:last-of-type { right: 64px; }
+.avap input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.avap:has(input:focus-visible) { outline: 2px solid var(--c-accent-light); outline-offset: 3px; }
+
+/* --- Bouton d'agrandissement --- */
+.marque__choix .zoom-btn { position: static; width: 44px; height: 44px; }
+.avap .zoom-btn { top: auto; bottom: 8px; }
+
+@media (max-width: 760px) {
+  .route__choix { flex-direction: column; padding: 18px 16px 0; }
+  .route ol { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 14% 24px; scrollbar-width: none; }
+  .route li { flex-basis: 74%; scroll-snap-align: center; }
+  .route > .zoom-btn { position: static; margin: 0 auto 18px; }
+  .marque { padding: 52px 0 0 16px; }
+  .marque__ecran { width: 170%; }
+  .marque__choix { padding-right: 16px; }
+  .marque__choix .zoom-btn { position: absolute; top: 4px; right: 10px; }
+  .avap.is-on { aspect-ratio: 5 / 4; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route.is-on:not(.is-vu) li { opacity: 0; }
+  .route.is-vu li { animation: route-monte .8s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * .16s) backwards; }
+  .route.is-vu i { animation: route-touche 2.4s ease-out calc(.9s + var(--i) * .5s) 3; }
+}
+.route li:nth-child(1) { --i: 0; } .route li:nth-child(2) { --i: 1; } .route li:nth-child(3) { --i: 2; } .route li:nth-child(4) { --i: 3; }
+@keyframes route-monte { from { opacity: 0; transform: translateY(60px) rotate(3deg); } }
+@keyframes route-touche { 0%, 100% { transform: none; } 18% { transform: scale(.7); } 45% { transform: scale(1.25); } 70% { transform: none; } }

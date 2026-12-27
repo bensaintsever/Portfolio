@@ -1,8 +1,9 @@
 /* ============================================================
-   Visuels à manipuler des pages d'étude (avec visuels.js, et visuels-ibat.js pour .rang et .tache)
+   Visuels à manipuler des pages d'étude (avec visuels.js, visuels-ibat.js pour .rang et .tache, visuels-hustle.js pour .bravo)
    - .route  : IBAT Temps, un parcours à la fois
    - .marque : ISYBUY, la même interface en plusieurs marques
    - .avap   : Hustle Up, le header avant et après, superposés
+   - .bravo  : Hustle Up, l'animation de fin de séance, en grand format
    - .rang   : ISYBUY, les tuiles se rangent dans le panneau latéral
    - .tache  : IBAT, les deux versions du scan et le chemin de la tâche
    Sans script, chaque visuel reste lisible : listes l'une sous
@@ -140,3 +141,18 @@
 .route li:nth-child(1) { --i: 0; } .route li:nth-child(2) { --i: 1; } .route li:nth-child(3) { --i: 2; } .route li:nth-child(4) { --i: 3; }
 @keyframes route-monte { from { opacity: 0; transform: translateY(60px) rotate(3deg); } }
 @keyframes route-touche { 0%, 100% { transform: none; } 18% { transform: scale(.7); } 45% { transform: scale(1.25); } 70% { transform: none; } }
+
+/* ---------- Hustle Up : l'animation de fin de séance, en grand format ---------- */
+.bravo { position: relative; z-index: 1; height: 78vh; height: min(78svh, 720px); margin: 0; overflow: hidden; background: #dcf247; color: #16151d; }
+.bravo.is-on { background: #000; }
+/* les deux barres du haut deviennent opaques : le jaune passait au travers et leurs textes gris perdaient en contraste */
+body:has(.bravo) .nav, body:has(.bravo) .subnav { background: #0a0a0b; }
+.bravo img, .bravo__anim { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bravo figcaption { position: absolute; left: 24px; bottom: 24px; max-width: calc(100% - 116px); font-size: 16px; line-height: 1.4; text-wrap: balance; }
+.bravo__encore { position: absolute; right: 20px; bottom: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #16151d; color: #dcf247; cursor: pointer; }
+.bravo__encore svg { width: 22px; height: 22px; }
+.bravo__encore:focus-visible { outline: 3px solid #16151d; outline-offset: 3px; }
+.bravo.is-on:not(.is-fini) figcaption, .bravo.is-on:not(.is-fini) .bravo__encore:not(:focus-visible) { opacity: 0; }
+.bravo.is-fini figcaption, .bravo.is-fini .bravo__encore { transition: opacity .5s; }
+@media (max-width: 760px) { .bravo figcaption { left: 20px; } }
+@media (prefers-reduced-motion: reduce) { .bravo.is-fini figcaption, .bravo.is-fini .bravo__encore { transition: none; } }

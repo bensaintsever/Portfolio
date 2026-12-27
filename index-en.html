@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=417344ac">
+  <link rel="stylesheet" href="styles.css?v=b20d65a9">
   <script>
     (function() {
       try {
@@ -63,13 +63,13 @@
   <!-- 3D -->
   <link rel="stylesheet" href="duel.css?v=226b44cf">
   <link rel="stylesheet" href="3d/3d.css?v=a3f7b068">
-  <link rel="stylesheet" href="3d/plateau.css?v=cbc740df">
+  <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
   <script>
     // Set before first paint: the hero height is reserved right away, so nothing jumps later.
     if (matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('x3d-on');
   </script>
   <!-- /3D -->
-  <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=7708c8fc","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=dbf429f1","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
+  <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=3033d614","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=7aadb8c4","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
   <script src="ptr-head-guard.js?v=26a88ed9"></script>
 </head>
 
@@ -215,15 +215,12 @@
     <!-- FEATURED: HUSTLE UP -->
     <div data-reveal class="project-featured">
       <div class="project-featured__head">
-        <div>
-          <div class="project-featured__meta">SPORTS &amp; WELLNESS PLATFORM · 2024–2026</div>
-          <h3 class="project-featured__title"><a href="hustle-up-en.html">Hustle Up</a></h3>
-        </div>
-        <p>A sports platform for three audiences: athletes, coaches and gym owners. Here, one owner's day: who to welcome, who to win back.</p>
+        <h3 class="project-featured__title c-green"><a href="hustle-up-en.html">Hustle Up</a></h3>
+        <p>Sports &amp; wellness platform for athletes, coaches and gym owners.<span>2024–2026</span></p>
       </div>
       <!-- 3D : la box, ce matin -->
       <div class="stage">
-      <div class="pl pl--box pl--home" data-box>
+      <div class="pl pl--box pl--home" data-box data-pl-wait>
         <img class="pl__poster" src="3d/la-box-en.webp" alt="A miniature gym in the dark: two beams light a newcomer and the outline of an athlete who stopped coming." width="1240" height="700" loading="lazy">
         <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
         <div data-box-tags></div>
@@ -245,7 +242,7 @@
       </a>
       </div>
       <!-- /3D -->
-      <p class="project-featured__note"><span>The gym is imaginary. The dashboard isn't.</span></p>
+      <p class="project-featured__note"><span>One owner's day: who to welcome, who to win back. The gym is imaginary. The dashboard isn't.</span></p>
       <div class="tiles">
         <a href="hustle-up-en.html#ia" class="tile">
           <img src="assets/images/vignettes/ia-en.webp" alt="" width="840" height="560" loading="lazy">
@@ -328,7 +325,7 @@
       <div data-reveal style="margin-bottom:18px;">
         <span class="mono-label">METHOD</span>
       </div>
-      <h2 data-reveal class="method__title">What makes a project isn't the final screen. It's <em>the decision we dared to make</em>.</h2>
+      <h2 data-reveal class="method__title">What makes a project isn't the final screen. It's <em>the choices we made before it</em>.</h2>
 
       <div data-reveal class="duel" data-duel>
         <ol class="duel__list">
@@ -387,18 +384,18 @@
 
     <!-- 3D -->
     <div class="sled" data-sled style="background-image:url(3d/sled.webp)"
-      data-sled-says='["One length down, three to go.", "Halfway there.", "Last length.", "50 m in {t}. Thanks for the help."]' data-sled-start="START" data-sled-finish="FINISH">
+      data-sled-says='["", "Halfway there.", "", "12.5 m in {t}. Thanks for the help."]' data-sled-start="START" data-sled-finish="FINISH">
       <canvas class="sled__canvas" data-sled-canvas aria-hidden="true"></canvas>
       <div class="sled__hud">
         <h3 class="sled__label">HYROX · SLED PUSH</h3>
-        <p class="sled__meter"><span data-sled-meter>0.0</span> <small>/ 50 m</small></p>
+        <p class="sled__meter"><span data-sled-meter>0.0</span> <small>/ 12.5 m</small></p>
         <div class="sled__laps" aria-hidden="true"><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i></div>
         <p class="sled__msg" data-sled-msg role="status"></p>
       </div>
       <div class="sled__foot">
         <button type="button" class="sled__push" data-sled-push><span class="go">Push</span><span class="again">Start over</span></button>
         <a class="sled__next" href="#work">See these projects</a>
-        <p class="sled__hint">My four projects, to push over 50&nbsp;m. Drag right, or hold the button.</p>
+        <p class="sled__hint">My four projects, to push over 12.5&nbsp;m. Drag right, or hold the button.</p>
       </div>
     </div>
     <!-- /3D -->

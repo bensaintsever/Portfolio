@@ -604,8 +604,9 @@ body:has(.subnav) .nav {
   background: var(--c-surface);
   margin-bottom: 24px;
 }
-.project-featured__head { display: flex; align-items: end; justify-content: space-between; gap: 16px 40px; padding: 28px 30px 24px; }
-.project-featured__head p { margin: 0; max-width: 520px; font-size: 16px; line-height: 1.5; color: var(--c-text-secondary); text-wrap: pretty; }
+.project-featured__head { display: flex; align-items: end; justify-content: space-between; gap: 18px 48px; padding: 46px 30px 34px; }
+.project-featured__head p { margin: 0 0 6px; max-width: 420px; font-size: 18px; line-height: 1.45; color: var(--c-text); text-wrap: pretty; }
+.project-featured__head span { display: block; margin-top: 4px; color: var(--c-text-muted); }
 .project-featured__title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .project-featured__note { display: flex; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap; margin: 0; padding: 14px 30px 16px; font-size: 14px; color: var(--c-text-muted); }
 .stage { position: relative; }
@@ -623,19 +624,12 @@ body:has(.subnav) .nav {
   .real { position: static; display: block; width: auto; margin: 16px 18px 0; box-shadow: none; }
   .real img { height: clamp(170px, 26vw, 260px); object-fit: cover; object-position: left top; }
 }
-.project-featured__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .14em;
-  color: var(--c-green-bg);
-  margin-bottom: 9px;
-}
 .project-featured__title {
   margin: 0;
-  font-size: clamp(28px, 3.6vw, 44px);
+  font-size: clamp(56px, 8vw, 104px);
   font-weight: 600;
-  letter-spacing: -.02em;
-  color: #fff;
+  letter-spacing: -.04em;
+  line-height: .92;
 }
 /* --- ÉTUDES (accueil) ---
    Une expérience, un espace : Hustle Up garde ses études dans sa carte, les autres ont chacune leur rangée.
@@ -683,8 +677,7 @@ body:has(.subnav) .nav {
 /* --- METHOD SECTION --- */
 .method {
   position: relative;
-  padding: 120px 0;
-  margin-top: 60px;
+  padding: 84px 0 90px;
   border-top: 1px solid var(--c-border-subtle);
   background: linear-gradient(180deg, #0c0c0f, var(--c-bg));
 }
@@ -697,7 +690,9 @@ body:has(.subnav) .nav {
   line-height: 1.04;
   max-width: 880px;
 }
+.method__title { text-wrap: balance; }
 .method__title em { color: var(--c-accent-light); font-style: normal; }
+@media (min-width: 1000px) { .method__title em { white-space: nowrap; } }
 
 /* --- ABOUT --- */
 .about-grid {
@@ -1108,7 +1103,7 @@ body:has(.subnav) .nav {
   .fact__t { font-size: 15px; }
 
   /* Projet phare et vignettes : une liste, l'image à gauche */
-  .project-featured__head { display: grid; padding: 22px 18px 18px; }
+  .project-featured__head { display: grid; padding: 32px 18px 22px; }
   .project-featured { margin-bottom: 8px; }
   .project-featured__note { padding: 14px 18px 16px; }
 

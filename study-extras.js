@@ -200,8 +200,8 @@
       view.scrollTo(0, 0); size();
     }
     function open(im) {
-      var g = im.closest('.gallery, .parcours, .route__un, .marque, .avap');
-      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img, .parcours__tel img, .route__tel img, .marque__ecran img, .avap img')) : [im];
+      var g = im.closest('.gallery, .parcours, .route__un, .marque, .avap, .tache');
+      group = g ? [].slice.call(g.querySelectorAll('.gallery__item img, .parcours__tel img, .route__tel img, .marque__ecran img, .avap img, .tache__e img')) : [im];
       btn[0].hidden = btn[1].hidden = group.length < 2;
       dlg.showModal(); show(group.indexOf(im));
       document.documentElement.style.overflow = 'hidden';
@@ -232,12 +232,12 @@
       im.addEventListener('click', function () { b.focus(); open(im); });
       b.addEventListener('click', function () { open(im); });
     });
-    document.querySelectorAll('.route, .marque, .avap').forEach(function (fig) { // visuels.js : le bouton ouvre ce qui est affiché
+    document.querySelectorAll('.route, .marque, .avap, .tache').forEach(function (fig) { // visuels.js : le bouton ouvre ce qui est affiché
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'zoom-btn'; b.innerHTML = icon('M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
       b.setAttribute('aria-label', FR ? 'Agrandir' : 'Enlarge');
-      (fig.querySelector('.marque__choix') || fig).appendChild(b);
-      b.addEventListener('click', function () { open(fig.querySelector('.route__un:not([hidden]) img, .marque__ecran img.is-on, .avap img')); });
+      (fig.querySelector('.marque__choix, .tache__choix') || fig).appendChild(b);
+      b.addEventListener('click', function () { open(fig.querySelector('.route__un:not([hidden]) img, .marque__ecran img.is-on, .avap img, .tache__e img.is-on')); });
       fig.querySelectorAll('.route__tel img, .marque__ecran img').forEach(function (im) { im.addEventListener('click', function () { b.focus({ preventScroll: true }); open(im); }); });
     });
     document.querySelectorAll('.parcours').forEach(function (fig) { // un seul bouton : il ouvre le téléphone le plus proche du milieu de l'écran

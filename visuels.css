@@ -1,12 +1,14 @@
 /* ============================================================
-   Visuels à manipuler des pages d'étude (avec visuels.js)
+   Visuels à manipuler des pages d'étude (avec visuels.js, et visuels-ibat.js pour .rang et .tache)
    - .route  : IBAT Temps, un parcours à la fois
    - .marque : ISYBUY, la même interface en plusieurs marques
    - .avap   : Hustle Up, le header avant et après, superposés
+   - .rang   : ISYBUY, les tuiles se rangent dans le panneau latéral
+   - .tache  : IBAT, les deux versions du scan et le chemin de la tâche
    Sans script, chaque visuel reste lisible : listes l'une sous
    l'autre, écran ISYBUY seul, deux captures l'une sous l'autre.
    ============================================================ */
-.route, .marque, .avap { position: relative; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
+.route, .marque, .avap, .rang, .tache { position: relative; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
 .route [hidden], .marque [hidden] { display: none; }
 
 /* --- Un parcours à la fois --- */
@@ -31,7 +33,7 @@
 .marque__ecran { position: relative; aspect-ratio: 2000 / 1250; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.25); }
 .marque__ecran img { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; }
 .marque__choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 24px 0 26px; }
-.marque__choix button:not(.zoom-btn) { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 22px; background: rgba(0,0,0,.26); color: #fff; font: 500 15px/1.2 var(--font-body, inherit); cursor: pointer; }
+.marque__choix button:not(.zoom-btn) { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 22px; background: rgba(0,0,0,.26); color: #fff; font: 500 15px/1.2 var(--font-body, inherit); cursor: pointer; }
 .marque__choix button:not(.zoom-btn)::before { content: ''; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: var(--p); }
 .marque__choix button[aria-pressed=true] { background: #fff; border-color: #fff; color: #17171b; }
 .marque__choix button:focus-visible { outline-color: #fff; }
@@ -51,8 +53,64 @@
 .avap input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .avap:has(input:focus-visible) { outline: 2px solid var(--c-accent-light); outline-offset: 3px; }
 
+/* --- Les tuiles se rangent dans le panneau ---
+   Écran dessiné en em : 1em = 1 % de sa largeur (48em de large sur téléphone) */
+@font-face { font-family: 'Ecran Roboto'; font-display: swap; src: url(assets/fonts/roboto-400-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Ecran Slab'; font-display: swap; src: url(assets/fonts/roboto-slab-400-latin.woff2) format('woff2'); }
+.rang { padding: 4.4% 5% 24px; background: linear-gradient(165deg, #1d1d24, #121216); }
+.rang__p { position: relative; aspect-ratio: 100 / 58; overflow: hidden; border-radius: 10px; background: #fff; color: #2b2b2b; font-family: 'Ecran Roboto', Roboto, sans-serif; line-height: 1; box-shadow: 0 30px 60px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.25); user-select: none; -webkit-user-select: none; }
+.rang__p > *, .rang__page > * { position: absolute; }
+.rang__p svg { display: block; width: 100%; height: 100%; }
+.rang__p b { font-weight: 400; white-space: nowrap; transform: translateY(-50%); }
+.rang__p b span { display: block; font-size: var(--t, 1.18em); line-height: 1.25; }
+.rang__p .slab { font-family: 'Ecran Slab', 'Roboto Slab', serif; }
+.rang__page { inset: 0; transition: opacity .45s; }
+.rang__p:not(.is-neuf) .rang__page--neuf, .rang__p.is-neuf .rang__page--ancien { opacity: 0; }
+.rang__p.is-neuf .rang__page--neuf { transition-delay: .35s; }
+.rang__p b.rang__tard { opacity: 0; transition: opacity .3s; }
+.rang__p.is-neuf b.rang__tard { opacity: 1; transition-delay: 1s; }
+.rang__tuile { border-radius: .5em; background: #fff; box-shadow: 0 .1em .45em rgba(0,0,0,.24); }
+.rang__p > .rang__tuile { transition: transform .85s cubic-bezier(.6, 0, .2, 1) calc(var(--k) * 55ms), opacity .5s calc(var(--k) * 55ms); }
+.rang__p > .rang__ico, .rang__p > b { left: 0; top: 0; transition: transform .95s cubic-bezier(.6, 0, .2, 1), opacity .4s, color .6s; transition-delay: calc(var(--k) * 55ms); }
+.rang__ico { width: 2.9em; height: 2.9em; margin: -1.45em; }
+.rang__ico svg { position: absolute; inset: 0; transition: opacity .5s calc(var(--k) * 55ms + .35s); }
+.rang__p:not(.is-neuf) .rang__ico svg + svg, .is-neuf .rang__ico svg:first-child { opacity: 0; }
+.rang__p.is-fige, .rang__p.is-fige * { transition: none !important; }
+
+/* --- Le chemin de la tâche --- */
+.tache { padding: 4.4% 5% 24px; background: #571a17; }
+.tache h3 { margin: 0 0 14px; font-size: 20px; font-weight: 600; color: #fff; }
+.tache__v + .tache__v { margin-top: 40px; }
+.tache__v img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.tache ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 20px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: pas; }
+.tache li { text-wrap: balance; display: flex; gap: 10px; color: #f7e3e0; font-size: 15px; line-height: 1.35; counter-increment: pas; }
+.tache li::before { content: counter(pas); flex: none; width: 24px; height: 24px; border-radius: 50%; background: #c0060c; color: #fff; font-weight: 700; font-size: 13px; line-height: 24px; text-align: center; }
+.tache__e { position: relative; aspect-ratio: 1200 / 610; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.38), 0 3px 10px rgba(0,0,0,.25); }
+.tache__e img, .tache__e svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tache__e img { transition: opacity .5s; }
+.tache__e img:not(.is-on) { opacity: 0; }
+.tache__e svg { pointer-events: none; }
+.tache__e { cursor: zoom-in; }
+.tache__mots { position: relative; display: grid; }
+.tache__mots ol { grid-area: 1 / 1; align-content: start; }
+.tache__mots ol:not(.is-on) { visibility: hidden; }
+.tache__voile { fill: rgba(16,14,22,.62); opacity: 0; transition: opacity .6s; }
+.tache__trou { fill: #000; opacity: 0; transition: opacity .45s; }
+.tache__pt { opacity: 0; transition: opacity .3s; }
+.tache__voile.is-vu, .tache__trou.is-vu, .tache__pt.is-vu { opacity: 1; }
+.tache__pt circle { fill: #c0060c; stroke: #fff; stroke-width: 3; }
+.tache__pt text { fill: #fff; font-weight: 700; font-size: 21px; text-anchor: middle; }
+.tache__fil { fill: none; stroke: #ff5a4d; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.tache__fil.is-vu { stroke-dashoffset: 0; transition: stroke-dashoffset .6s ease-in-out; }
+
+/* --- Boutons de ces deux visuels --- */
+.rang__choix, .tache__choix { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.rang__choix button, .tache__choix button:not(.zoom-btn) { min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.28); border-radius: 22px; background: rgba(0,0,0,.26); color: #fff; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .25s, color .25s; }
+.rang__choix button[aria-pressed=true], .tache__choix button[aria-pressed=true] { background: #fff; border-color: #fff; color: #17171b; }
+.rang__choix button:focus-visible, .tache__choix button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
 /* --- Bouton d'agrandissement --- */
-.marque__choix .zoom-btn { position: static; width: 44px; height: 44px; }
+.marque__choix .zoom-btn, .tache__choix .zoom-btn { position: relative; inset: auto; width: 44px; height: 44px; }
 .avap .zoom-btn { top: auto; bottom: 8px; }
 
 @media (max-width: 760px) {
@@ -65,6 +123,14 @@
   .marque__choix { padding-right: 16px; }
   .marque__choix .zoom-btn { position: absolute; top: 4px; right: 10px; }
   .avap.is-on { aspect-ratio: 5 / 4; }
+  .rang, .tache { padding: 14px 14px 20px; }
+  .rang__p { aspect-ratio: 48 / 63; --t: 1.36em; }
+  .tache ol { grid-template-columns: 1fr; }
+  .tache__pt { transform: scale(1.9); transform-box: fill-box; transform-origin: center; }
+  .tache__fil { stroke-width: 7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rang *, .tache * { transition: none !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .route.is-on:not(.is-vu) li { opacity: 0; }

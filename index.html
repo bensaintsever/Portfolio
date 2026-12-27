@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7ee75744">
+  <link rel="stylesheet" href="styles.css?v=417344ac">
   <script>
     (function() {
       try {
@@ -215,7 +215,7 @@
     </div>
 
     <!-- FEATURED: HUSTLE UP -->
-    <div data-reveal class="project-featured bl-green">
+    <div data-reveal class="project-featured">
       <div class="project-featured__head">
         <div>
           <div class="project-featured__meta">PLATEFORME SPORT &amp; BIEN-ÊTRE · 2024–2026</div>
@@ -250,83 +250,77 @@
       <p class="project-featured__note"><span>La salle est imaginaire, pas le dashboard.</span></p>
       <div class="tiles">
         <a href="hustle-up.html#ia" class="tile">
-          <img src="assets/images/vignettes/ia.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-green">01</span>
+          <img src="assets/images/vignettes/ia.webp" alt="" width="840" height="560" loading="lazy">
           <h4 class="tile__title">Concevoir avec l'IA</h4>
           <span class="tile__text">Elle assemble, je tranche</span>
         </a>
         <a href="hustle-up.html#ds" class="tile">
-          <img src="assets/images/vignettes/ds.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-green">02</span>
+          <img src="assets/images/vignettes/ds.webp" alt="" width="840" height="560" loading="lazy">
           <h4 class="tile__title">Design system</h4>
           <span class="tile__text">44 composants, 4 thèmes</span>
         </a>
         <a href="hustle-up.html#header" class="tile">
-          <img src="assets/images/vignettes/header.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-green">03</span>
+          <img src="assets/images/vignettes/header.webp" alt="" width="840" height="560" loading="lazy">
           <h4 class="tile__title">Redesign du header</h4>
           <span class="tile__text">Suivre le sens de lecture</span>
         </a>
-        <a href="hustle-up.html#dashboard" class="tile">
-          <img src="assets/images/vignettes/dashboard.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-green">04</span>
-          <h4 class="tile__title">Dashboard gym owner</h4>
-          <span class="tile__text">Où agir aujourd'hui&nbsp;?</span>
-        </a>
         <a href="crossfit-lcq.html" class="tile">
-          <img src="assets/images/vignettes/lcq.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-green">05</span>
+          <img src="assets/images/vignettes/lcq.webp" alt="" width="840" height="560" loading="lazy">
           <h4 class="tile__title">Last Chance Qualifier CrossFit®</h4>
           <span class="tile__text">Juger une compétition à distance</span>
         </a>
       </div>
     </div>
 
-    <!-- OTHER PROJECTS -->
-    <div data-reveal class="mono-label" style="margin:0 0 18px;">AUTRES PROJETS</div>
-    <div data-reveal class="tiles tiles--groups">
-      <div class="tiles__group bl-orange" style="--n:1">
-        <h3 class="tiles__name c-orange">ISYBUY</h3>
-        <p class="tiles__meta">Marque blanche · 2022–2024</p>
-        <a href="ibat.html#isybuy" class="tile">
-          <img src="assets/images/vignettes/isybuy.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-orange">06</span>
-          <h4 class="tile__title">Plateforme d'achat web</h4>
-          <span class="tile__text">Un seul socle pour tous les clients</span>
-        </a>
+    <!-- une expérience, une rangée -->
+    <div data-reveal class="xp">
+      <div class="xp__name">
+        <h3 class="c-orange">ISYBUY</h3>
+        <p>Marque blanche<br>2022–2024</p>
       </div>
-      <div class="tiles__group bl-red" style="--n:3">
-        <h3 class="tiles__name c-red">IBAT</h3>
-        <p class="tiles__meta">Suite BTP, même entreprise · 2018–2022</p>
-        <a href="ibat.html#scan" class="tile">
-          <img src="assets/images/vignettes/scan.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-red">07</span>
-          <h4 class="tile__title">Scan de devis</h4>
-          <span class="tile__text">Un débat tranché par un test</span>
-        </a>
-        <a href="ibat.html#achat" class="tile">
-          <img src="assets/images/vignettes/chantier.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-red">08</span>
-          <h4 class="tile__title">Achat mobile</h4>
-          <span class="tile__text">Commander sans réseau</span>
-        </a>
-        <a href="ibat.html#temps" class="tile">
-          <img src="assets/images/vignettes/temps.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-red">09</span>
-          <h4 class="tile__title">Gestion des temps</h4>
-          <span class="tile__text">Une semaine sur un écran</span>
-        </a>
+      <a href="ibat.html#isybuy" class="tile tile--wide">
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/images/vignettes/isybuy.webp" width="840" height="560">
+          <img src="assets/images/vignettes/isybuy-large.webp" alt="" width="1800" height="600" loading="lazy">
+        </picture>
+        <h4 class="tile__title">Plateforme d'achat web</h4>
+        <span class="tile__text">Un seul socle pour tous les clients</span>
+      </a>
+    </div>
+    <div data-reveal class="xp">
+      <div class="xp__name">
+        <h3 class="c-red">IBAT</h3>
+        <p>Suite pour le BTP, même entreprise<br>2018–2022</p>
       </div>
-      <div class="tiles__group bl-purple" style="--n:1">
-        <h3 class="tiles__name c-purple">ENAC</h3>
-        <p class="tiles__meta">Master 2 IHM</p>
-        <a href="enac.html" class="tile">
-          <img src="assets/images/vignettes/enac.webp" alt="" width="480" height="300" loading="lazy">
-          <span class="tile__num c-purple">10</span>
-          <h4 class="tile__title">Simulateur de vol</h4>
-          <span class="tile__text">Suivre le trafic, sans surcharge</span>
-        </a>
+      <a href="ibat.html#scan" class="tile">
+        <img src="assets/images/vignettes/scan.webp" alt="" width="840" height="560" loading="lazy">
+        <h4 class="tile__title">Scan de devis</h4>
+        <span class="tile__text">Un débat tranché par un test</span>
+      </a>
+      <a href="ibat.html#achat" class="tile">
+        <img src="assets/images/vignettes/chantier.webp" alt="" width="840" height="560" loading="lazy">
+        <h4 class="tile__title">Achat mobile</h4>
+        <span class="tile__text">Commander sans réseau</span>
+      </a>
+      <a href="ibat.html#temps" class="tile">
+        <img src="assets/images/vignettes/temps.webp" alt="" width="840" height="560" loading="lazy">
+        <h4 class="tile__title">Gestion des temps</h4>
+        <span class="tile__text">Une semaine sur un écran</span>
+      </a>
+    </div>
+    <div data-reveal class="xp">
+      <div class="xp__name">
+        <h3 class="c-purple">ENAC</h3>
+        <p>Master 2 IHM</p>
       </div>
+      <a href="enac.html" class="tile tile--wide">
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/images/vignettes/enac.webp" width="840" height="560">
+          <img src="assets/images/vignettes/enac-large.webp" alt="" width="1800" height="600" loading="lazy">
+        </picture>
+        <h4 class="tile__title">Simulateur de vol</h4>
+        <span class="tile__text">Suivre le trafic, sans surcharge</span>
+      </a>
     </div>
   </section>
 

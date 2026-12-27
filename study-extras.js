@@ -218,7 +218,7 @@
     });
     window.addEventListener('resize', function () { if (dlg.open) size(); }, { passive: true });
     document.body.appendChild(dlg);
-    document.querySelectorAll('.study__image > img, .gallery__item > img').forEach(function (im) {
+    document.querySelectorAll('.study__image > img, .study__image > picture > img, .gallery__item > img').forEach(function (im) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'zoom-btn'; b.innerHTML = icon('M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
       b.setAttribute('aria-label', T[0] + ' : ' + im.alt);
@@ -226,8 +226,9 @@
         var shot = document.createElement('span');
         shot.className = 'shot'; im.before(shot); shot.appendChild(im);
       }
-      im.parentNode.classList.add('has-zoom');
-      im.after(b);
+      var bloc = im.parentNode.nodeName === 'PICTURE' ? im.parentNode : im; // une image par format d'écran
+      bloc.parentNode.classList.add('has-zoom');
+      bloc.after(b);
       im.addEventListener('click', function () { b.focus(); open(im); });
       b.addEventListener('click', function () { open(im); });
     });

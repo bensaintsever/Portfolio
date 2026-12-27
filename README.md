@@ -23,7 +23,7 @@ main.js                            Comportements de l'accueil (hero cinétique, 
 duel.css, duel.js                  Section Méthode de l'accueil : « À vous de trancher » (textes dans la page, dessins et jeu dans le script)
 visuels.css, visuels.js            Visuels à manipuler des études : parcours IBAT Temps, marques ISYBUY, header Hustle Up avant/après
 visuels-ibat.js                    Même principe, page IBAT seulement : navigation ISYBUY avant/après, chemin de la tâche dans le scan de devis
-visuels-hustle.js                  Page Hustle Up seulement : animation de fin de séance, avec ses images clés comme barre de lecture
+visuels-hustle.js                  Page Hustle Up seulement : animation de fin de séance en grand format, en bas de page
 study-extras.js                    Pages d'études : barre de progression, scroll-spy, zoom des images, blocs repliés, email
 transition.js                      Transitions de page (carton coloré par destination)
 ptr-head-guard.js                  Anti-FOUC pour les transitions

@@ -81,6 +81,11 @@ function part(w, h, { body, r = 0.12, d = 0.1, draw, relief = [] }) {
   relief.forEach(([geo, color, glow = 0]) => g.add(cast(new Mesh(geo, std(color, 0.45, 0, glow ? { emissive: color, emissiveIntensity: glow } : {})))));
   Object.assign(g.userData, { w, h, d }); return g;
 }
+/* onglet actif : pastille en relief, icône posée dessus dans la couleur « on-primary » du thème */
+function tab(nav, t, k, s, r, x, y) {
+  const p = new Mesh(new PlaneGeometry(s, s), new MeshStandardMaterial({ map: face(s, s, ({ g }) => icon(g, k, s / 2, s / 2, 0.2, t.on), 320), transparent: true, roughness: 0.6, envMapIntensity: 0.35 }));
+  p.position.set(x, y, 0.156); nav.add(cast(new Mesh(plate(s, s, r, 0.05, 0.015, x, y, 0.1), std(t.from, 0.45))), p); return nav;
+}
 const pill = (t, w, h, label) => part(w, h, { body: t.from, r: h / 2, d: 0.17, draw: ({ g, R, W }) => { const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, t.from); l.addColorStop(1, t.to); R(0.02, 0.02, w - 0.04, h - 0.04, h / 2, l); W(label, w / 2, h * 0.53, Math.min(h * 0.42, (w - h * 0.8) / label.length / 0.56), t.on, 600, 'center'); } });
 
 /* --- Les six familles de composants, déclinées par écran : nav, header, rows, card, chart, button --- */
@@ -89,7 +94,7 @@ function kitOf(i) {
   if (i === 0) {
     const [set, rest, avg, avgL, max, maxL, go, chips] = T.ath, w = 2.14, pts = [[-0.86, -0.56], [-0.52, 0.16], [-0.3, -0.14], [0, 0.34], [0.24, 0.26], [0.5, 0.31], [0.68, 0.34], [0.86, 0.06]];
     return {
-      nav: part(w, 0.5, { body: t.panel, r: 0.2, draw: ({ g }) => { for (let k = 0; k < 5; k++) icon(g, [0, 1, 2, 3, 4][k], 0.27 + k * 0.4, 0.25, 0.2, k === 2 ? t.on : t.muted); }, relief: [[plate(0.34, 0.34, 0.1, 0.05, 0.015, 0, 0, 0.1), t.from]] }),
+      nav: tab(part(w, 0.5, { body: t.panel, r: 0.2, draw: ({ g }) => { for (let k = 0; k < 5; k++) if (k !== 2) icon(g, k, 0.27 + k * 0.4, 0.25, 0.2, t.muted); } }), t, 2, 0.34, 0.1, 0, 0),
       header: part(w, 0.46, { body: t.panel, r: 0.16, draw: ({ W }) => { W('AMRAP', w / 2, 0.24, 0.2, t.text, 600, 'center'); } }),
       rows: part(2.3, 0.56, { body: t.panel, r: 0.16, draw: ({ R, W }) => chips.forEach((c, k) => { R(0.1 + k * 0.72, 0.12, 0.66, 0.32, 0.16, t.raised); W(c, 0.43 + k * 0.72, 0.285, 0.125, t.text, 500, 'center'); }) }),
       card: part(w, 0.82, { body: t.panel, r: 0.16, draw: ({ R, W }) => { W(set, 0.18, 0.27, 0.21, t.text, 600); W(rest, 0.18, 0.55, 0.15, t.muted, 400); R(w - 0.86, 0.17, 0.7, 0.3, 0.15, t.raised); W('12:00', w - 0.51, 0.325, 0.165, t.text, 500, 'center'); } }),
@@ -97,7 +102,7 @@ function kitOf(i) {
       button: pill(t, w, 0.5, go)
     };
   }
-  const rail = part(0.6, 3.52, { body: t.panel, r: 0.18, draw: ({ g }) => { [0, 1, 2, 3, 4].forEach(k => icon(g, k, 0.3, 0.9 + k * 0.48, 0.2, k === (i === 1 ? 2 : 0) ? t.on : t.muted)); g.fillStyle = t.text; [[0.2, 0.3], [0.26, 0.42]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x + 0.05, y - 0.07); g.lineTo(x + 0.2, y - 0.07); g.lineTo(x + 0.14, y + 0.03); g.lineTo(x - 0.01, y + 0.03); g.fill(); }); }, relief: [[plate(0.42, 0.42, 0.12, 0.05, 0.015, 0, i === 1 ? -0.1 : 0.86, 0.1), t.from]] });
+  const here = i === 1 ? 2 : 0, rail = tab(part(0.6, 3.52, { body: t.panel, r: 0.18, draw: ({ g }) => { [0, 1, 2, 3, 4].forEach(k => { if (k !== here) icon(g, k, 0.3, 0.9 + k * 0.48, 0.2, t.muted); }); g.fillStyle = t.text; [[0.2, 0.3], [0.26, 0.42]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x + 0.05, y - 0.07); g.lineTo(x + 0.2, y - 0.07); g.lineTo(x + 0.14, y + 0.03); g.lineTo(x - 0.01, y + 0.03); g.fill(); }); } }), t, here, 0.42, 0.12, 0, i === 1 ? -0.1 : 0.86);
   if (i === 1) {
     const [who, last, days, inj, where, why, lift, kg, go] = T.coach;
     return {

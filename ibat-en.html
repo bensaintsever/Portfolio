@@ -26,7 +26,7 @@
 
 <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=b20d65a9">
+<link rel="stylesheet" href="styles.css?v=ac0c757e">
 <!-- 3D -->
 <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
 <!-- /3D -->
@@ -397,11 +397,14 @@
   </div>
 
   <div data-reveal class="study__image study__image--tall" style="aspect-ratio:16/10;">
-    <img src="assets/images/ibat-temps/ibat-temps-app.webp" alt="IBAT Temps application" style="object-fit:contain; background:var(--c-surface);" loading="lazy">
+    <picture>
+      <source media="(max-width: 860px)" srcset="assets/images/ibat-temps/ibat-temps-semaine-mobile.webp" width="1200" height="1600">
+      <img src="assets/images/ibat-temps/ibat-temps-semaine.webp" width="2400" height="1500" alt="IBAT Temps: the weekly clocking view on a phone" style="object-fit:cover;" loading="lazy">
+    </picture>
     <span class="study__image-label">IBAT TEMPS</span>
   </div>
 
-  <p data-reveal class="study__caption">The mobile app: the worker's home screen, and the weekly clocking view with direct entry in the cell.</p>
+  <p data-reveal class="study__caption">The mobile app: the weekly clocking view on a single screen, with direct entry in the cell.</p>
 
   <details class="more">
     <summary><span class="more__title">The problem and my process</span><span class="more__time">1&nbsp;min read</span></summary>
@@ -463,7 +466,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="main.js?v=c6084521" defer></script>
 <script src="transition.js?v=e934a511" defer></script>
-<script src="study-extras.js?v=9af48c36" defer></script>
+<script src="study-extras.js?v=4734c638" defer></script>
 <!-- 3D -->
 <script type="module" src="3d/boot.js?v=dbb0ecd4"></script>
 <!-- /3D -->

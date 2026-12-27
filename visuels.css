@@ -1,14 +1,15 @@
 /* ============================================================
-   Visuels à manipuler des pages d'étude (avec visuels.js, et visuels-ibat.js pour .rang et .tache)
+   Visuels à manipuler des pages d'étude (avec visuels.js, visuels-ibat.js pour .rang et .tache, visuels-hustle.js pour .bravo)
    - .route  : IBAT Temps, un parcours à la fois
    - .marque : ISYBUY, la même interface en plusieurs marques
    - .avap   : Hustle Up, le header avant et après, superposés
+   - .bravo  : Hustle Up, l'animation de fin de séance et ses images clés
    - .rang   : ISYBUY, les tuiles se rangent dans le panneau latéral
    - .tache  : IBAT, les deux versions du scan et le chemin de la tâche
    Sans script, chaque visuel reste lisible : listes l'une sous
    l'autre, écran ISYBUY seul, deux captures l'une sous l'autre.
    ============================================================ */
-.route, .marque, .avap, .rang, .tache { position: relative; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
+.route, .marque, .avap, .rang, .tache, .bravo { position: relative; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
 .route [hidden], .marque [hidden] { display: none; }
 
 /* --- Un parcours à la fois --- */
@@ -140,3 +141,36 @@
 .route li:nth-child(1) { --i: 0; } .route li:nth-child(2) { --i: 1; } .route li:nth-child(3) { --i: 2; } .route li:nth-child(4) { --i: 3; }
 @keyframes route-monte { from { opacity: 0; transform: translateY(60px) rotate(3deg); } }
 @keyframes route-touche { 0%, 100% { transform: none; } 18% { transform: scale(.7); } 45% { transform: scale(1.25); } 70% { transform: none; } }
+
+/* ---------- Hustle Up : l'animation de fin de séance ---------- */
+.bravo { display: grid; justify-items: center; gap: 24px; padding: 36px 5% 24px; background: #1f2210; }
+.bravo > img { width: 100%; height: auto; }
+.bravo__tel { position: relative; width: 236px; aspect-ratio: 390 / 844; border-radius: 32px; background: #111; box-shadow: 0 0 0 7px #000, 0 0 0 8px #4a4d3a, 0 26px 60px rgba(0,0,0,.45); }
+.bravo__ecran, .bravo__anim { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 32px; }
+.bravo__anim { overflow: hidden; pointer-events: none; }
+.bravo__finish { position: absolute; left: 7.7%; right: 7.7%; top: 91.2%; height: 5.9%; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: #dcf247; cursor: pointer; transition: transform .18s; }
+.bravo__finish::after { content: ""; position: absolute; inset: -9px -4px; }
+.bravo__finish svg { display: block; height: 32%; margin: auto; overflow: visible; }
+.bravo__finish:active, .bravo__finish.is-tape { transform: scale(.93); }
+.bravo__finish:focus-visible { outline: 3px solid #fff; outline-offset: 3px; z-index: 2; }
+.bravo__film { --g: 8px; --c: calc((100% - 10 * var(--g)) / 11); position: relative; display: grid; grid-template-columns: repeat(11, 1fr); gap: var(--g); width: 100%; max-width: 760px; }
+.bravo__film > svg { display: block; width: 100%; height: auto; border-radius: 7px; box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+.bravo__loupe { position: absolute; top: -5px; bottom: -5px; left: calc((100% - var(--c)) * var(--p, 0) - 5px); width: calc(var(--c) + 10px); border: 3px solid #fff; border-radius: 11px; box-shadow: 0 0 0 1.5px #1f2210, inset 0 0 0 1.5px #1f2210; pointer-events: none; }
+.bravo__bar { position: absolute; z-index: 1; top: -6px; left: calc(var(--c) / 2 - 22px); width: calc(100% - var(--c) + 44px); height: calc(100% + 12px); margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: ew-resize; touch-action: pan-y; outline: none; }
+.bravo__bar::-webkit-slider-runnable-track { height: 100%; background: none; }
+.bravo__bar::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 100%; background: none; border: 0; }
+.bravo__bar::-moz-range-track { height: 100%; background: none; }
+.bravo__bar::-moz-range-thumb { width: 44px; height: 100%; background: none; border: 0; }
+.bravo__bar:focus-visible + .bravo__loupe { outline: 3px solid #dcf247; outline-offset: 2px; }
+.bravo__bas { display: flex; align-items: center; gap: 14px; }
+.bravo__jeu { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #111; cursor: pointer; }
+.bravo__jeu svg { width: 22px; height: 22px; }
+.bravo__jeu:focus-visible { outline: 3px solid #dcf247; outline-offset: 3px; }
+.bravo__dit { min-width: 15.5em; color: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .bravo { gap: 24px; padding: 34px 16px 22px; }
+  .bravo__film { --g: 4px; }
+  .bravo__film > svg { border-radius: 4px; }
+  .bravo__loupe { border-width: 2px; border-radius: 7px; top: -4px; bottom: -4px; left: calc((100% - var(--c)) * var(--p, 0) - 4px); width: calc(var(--c) + 8px); }
+}
+@media (prefers-reduced-motion: reduce) { .bravo__finish { transition: none; } }

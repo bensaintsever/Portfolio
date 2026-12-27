@@ -28,7 +28,12 @@ export function createStage(root, { fov = 26, panels, ambient = 0x0b0c12, key = 
     S.resize(); frame(0, 0);
     new ResizeObserver(() => { S.resize(); frame(0, performance.now() / 1000); }).observe(root);
     /* l'histoire commence quand la scène est bien dans l'écran, pas dès son premier pixel */
-    let seen = calm; new IntersectionObserver((e, io) => { if (e[e.length - 1].intersectionRatio > 0.4) { seen = true; io.disconnect(); } }, { threshold: [0, 0.41] }).observe(root);
+    let seen = calm; const waits = 'plWait' in root.dataset && !calm, start = () => { seen = true; root.classList.remove('is-waiting'); };
+    if (waits) {
+      /* sous un titre à lire : lumières éteintes, puis la salle s'allume (tout de suite si on la touche) */
+      root.classList.add('is-waiting'); ['pointerdown', 'focusin'].forEach(n => root.addEventListener(n, start, { once: true }));
+      new IntersectionObserver((e, io) => { const { intersectionRect: r, boundingClientRect: b } = e[e.length - 1]; if (r.height > 0.85 * Math.min(b.height, innerHeight)) { setTimeout(start, 2600); io.disconnect(); } }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(root);
+    } else new IntersectionObserver((e, io) => { if (e[e.length - 1].intersectionRatio > 0.4) { seen = true; io.disconnect(); } }, { threshold: [0, 0.41] }).observe(root);
     createLoop(root, renderer, (dt, now) => frame(seen ? dt : 0, now)); root.classList.add('is-ready');
   };
   S.draw = () => renderer.render(scene, camera);

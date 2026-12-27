@@ -35,7 +35,7 @@
 
   <link rel="preload" href="assets/fonts/space-grotesk-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=417344ac">
+  <link rel="stylesheet" href="styles.css?v=b20d65a9">
   <script>
     (function() {
       try {
@@ -63,13 +63,13 @@
   <!-- 3D -->
   <link rel="stylesheet" href="duel.css?v=226b44cf">
   <link rel="stylesheet" href="3d/3d.css?v=a3f7b068">
-  <link rel="stylesheet" href="3d/plateau.css?v=cbc740df">
+  <link rel="stylesheet" href="3d/plateau.css?v=59c4762b">
   <script>
     // Posé avant le premier rendu : la hauteur du hero est réservée tout de suite, rien ne saute ensuite.
     if (matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('x3d-on');
   </script>
   <!-- /3D -->
-  <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=7708c8fc","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=dbf429f1","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
+  <script type="importmap">{"imports":{"./3d/atelier.js":"./3d/atelier.js?v=343ba139","./3d/athlete.js":"./3d/athlete.js?v=2243f3d6","./3d/chantier.js":"./3d/chantier.js?v=7319676b","./3d/espace-aerien.js":"./3d/espace-aerien.js?v=569ae806","./3d/espace-rendus.js":"./3d/espace-rendus.js?v=689e32f7","./3d/figures.js":"./3d/figures.js?v=42621ca0","./3d/interface-eclatee.js":"./3d/interface-eclatee.js?v=e2cc6ab0","./3d/kit.js":"./3d/kit.js?v=a812b825","./3d/la-box.js":"./3d/la-box.js?v=e5fc1bc8","./3d/papier.js":"./3d/papier.js?v=afe8ed5c","./3d/plateau.js":"./3d/plateau.js?v=3033d614","./3d/scan.js":"./3d/scan.js?v=d8a9e120","./3d/sled.js":"./3d/sled.js?v=7aadb8c4","./3d/three.min.js":"./3d/three.min.js?v=b2dba3f8"}}</script>
   <script src="ptr-head-guard.js?v=26a88ed9"></script>
 </head>
 
@@ -217,15 +217,12 @@
     <!-- FEATURED: HUSTLE UP -->
     <div data-reveal class="project-featured">
       <div class="project-featured__head">
-        <div>
-          <div class="project-featured__meta">PLATEFORME SPORT &amp; BIEN-ÊTRE · 2024–2026</div>
-          <h3 class="project-featured__title"><a href="hustle-up.html">Hustle Up</a></h3>
-        </div>
-        <p>Une plateforme sport pour trois publics&nbsp;: athlètes, coachs et gérants de salle. Ici, la journée d'un gérant&nbsp;: qui accueillir, qui relancer.</p>
+        <h3 class="project-featured__title c-green"><a href="hustle-up.html">Hustle Up</a></h3>
+        <p>Plateforme sport &amp; bien-être pour les athlètes, les coachs et les gérants de salle.<span>2024–2026</span></p>
       </div>
       <!-- 3D : la box, ce matin -->
       <div class="stage">
-      <div class="pl pl--box pl--home" data-box>
+      <div class="pl pl--box pl--home" data-box data-pl-wait>
         <img class="pl__poster" src="3d/la-box.webp" alt="Une salle de sport miniature dans la pénombre : deux faisceaux éclairent une nouvelle venue et la silhouette d'une athlète absente." width="1240" height="700" loading="lazy">
         <canvas class="pl__canvas" data-pl-canvas aria-hidden="true"></canvas>
         <div data-box-tags></div>
@@ -247,7 +244,7 @@
       </a>
       </div>
       <!-- /3D -->
-      <p class="project-featured__note"><span>La salle est imaginaire, pas le dashboard.</span></p>
+      <p class="project-featured__note"><span>La journée d'un gérant&nbsp;: qui accueillir, qui relancer. La salle est imaginaire, pas le dashboard.</span></p>
       <div class="tiles">
         <a href="hustle-up.html#ia" class="tile">
           <img src="assets/images/vignettes/ia.webp" alt="" width="840" height="560" loading="lazy">
@@ -330,8 +327,7 @@
       <div data-reveal style="margin-bottom:18px;">
         <span class="mono-label">MÉTHODE</span>
       </div>
-      <h2 data-reveal class="method__title">Ce qui fait un projet, ce n'est pas l'écran final. C'est <em>l'arbitrage
-          qu'on a osé trancher</em>.</h2>
+      <h2 data-reveal class="method__title">Ce qui fait un projet, ce n'est pas l'écran final. Ce sont <em>les choix qu'on a faits avant</em>.</h2>
 
       <div data-reveal class="duel" data-duel>
         <ol class="duel__list">
@@ -394,18 +390,18 @@
 
     <!-- 3D -->
     <div class="sled" data-sled style="background-image:url(3d/sled.webp)"
-      data-sled-says='["Une longueur, encore trois.", "La moitié est faite.", "Dernière longueur.", "50 m en {t}. Merci pour le coup de main."]' data-sled-start="DÉPART" data-sled-finish="ARRIVÉE">
+      data-sled-says='["", "La moitié est faite.", "", "12,5 m en {t}. Merci pour le coup de main."]' data-sled-start="DÉPART" data-sled-finish="ARRIVÉE">
       <canvas class="sled__canvas" data-sled-canvas aria-hidden="true"></canvas>
       <div class="sled__hud">
         <h3 class="sled__label">HYROX · SLED PUSH</h3>
-        <p class="sled__meter"><span data-sled-meter>0,0</span> <small>/ 50 m</small></p>
+        <p class="sled__meter"><span data-sled-meter>0,0</span> <small>/ 12,5 m</small></p>
         <div class="sled__laps" aria-hidden="true"><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i><i data-sled-lap></i></div>
         <p class="sled__msg" data-sled-msg role="status"></p>
       </div>
       <div class="sled__foot">
         <button type="button" class="sled__push" data-sled-push><span class="go">Pousser</span><span class="again">Recommencer</span></button>
         <a class="sled__next" href="#work">Voir ces projets</a>
-        <p class="sled__hint">Mes quatre projets, à pousser sur 50&nbsp;m. Glissez vers la droite, ou maintenez le bouton.</p>
+        <p class="sled__hint">Mes quatre projets, à pousser sur 12,5&nbsp;m. Glissez vers la droite, ou maintenez le bouton.</p>
       </div>
     </div>
     <!-- /3D -->

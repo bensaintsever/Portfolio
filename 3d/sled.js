@@ -1,8 +1,8 @@
 /* ============================================================
    Sled push (À propos)
    Un athlète pousse un traîneau chargé de quatre disques, un par
-   projet, sur 4 x 12,5 m. Glisser vers la droite, ou maintenir le
-   bouton. À 50 m : arche, double biceps, confettis et temps.
+   projet, sur 12,5 m : une longueur, sur les quatre d'une vraie course.
+   Glisser vers la droite, ou maintenir le bouton. À l'arrivée : arche, double biceps, confettis et temps.
    ============================================================ */
 import {
   Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, Object3D, DoubleSide, ExtrudeGeometry, Shape, BoxGeometry,
@@ -14,7 +14,7 @@ import {
 } from './kit.js';
 import { createAthlete } from './athlete.js';
 
-const LENGTH = 12.5, LAPS = 4, TOTAL = LENGTH * LAPS;
+const TOTAL = 12.5, PART = TOTAL / 4; // une longueur, quatre quarts dans la jauge
 const PLATES = [ // du bas vers le haut : du premier projet au plus récent
   { name: 'ENAC', color: '#9a7cff', r: 0.36 },
   { name: 'IBAT', color: '#e0564e', r: 0.36 },
@@ -148,10 +148,10 @@ export async function mount(root, { still = false } = {}) {
   ticks.forEach((m, i) => [-0.86, 0.86].forEach((z, k) => { obj.position.set(m, 0.004, z); obj.updateMatrix(); tick.setMatrixAt(i * 2 + k, obj.matrix); }));
   tick.frustumCulled = false; tick.receiveShadow = true; scene.add(tick);
   const labels = [];
-  for (let k = 0; k <= LAPS; k++) {
-    const line = flat(0.09, 1.9); line.translate(k * LENGTH + 0.62, 0.005, 0); bars.push(line);
-    const g = marks.plane(k ? (k * LENGTH).toLocaleString(document.documentElement.lang || 'fr') + ' m' : root.dataset.sledStart || 'START', 0.36, { weight: 700 });
-    g.rotateX(-Math.PI / 2); g.translate(k * LENGTH + 0.8 + g.userData.w / 2, 0.006, -0.52); labels.push(g);
+  for (const k of [0, 1]) { // départ, arrivée
+    const line = flat(0.09, 1.9); line.translate(k * TOTAL + 0.62, 0.005, 0); bars.push(line);
+    const g = marks.plane(k ? TOTAL.toLocaleString(document.documentElement.lang || 'fr') + ' m' : root.dataset.sledStart || 'START', 0.36, { weight: 700 });
+    g.rotateX(-Math.PI / 2); g.translate(k * TOTAL + 0.8 + g.userData.w / 2, 0.006, -0.52); labels.push(g);
   }
   const lines = new Mesh(merge(bars), new MeshStandardMaterial({ color: '#7e8cff', emissive: '#2b3cf0', emissiveIntensity: 0.9, roughness: 0.7 })); lines.receiveShadow = true;
   marks.texture.needsUpdate = true; marks.texture.anisotropy = 8;
@@ -269,9 +269,9 @@ export async function mount(root, { still = false } = {}) {
     obj.scale.setScalar(1); obj.rotation.set(0, 0, 0); crumbs.instanceMatrix.needsUpdate = true;
 
     /* compteur */
-    const txt = fmt.format(dist); if (txt !== shown) { meter.textContent = shown = txt; segs.forEach((s, i) => s.style.setProperty('--fill', clamp(dist / LENGTH - i).toFixed(3))); }
-    const now = Math.floor(dist / LENGTH + 1e-4);
-    if (now > lap) { lap = now; msg.textContent = (says[lap - 1] || '').replace('{t}', clock(elapsed)); }
+    const txt = fmt.format(dist); if (txt !== shown) { meter.textContent = shown = txt; segs.forEach((s, i) => s.style.setProperty('--fill', clamp(dist / PART - i).toFixed(3))); }
+    const now = Math.floor(dist / PART + 1e-4);
+    if (now > lap) { lap = now; if (says[lap - 1]) msg.textContent = says[lap - 1].replace('{t}', clock(elapsed)); }
     root.classList.toggle('is-moving', dist > 0.6); root.classList.toggle('is-done', since > 0.9);
     renderer.render(scene, camera);
   }
